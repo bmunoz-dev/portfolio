@@ -57,3 +57,21 @@ test("activity shows an offline note on 503", async ({ page }) => {
   await page.locator("#activity-slot").scrollIntoViewIfNeeded();
   await expect(page.locator("#activity-slot")).toContainText("ACTIVITY FEED OFFLINE");
 });
+
+test("activity panel keeps the same height when offline", async ({ page }) => {
+  const height = async (status: number) => {
+    await page.unroute("**/activity").catch(() => {});
+    await page.route("**/activity", (r) =>
+      status === 200
+        ? r.fulfill({ status, contentType: "application/json", headers: cors, body: JSON.stringify(activity) })
+        : r.fulfill({ status, headers: cors, body: "" }),
+    );
+    await page.goto("/en");
+    await page.locator("#activity-slot").scrollIntoViewIfNeeded();
+    await expect(page.locator("#activity-slot")).toContainText(status === 200 ? "contributions" : "ACTIVITY FEED OFFLINE");
+    return (await page.locator("#activity-slot > div").boundingBox())!.height;
+  };
+  const ready = await height(200);
+  const offline = await height(503);
+  expect(Math.abs(ready - offline)).toBeLessThanOrEqual(1);
+});

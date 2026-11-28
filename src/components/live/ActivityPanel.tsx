@@ -50,22 +50,19 @@ export function ActivityPanel({ dict }: { dict: Dictionary }) {
     <div ref={ref} className={s.panel} role="group" aria-label={a.panelLabel}>
       <p className={s.head}>
         <span>SYSTEM.ACTIVITY</span>
-        {data?.stale && <b className={s.tag}>CACHED</b>}
+        {data?.stale && <b className={s.tag}>{a.cached}</b>}
       </p>
-      {view.kind === "offline" ? (
-        <p className={s.muted}>{a.offline}</p>
-      ) : (
-        <>
-          <p className={s.total}>{data ? `${data.totalContributions} ${a.header}` : a.loading}</p>
-          <div className={s.grid} aria-hidden="true">
-            {Array.from({ length: 112 }, (_, i) => {
-              const d = data?.days[i];
-              return <i key={i} data-cell data-level={d?.level ?? 0} style={{ background: COLORS[d?.level ?? 0] }} />;
-            })}
-          </div>
-          {data && <p className={s.sr}>{a.summary.replace("{total}", String(data.totalContributions))}</p>}
-        </>
-      )}
+      <p className={s.total}>{data ? `${data.totalContributions} ${a.header}` : view.kind === "offline" ? "\u00a0" : a.loading}</p>
+      <div className={s.gridWrap}>
+        <div className={s.grid} data-offline={view.kind === "offline" || undefined} aria-hidden="true">
+          {Array.from({ length: 112 }, (_, i) => {
+            const d = data?.days[i];
+            return <i key={i} data-cell data-level={d?.level ?? 0} style={{ background: COLORS[d?.level ?? 0] }} />;
+          })}
+        </div>
+        {view.kind === "offline" && <p className={s.offline}>{a.offline}</p>}
+      </div>
+      {data && <p className={s.sr}>{a.summary.replace("{total}", String(data.totalContributions))}</p>}
     </div>
   );
 }
