@@ -58,3 +58,21 @@ test("static changelog under reduced motion @reduced", async ({ page }) => {
   await expect(page.locator("[data-changelog] .char")).toHaveCount(0);
   await expect(entry).toContainText(getChangelog("en")[0].summary);
 });
+
+test("on wide screens each entry is a full-width row: version, details, impact", async ({ page }) => {
+  await page.setViewportSize({ width: 1920, height: 1080 });
+  await page.goto("/en");
+  const entry = page.locator("[data-changelog-entry]").first();
+  await entry.scrollIntoViewIfNeeded();
+  await expect.poll(() => translateX(entry)).toBe(0);
+  const row = (await entry.boundingBox())!;
+  const version = (await entry.locator("[data-changelog-version]").boundingBox())!;
+  const summary = (await entry.locator("[data-changelog-summary]").boundingBox())!;
+  const impact = (await entry.locator("[data-changelog-impact]").boundingBox())!;
+  // The row spans the page between the gutters, like the other sections.
+  expect(row.width).toBeGreaterThan(1920 * 0.9);
+  // Three columns, left to right, top-aligned.
+  expect(version.x + version.width).toBeLessThan(summary.x);
+  expect(summary.x + summary.width).toBeLessThan(impact.x);
+  expect(Math.abs(impact.y - version.y)).toBeLessThan(40);
+});
