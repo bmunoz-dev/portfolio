@@ -1,0 +1,35 @@
+.footer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px 24px;
+  padding: 20px 16px;
+  border-top: 1px solid var(--rule);
+  background: var(--strip);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.15em;
+  color: var(--ink-foot);
+}
+
+.api {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  color: var(--ink-2);
+}
+
+.api:hover {
+  color: var(--ink);
+}
+
+.code {
+  color: var(--ink);
+}
+
+@media (min-width: 768px) {
+  .footer {
+    padding: 20px 28px;
+  }
+}
