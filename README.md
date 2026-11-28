@@ -21,6 +21,8 @@ The screenshot shows the offline state on purpose: with no API running, the stat
 
 Next.js 16 (App Router) · React 19 · TypeScript (strict) · GSAP + Lenis · CSS Modules with design tokens · `next/font` (Anton, Inter, JetBrains Mono) · MDX case studies (`next-mdx-remote`) · Zod for content validation · Vitest + Testing Library · Playwright + axe · Lighthouse CI · pnpm.
 
+Anton font © The Anton Project Authors, SIL Open Font License 1.1 (license text in `src/assets/fonts/OFL.txt`).
+
 ## Architecture
 
 ```
