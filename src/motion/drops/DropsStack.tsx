@@ -41,16 +41,22 @@ export function DropsStack({ heading, count, children, ...props }: Props) {
 
     // A card's link taking keyboard focus brings that card's story on top (the others are off-screen or covered).
     // Keyboard only (:focus-visible): a click on the card already on top must not jump the scroll.
+    let raf = 0;
     const onFocus = (e: FocusEvent) => {
       const target = e.target instanceof Element && e.target.matches(":focus-visible") ? e.target : null;
       const card = target?.closest("[data-drop]");
       const i = card ? [...root.querySelectorAll("[data-drop]")].indexOf(card) : -1;
       if (!trigger || i < 0) return;
-      window.scrollTo(0, trigger.start + ((i + 0.6) / count) * (trigger.end - trigger.start));
+      const y = trigger.start + ((i + 0.6) / count) * (trigger.end - trigger.start);
+      // The browser runs its own scroll-into-view for the focused element after the focus event and would
+      // override a synchronous scroll, so wait one frame (it is done by then) and scroll immediately.
+      cancelAnimationFrame(raf);
+      raf = requestAnimationFrame(() => window.scrollTo(0, y));
     };
     root.addEventListener("focusin", onFocus);
 
     return () => {
+      cancelAnimationFrame(raf);
       root.removeEventListener("focusin", onFocus);
       ctx.revert();
     };
