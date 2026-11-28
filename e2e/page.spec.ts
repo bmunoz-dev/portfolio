@@ -19,6 +19,23 @@ for (const lang of ["es", "en"]) {
   });
 }
 
+const NAV = {
+  es: ["Trabajo", "Experiencia", "Sobre mí", "Contacto"],
+  en: ["Work", "Experience", "About", "Contact"],
+};
+
+for (const lang of ["es", "en"] as const) {
+  test(`${lang}: nav links map to the right sections`, async ({ page }) => {
+    await page.goto(`/${lang}`);
+    const links = page.locator('header nav a[href^="#"]');
+    const got = await links.evaluateAll((els) =>
+      els.map((a) => [a.textContent?.trim(), a.getAttribute("href")]),
+    );
+    const hrefs = ["#work", "#changelog", "#about", "#contact"];
+    expect(got).toEqual(NAV[lang].map((label, i) => [label, hrefs[i]]));
+  });
+}
+
 test("coming-soon drops are not links", async ({ page }) => {
   await page.goto("/en");
   const soon = page.locator('[data-drop][data-status="coming-soon"]');
