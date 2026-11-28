@@ -1,0 +1,151 @@
+.main {
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 24px 16px 80px;
+}
+
+.back {
+  display: inline-block;
+  margin-bottom: 32px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  letter-spacing: 0.1em;
+  color: var(--ink-2);
+}
+
+.back:hover {
+  color: var(--ink);
+}
+
+.head {
+  padding-bottom: 32px;
+  border-bottom: 1px solid var(--rule);
+}
+
+.kind {
+  margin: 0 0 12px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  color: var(--ink-label);
+}
+
+.title {
+  margin: 0 0 16px;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: clamp(44px, 9vw, 88px);
+  line-height: 0.95;
+  text-transform: uppercase;
+  color: var(--ink);
+}
+
+.summary {
+  margin: 0 0 20px;
+  font-size: 16px;
+  line-height: 1.6;
+  color: var(--ink-2);
+}
+
+.metric {
+  margin: 0 0 20px;
+  font-family: var(--font-mono);
+  font-size: 14px;
+  color: var(--ink);
+}
+
+.metric b {
+  color: var(--acc);
+  font-weight: 500;
+  font-size: 20px;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0 0 20px;
+  padding: 0;
+  list-style: none;
+}
+
+.chips li {
+  padding: 4px 10px;
+  border: 1px solid var(--line);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  color: var(--ink-2);
+}
+
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin: 0;
+}
+
+.links a {
+  padding: 8px 14px;
+  border: 2px solid var(--line);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  color: var(--ink);
+}
+
+.links a:hover {
+  border-color: var(--acc-2);
+}
+
+.body {
+  padding-top: 24px;
+  color: var(--ink-2);
+  font-size: 16px;
+  line-height: 1.7;
+}
+
+.body h2 {
+  margin: 48px 0 12px;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: clamp(24px, 4vw, 36px);
+  text-transform: uppercase;
+  color: var(--ink);
+}
+
+.body h3 {
+  margin: 28px 0 8px;
+  color: var(--ink);
+}
+
+.body p,
+.body ul,
+.body ol {
+  margin: 0 0 16px;
+}
+
+.body a {
+  color: var(--acc-2);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.body code {
+  padding: 1px 5px;
+  background: var(--paper);
+  font-family: var(--font-mono);
+  font-size: 0.9em;
+}
+
+.body pre {
+  overflow-x: auto;
+  padding: 14px;
+  border: 1px solid var(--rule);
+  background: var(--paper);
+}
+
+.body pre code {
+  padding: 0;
+  background: none;
+}

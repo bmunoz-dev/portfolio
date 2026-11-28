@@ -5,14 +5,15 @@ import { StatusDot, StatusText } from "@/components/live/StatusDot";
 import { LangSwitch } from "./LangSwitch";
 import s from "./Nav.module.css";
 
-type Props = { lang: Locale; dict: Dictionary };
+/** `base` prefixes the section anchors so they also work from pages other than home (e.g. `/en`). */
+type Props = { lang: Locale; dict: Dictionary; base?: string };
 
-export function Nav({ lang, dict }: Props) {
+export function Nav({ lang, dict, base = "" }: Props) {
   const links = [
-    { href: "#work", label: dict.nav.work },
-    { href: "#changelog", label: dict.nav.experience },
-    { href: "#about", label: dict.nav.about },
-    { href: "#contact", label: dict.nav.contact },
+    { href: `${base}#work`, label: dict.nav.work },
+    { href: `${base}#changelog`, label: dict.nav.experience },
+    { href: `${base}#about`, label: dict.nav.about },
+    { href: `${base}#contact`, label: dict.nav.contact },
   ];
   return (
     <header className={s.header}>
