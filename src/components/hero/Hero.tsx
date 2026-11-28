@@ -1,6 +1,7 @@
 import { StatusFoot } from "@/components/live/StatusFoot";
 import type { Profile } from "@/content/schemas";
 import type { Dictionary } from "@/i18n/get-dictionary";
+import { HeroKinetic } from "@/motion/hero/HeroKinetic";
 import { AvailabilityPill } from "./AvailabilityPill";
 import s from "./Hero.module.css";
 import { ScanLine } from "./ScanLine";
@@ -13,7 +14,7 @@ const sysDate = (d: Date) => `${d.getUTCFullYear()}.${pad(d.getUTCMonth() + 1)}.
 
 export function Hero({ profile, dict }: Props) {
   return (
-    <section className={s.hero} aria-labelledby="hero-title" data-hero>
+    <HeroKinetic className={s.hero} aria-labelledby="hero-title" data-hero>
       <div className={s.title}>
         <h1 id="hero-title" className={s.headline}>
           <span className="visually-hidden">Backend</span>
@@ -31,7 +32,7 @@ export function Hero({ profile, dict }: Props) {
         <ScanLine />
       </div>
       <SpecLabel spec={profile.spec} displayName={profile.displayName} />
-      <div className={s.cta}>
+      <div className={s.cta} data-hero-cta>
         <AvailabilityPill text={profile.availability} />
         <a className={s.cv} href={profile.cvUrl} data-cursor="cv" download>
           CV.PDF <span aria-hidden="true">↓</span>
@@ -42,6 +43,6 @@ export function Hero({ profile, dict }: Props) {
         <span>SYS.TIME {sysDate(new Date())}</span>
         <StatusFoot labels={dict.statusFoot} />
       </div>
-    </section>
+    </HeroKinetic>
   );
 }
