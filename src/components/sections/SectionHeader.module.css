@@ -1,0 +1,32 @@
+.section {
+  padding: 56px 16px;
+  border-top: 1px solid var(--rule);
+}
+
+.title {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  margin: 0 0 28px;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: clamp(40px, 9vw, 72px);
+  line-height: 0.9;
+  letter-spacing: 0.01em;
+  text-transform: uppercase;
+  color: var(--ink);
+}
+
+.num {
+  padding-top: 0.3em;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  letter-spacing: 0.14em;
+  color: var(--ink-2);
+}
+
+@media (min-width: 768px) {
+  .section {
+    padding: 88px 28px;
+  }
+}
