@@ -44,6 +44,7 @@ test("coming-soon drops are not links", async ({ page }) => {
 });
 
 test("nav shows the checking status and the hero foot is present", async ({ page }) => {
+  await page.route("**/status", () => {}); // never fulfil: stays in checking
   await page.goto("/es");
   await expect(page.locator("nav [data-status-dot]")).toBeAttached();
   await expect(page.locator("header")).toContainText("VERIFICANDO");

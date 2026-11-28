@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { StatusProvider } from "@/components/live/StatusProvider";
 import { isLocale, locales } from "@/i18n/config";
 import { fontVariables } from "../fonts";
 import "@/styles/globals.css";
@@ -26,7 +27,9 @@ export default async function RootLayout({
   if (!isLocale(lang)) notFound();
   return (
     <html lang={lang} className={fontVariables}>
-      <body>{children}</body>
+      <body>
+        <StatusProvider>{children}</StatusProvider>
+      </body>
     </html>
   );
 }

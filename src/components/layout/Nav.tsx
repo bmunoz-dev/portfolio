@@ -1,6 +1,7 @@
 import { GlassesLogo } from "@/components/brand/GlassesLogo";
 import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/get-dictionary";
+import { StatusDot, StatusText } from "@/components/live/StatusDot";
 import { LangSwitch } from "./LangSwitch";
 import s from "./Nav.module.css";
 
@@ -34,8 +35,8 @@ export function Nav({ lang, dict }: Props) {
         </ul>
         <div className={s.right}>
           <span className={s.status}>
-            <span className={s.dot} data-status-dot aria-hidden="true" />
-            <span data-status-text>{dict.status.checking}</span>
+            <StatusDot />
+            <StatusText labels={dict.status} />
           </span>
           <LangSwitch lang={lang} label={dict.langSwitch.label} />
         </div>
