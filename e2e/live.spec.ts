@@ -75,3 +75,61 @@ test("activity panel keeps the same height when offline", async ({ page }) => {
   const offline = await height(503);
   expect(Math.abs(ready - offline)).toBeLessThanOrEqual(1);
 });
+
+test("recovers from a cold API: retries soon after failures, then goes online", async ({ page }) => {
+  // Record every state the status foot goes through after the server-rendered CHECKING.
+  await page.addInitScript(() => {
+    const w = window as unknown as { __foot: string[] };
+    w.__foot = [];
+    new MutationObserver((list) => {
+      for (const m of list) {
+        const el = m.target as Element;
+        const v = el.getAttribute("data-state");
+        if (el.hasAttribute("data-status-foot") && v && w.__foot.at(-1) !== v) w.__foot.push(v);
+      }
+    }).observe(document, { attributes: true, subtree: true, attributeFilter: ["data-state"] });
+  });
+  let statusCalls = 0;
+  await page.route("**/status", (route) => {
+    statusCalls++;
+    if (statusCalls <= 2) return route.abort();
+    return route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      headers: cors,
+      body: JSON.stringify({
+        status: "ONLINE",
+        version: "t",
+        uptimeSeconds: 1,
+        timestamp: new Date().toISOString(),
+        dependencies: { database: { status: "up", latencyMs: 1 }, github: { status: "up", lastSyncAt: null } },
+      }),
+    });
+  });
+  let activityCalls = 0;
+  await page.route("**/activity", (route) => {
+    activityCalls++;
+    return activityCalls === 1
+      ? route.fulfill({ status: 503, headers: cors, body: "" })
+      : route.fulfill({ status: 200, contentType: "application/json", headers: cors, body: JSON.stringify(activity) });
+  });
+
+  const res = await page.goto("/en");
+  expect(await res!.text()).toContain("CHECKING SYSTEMS…");
+  const foot = page.locator("[data-status-foot]");
+  const email = page.locator('#contact-form-slot input[name="email"]');
+  await page.locator("#activity-slot").scrollIntoViewIfNeeded();
+  await expect(foot).toHaveText("BACKEND UNREACHABLE");
+  await expect(email).toBeDisabled();
+  await expect(page.locator("#activity-slot")).toContainText("ACTIVITY FEED OFFLINE");
+
+  const started = Date.now();
+  await expect(foot).toHaveText("ALL SYSTEMS NOMINAL", { timeout: 13_000 });
+  expect(Date.now() - started).toBeLessThan(13_000);
+  expect(await page.evaluate(() => (window as unknown as { __foot: string[] }).__foot)).toEqual(["offline", "online"]);
+  await expect(email).toBeEnabled();
+  await expect(page.locator('#contact-form-slot a[href^="mailto:"]')).toHaveCount(0);
+  await expect(page.locator("#activity-slot")).toContainText("123 contributions · last 16 weeks");
+  expect(statusCalls).toBe(3);
+  expect(activityCalls).toBe(2);
+});

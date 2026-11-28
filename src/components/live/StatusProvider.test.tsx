@@ -69,6 +69,72 @@ describe("useSystemStatus", () => {
     expect(screen.getByTestId("v")).toHaveTextContent("offline");
   });
 
+  it("retries after a failure at 3, 6 and 12 s, then falls back to 60 s", async () => {
+    fetchMock.mockRejectedValue(new TypeError("x"));
+    render(
+      <StatusProvider>
+        <Probe />
+      </StatusProvider>,
+    );
+    const at = async (ms: number, calls: number) => {
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(ms);
+      });
+      expect(fetchMock).toHaveBeenCalledTimes(calls);
+    };
+    await at(0, 1);
+    expect(screen.getByTestId("v")).toHaveTextContent("offline");
+    await at(2_999, 1);
+    await at(1, 2); // +3 s
+    await at(5_999, 2);
+    await at(1, 3); // +6 s
+    await at(11_999, 3);
+    await at(1, 4); // +12 s
+    await at(59_999, 4);
+    await at(1, 5); // then the normal 60 s interval
+    await at(60_000, 6);
+    expect(screen.getByTestId("v")).toHaveTextContent("offline");
+  });
+
+  it("goes online only after a successful response and resets the backoff", async () => {
+    fetchMock.mockRejectedValueOnce(new TypeError("x")).mockRejectedValueOnce(new TypeError("x"));
+    render(
+      <StatusProvider>
+        <Probe />
+      </StatusProvider>,
+    );
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(0);
+    });
+    expect(screen.getByTestId("v")).toHaveTextContent("offline");
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(3_000); // 2nd request fails
+    });
+    expect(screen.getByTestId("v")).toHaveTextContent("offline");
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(6_000); // 3rd request succeeds
+    });
+    expect(fetchMock).toHaveBeenCalledTimes(3);
+    expect(screen.getByTestId("v")).toHaveTextContent("online");
+    // After a success the next poll is the normal 60 s one...
+    fetchMock.mockRejectedValueOnce(new TypeError("x"));
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(59_999);
+    });
+    expect(fetchMock).toHaveBeenCalledTimes(3);
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(1);
+    });
+    expect(fetchMock).toHaveBeenCalledTimes(4);
+    expect(screen.getByTestId("v")).toHaveTextContent("offline");
+    // ...and the backoff starts over at 3 s.
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(3_000);
+    });
+    expect(fetchMock).toHaveBeenCalledTimes(5);
+    expect(screen.getByTestId("v")).toHaveTextContent("online");
+  });
+
   it("pauses while hidden and refetches immediately on becoming visible", async () => {
     render(
       <StatusProvider>

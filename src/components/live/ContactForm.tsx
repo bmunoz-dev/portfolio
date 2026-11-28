@@ -27,6 +27,12 @@ export function ContactForm({ dict, email }: { dict: Dictionary; email: string }
   const [state, setState] = useState<FormState>("idle");
   const [values, setValues] = useState({ name: "", email: "", message: "", website: "" });
   const [errors, setErrors] = useState<ContactErrors>({});
+  // When the backend comes back (status → online/degraded), a latched "unavailable" clears; typed text stays.
+  const [seenStatus, setSeenStatus] = useState(status);
+  if (status !== seenStatus) {
+    setSeenStatus(status);
+    if ((status === "online" || status === "degraded") && state === "unavailable") setState("idle");
+  }
   const sending = useRef(false);
   const formRef = useRef<HTMLFormElement>(null);
 

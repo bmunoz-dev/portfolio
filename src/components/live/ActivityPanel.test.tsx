@@ -4,7 +4,9 @@ import en from "@/i18n/dictionaries/en.json";
 import { ApiError, type Activity } from "@/lib/api";
 
 const getActivity = vi.fn();
+let status = "checking";
 vi.mock("@/lib/api", async (orig) => ({ ...(await orig<typeof import("@/lib/api")>()), getActivity: () => getActivity() }));
+vi.mock("./StatusProvider", () => ({ useSystemStatus: () => status }));
 import { ActivityPanel } from "./ActivityPanel";
 
 const data = (stale = false): Activity => ({
@@ -18,6 +20,7 @@ const data = (stale = false): Activity => ({
 let observe: ((e: Partial<IntersectionObserverEntry>[]) => void) | undefined;
 beforeEach(() => {
   getActivity.mockReset();
+  status = "checking";
   observe = undefined;
   vi.stubGlobal(
     "IntersectionObserver",
@@ -57,6 +60,44 @@ describe("ActivityPanel", () => {
     render(<ActivityPanel dict={en} />);
     await act(async () => observe!([{ isIntersecting: true }]));
     expect(screen.getByText("ACTIVITY FEED OFFLINE")).toBeInTheDocument();
+  });
+
+  it("re-fetches once when the backend recovers after a failed fetch", async () => {
+    getActivity.mockRejectedValueOnce(new ApiError("network")).mockRejectedValueOnce(new ApiError("network")).mockResolvedValue(data());
+    status = "offline";
+    const { rerender } = render(<ActivityPanel dict={en} />);
+    await act(async () => observe!([{ isIntersecting: true }]));
+    expect(screen.getByText("ACTIVITY FEED OFFLINE")).toBeInTheDocument();
+    expect(getActivity).toHaveBeenCalledTimes(1);
+    // Recovery: one retry, which fails again -> stays offline, no loop.
+    status = "online";
+    await act(async () => void rerender(<ActivityPanel dict={en} />));
+    expect(getActivity).toHaveBeenCalledTimes(2);
+    await act(async () => void rerender(<ActivityPanel dict={en} />));
+    expect(getActivity).toHaveBeenCalledTimes(2);
+    expect(screen.getByText("ACTIVITY FEED OFFLINE")).toBeInTheDocument();
+    // The next recovery (offline -> degraded) retries once more and succeeds.
+    status = "offline";
+    await act(async () => void rerender(<ActivityPanel dict={en} />));
+    status = "degraded";
+    await act(async () => void rerender(<ActivityPanel dict={en} />));
+    expect(getActivity).toHaveBeenCalledTimes(3);
+    expect(screen.getByText("7 contributions · last 16 weeks")).toBeInTheDocument();
+    // Once it has data, later status changes never refetch.
+    status = "offline";
+    await act(async () => void rerender(<ActivityPanel dict={en} />));
+    status = "online";
+    await act(async () => void rerender(<ActivityPanel dict={en} />));
+    expect(getActivity).toHaveBeenCalledTimes(3);
+  });
+
+  it("does not fetch on a status change before it has been scrolled into view", async () => {
+    getActivity.mockResolvedValue(data());
+    status = "offline";
+    const { rerender } = render(<ActivityPanel dict={en} />);
+    status = "online";
+    await act(async () => void rerender(<ActivityPanel dict={en} />));
+    expect(getActivity).not.toHaveBeenCalled();
   });
 
   it("fetches on mount when IntersectionObserver is unavailable", async () => {
