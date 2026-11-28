@@ -49,7 +49,7 @@ describe("ActivityPanel", () => {
     getActivity.mockResolvedValue(data(true));
     render(<ActivityPanel dict={en} />);
     await act(async () => observe!([{ isIntersecting: true }]));
-    expect(screen.getByText("CACHED")).toBeInTheDocument();
+    expect(screen.getByText(en.activity.cached)).toBeInTheDocument();
   });
 
   it("shows the offline note on error", async () => {
@@ -64,5 +64,15 @@ describe("ActivityPanel", () => {
     getActivity.mockResolvedValue(data());
     await act(async () => void render(<ActivityPanel dict={en} />));
     expect(getActivity).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("ActivityPanel i18n", () => {
+  it("renders the localized cached tag", async () => {
+    const es = (await import("@/i18n/dictionaries/es.json")).default;
+    getActivity.mockResolvedValue(data(true));
+    render(<ActivityPanel dict={es} />);
+    await act(async () => observe!([{ isIntersecting: true }]));
+    expect(screen.getByText("EN CACHÉ")).toBeInTheDocument();
   });
 });
