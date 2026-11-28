@@ -1,0 +1,22 @@
+[
+  { "category": "languages", "items": [
+    { "name": "TypeScript", "context": "REST APIs and queues — 3 years" },
+    { "name": "Python", "context": "Data scripts and automation — 2 years" },
+    { "name": "SQL", "context": "Queries and modeling — 4 years" }
+  ] },
+  { "category": "frameworks", "items": [
+    { "name": "NestJS", "context": "Services and modules — 3 years" },
+    { "name": "Express", "context": "Lightweight APIs — 2 years" },
+    { "name": "FastAPI", "context": "Python services — 1 year" }
+  ] },
+  { "category": "data", "items": [
+    { "name": "PostgreSQL", "context": "Schemas, indexes and migrations — 4 years" },
+    { "name": "Redis", "context": "Caching and queues — 3 years" },
+    { "name": "MongoDB", "context": "Semi-structured data — 1 year" }
+  ] },
+  { "category": "infra", "items": [
+    { "name": "Docker", "context": "Reproducible environments — 4 years" },
+    { "name": "GitHub Actions", "context": "CI/CD — 3 years" },
+    { "name": "AWS", "context": "Basic deployments — 2 years" }
+  ] }
+]

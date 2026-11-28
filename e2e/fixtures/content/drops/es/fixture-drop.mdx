@@ -1,0 +1,38 @@
+---
+order: 4
+status: published
+kind: case-study
+title: Fixture Drop
+summary: "Un drop publicado que solo usan los tests end-to-end."
+metric:
+  value: "-63%"
+  label: latencia
+stack: [NestJS, PostgreSQL, Redis]
+links:
+  repo: https://github.com/example/fixture-drop
+  demo: https://example.com/fixture-drop
+---
+
+## Problema
+
+Los reportes tardaban demasiado y bloqueaban la API.
+
+## Arquitectura
+
+Una cola separa la API de los workers de reportes.
+
+## Decisiones y trade-offs
+
+Elegimos una cola en lugar de cron jobs: más piezas, pero reintentos gratis.
+
+## Resultados
+
+La latencia mediana bajó un 63%.
+
+## Stack
+
+NestJS, PostgreSQL y Redis.
+
+## Links
+
+El código y la demo están enlazados arriba.

@@ -24,11 +24,25 @@ export default defineConfig({
       },
       grep: /@reduced/,
     },
+    {
+      name: "fixtures",
+      use: { ...devices["Desktop Chrome"], baseURL: "http://localhost:3100" },
+      grep: /@fixtures/,
+    },
   ],
-  webServer: {
-    command: "pnpm build && pnpm start",
-    url: "http://localhost:3000",
-    reuseExistingServer: !process.env.CI,
-    timeout: 180_000,
-  },
+  webServer: [
+    {
+      command: "pnpm build && pnpm start",
+      url: "http://localhost:3000",
+      reuseExistingServer: !process.env.CI,
+      timeout: 180_000,
+    },
+    {
+      // A Next build bakes the content in (SSG), so the fixture server has its own build output.
+      command: "pnpm build:fixtures && pnpm start:fixtures",
+      url: "http://localhost:3100",
+      reuseExistingServer: !process.env.CI,
+      timeout: 180_000,
+    },
+  ],
 });
