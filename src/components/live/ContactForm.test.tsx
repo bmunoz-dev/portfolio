@@ -1,0 +1,112 @@
+import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import en from "@/i18n/dictionaries/en.json";
+
+const postContact = vi.fn();
+let status = "online";
+
+vi.mock("@/lib/api", async (orig) => ({ ...(await orig<typeof import("@/lib/api")>()), postContact: (b: unknown) => postContact(b) }));
+vi.mock("./StatusProvider", () => ({ useSystemStatus: () => status }));
+
+import { ApiError } from "@/lib/api";
+import { ContactForm } from "./ContactForm";
+
+const dict = en;
+const renderForm = () => render(<ContactForm dict={dict} email="me@example.com" />);
+
+const type = (label: string, value: string) => fireEvent.change(screen.getByLabelText(label), { target: { value } });
+function fillValid() {
+  type(dict.contact.name, "Ada Lovelace");
+  type(dict.contact.email, "ada@example.com");
+  type(dict.contact.message, "Hola, me interesa tu perfil");
+}
+const submit = () => fireEvent.click(screen.getByRole("button", { name: dict.contact.send }));
+
+beforeEach(() => {
+  postContact.mockReset();
+  status = "online";
+});
+
+describe("ContactForm", () => {
+  it("shows field errors without calling the API", async () => {
+    renderForm();
+    submit();
+    expect(postContact).not.toHaveBeenCalled();
+    const name = screen.getByLabelText(dict.contact.name);
+    expect(name).toHaveAttribute("aria-invalid", "true");
+    expect(name).toHaveFocus();
+    expect(screen.getByLabelText(dict.contact.email)).toHaveAttribute("aria-invalid", "true");
+    expect(screen.getByText(dict.contact.errors.name)).toBeInTheDocument();
+  });
+
+  it("shows rate-limited copy on 429 and keeps the typed text", async () => {
+    postContact.mockRejectedValue(new ApiError(429));
+    renderForm();
+    fillValid();
+    submit();
+    expect(await screen.findByText(dict.contact.rateLimited)).toBeInTheDocument();
+    expect(screen.getByLabelText(dict.contact.name)).toHaveValue("Ada Lovelace");
+  });
+
+  it("sends the honeypot as website and shows sent state, clearing the form", async () => {
+    postContact.mockResolvedValue(undefined);
+    renderForm();
+    fillValid();
+    submit();
+    expect(await screen.findByText(dict.contact.success)).toBeInTheDocument();
+    expect(postContact).toHaveBeenCalledWith({
+      name: "Ada Lovelace",
+      email: "ada@example.com",
+      message: "Hola, me interesa tu perfil",
+      website: "",
+    });
+    expect(screen.getByLabelText(dict.contact.name)).toHaveValue("");
+  });
+
+  it("maps server 400 messages to fields", async () => {
+    postContact.mockRejectedValue(Object.assign(new ApiError(400), { details: ["email must be an email"] }));
+    renderForm();
+    fillValid();
+    submit();
+    await waitFor(() => expect(screen.getByLabelText(dict.contact.email)).toHaveAttribute("aria-invalid", "true"));
+  });
+
+  it("falls back to mailto and disables inputs on network failure", async () => {
+    postContact.mockRejectedValue(new ApiError("network"));
+    renderForm();
+    fillValid();
+    submit();
+    expect(await screen.findByRole("link", { name: dict.contact.emailLink })).toHaveAttribute("href", "mailto:me@example.com");
+    expect(screen.getByLabelText(dict.contact.email)).toBeDisabled();
+  });
+
+  it("is unavailable from the start when the backend is offline", () => {
+    status = "offline";
+    renderForm();
+    expect(screen.getByLabelText(dict.contact.name)).toBeDisabled();
+    expect(screen.getByRole("link", { name: dict.contact.emailLink })).toBeInTheDocument();
+  });
+
+  it("allows retry after a generic error", async () => {
+    postContact.mockRejectedValueOnce(new ApiError(500)).mockResolvedValueOnce(undefined);
+    renderForm();
+    fillValid();
+    submit();
+    expect(await screen.findByText(dict.contact.error)).toBeInTheDocument();
+    submit();
+    expect(await screen.findByText(dict.contact.success)).toBeInTheDocument();
+  });
+
+  it("does not double submit", async () => {
+    let resolve!: () => void;
+    postContact.mockReturnValue(new Promise<void>((r) => (resolve = r)));
+    renderForm();
+    fillValid();
+    submit();
+    const btn = screen.getByRole("button", { name: dict.contact.sending });
+    expect(btn).toBeDisabled();
+    fireEvent.submit(btn.closest("form")!);
+    expect(postContact).toHaveBeenCalledTimes(1);
+    await act(async () => resolve());
+  });
+});

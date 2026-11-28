@@ -1,5 +1,6 @@
 import type { Profile } from "@/content/schemas";
 import type { Dictionary } from "@/i18n/get-dictionary";
+import { ContactForm } from "@/components/live/ContactForm";
 import s from "./Contact.module.css";
 import { SectionHeader, sectionClass } from "./SectionHeader";
 
@@ -38,7 +39,9 @@ export function Contact({ profile, dict }: Props) {
             </dl>
           </div>
         </div>
-        <div id="contact-form-slot" className={s.slot} />
+        <div id="contact-form-slot" className={s.slot}>
+          <ContactForm dict={dict} email={profile.email} />
+        </div>
       </div>
     </section>
   );

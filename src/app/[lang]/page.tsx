@@ -25,7 +25,7 @@ export default async function Home({ params }: { params: Promise<{ lang: string 
         <Drops drops={getDrops(lang)} lang={lang} />
         <Changelog entries={getChangelog(lang)} dict={dict} />
         <Material groups={getStack(lang)} dict={dict} />
-        <About about={getAbout(lang)} />
+        <About about={getAbout(lang)} dict={dict} />
         <Contact profile={profile} dict={dict} />
       </main>
       <Footer dict={dict} />

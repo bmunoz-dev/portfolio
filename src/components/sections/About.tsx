@@ -1,9 +1,11 @@
 import Image from "next/image";
 import type { About as AboutContent } from "@/content/schemas";
+import { ActivityPanel } from "@/components/live/ActivityPanel";
+import type { Dictionary } from "@/i18n/get-dictionary";
 import s from "./About.module.css";
 import { SectionHeader, sectionClass } from "./SectionHeader";
 
-export function About({ about }: { about: AboutContent }) {
+export function About({ about, dict }: { about: AboutContent; dict: Dictionary }) {
   return (
     <section id="about" className={sectionClass} aria-labelledby="about-title">
       <SectionHeader id="about-title" num="04" title="ABOUT" />
@@ -16,7 +18,9 @@ export function About({ about }: { about: AboutContent }) {
             <p key={p}>{p}</p>
           ))}
         </div>
-        <div id="activity-slot" className={s.slot} />
+        <div id="activity-slot" className={s.slot}>
+          <ActivityPanel dict={dict} />
+        </div>
       </div>
     </section>
   );

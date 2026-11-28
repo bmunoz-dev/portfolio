@@ -73,3 +73,10 @@ describe("api client", () => {
     expect(JSON.parse(init.body)).toMatchObject({ name: "a" });
   });
 });
+
+describe("ApiError details", () => {
+  it("exposes the message array of a 400 response", async () => {
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response(JSON.stringify({ message: ["email must be an email"] }), { status: 400 })));
+    await expect(postContact({ name: "a", email: "b", message: "c" })).rejects.toMatchObject({ status: 400, details: ["email must be an email"] });
+  });
+});
