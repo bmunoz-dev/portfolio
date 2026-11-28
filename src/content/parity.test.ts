@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
-import { getDrops } from "./load";
+import { getDrops } from "./read";
 
 const root = path.join(process.cwd(), "content");
 const read = (lang: string, name: string): unknown =>

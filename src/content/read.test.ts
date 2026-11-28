@@ -7,7 +7,7 @@ import {
   getDrops,
   getProfile,
   getStack,
-} from "./load";
+} from "./read";
 
 const original = process.env.CONTENT_DIR;
 afterEach(() => {
@@ -41,6 +41,11 @@ describe("content loaders", () => {
       ]);
       expect(getAbout(lang).paragraphs.length).toBeGreaterThan(0);
     }
+  });
+
+  it("points cvUrl at the per-locale CV", () => {
+    expect(getProfile("es").cvUrl).toBe("/cv/es.pdf");
+    expect(getProfile("en").cvUrl).toBe("/cv/en.pdf");
   });
 
   it("reads CONTENT_DIR at call time", () => {
