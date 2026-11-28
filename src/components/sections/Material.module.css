@@ -4,6 +4,7 @@
   gap: 1rem;
 }
 
+/* Each group is a garment-tag card, like the hero's SPEC label and the CONTACT card. */
 .group {
   border: 2px solid var(--line);
   background: var(--paper);
@@ -11,14 +12,21 @@
 
 .head {
   margin: 0;
-  padding: 0.5rem 0.75rem;
-  border-bottom: 2px solid var(--line);
+  display: flex;
+  justify-content: space-between;
+  padding: 0.625rem 0.875rem;
+  background: var(--ink);
+  color: var(--bg);
   font-family: var(--font-mono);
   font-size: 0.6875rem;
   font-weight: 400;
   letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: var(--ink);
+}
+
+.count {
+  /* Muted, but dark enough on the light header bar to pass WCAG AA. */
+  color: #56565e;
 }
 
 .items {
@@ -27,27 +35,45 @@
   list-style: none;
 }
 
-.items li {
+/* Name and context on the left, years in a mono column on the right: easy to scan and compare. */
+.item {
   display: flex;
-  flex-direction: column;
-  gap: 2px;
-  padding: 0.625rem 0.75rem;
-  border-bottom: 1px solid var(--rule);
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 1rem;
+  padding: 0.75rem 0.875rem;
+  border-top: 2px solid var(--line);
 }
 
-.items li:last-child {
-  border-bottom: none;
+.item:first-child {
+  border-top: none;
+}
+
+.text {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1875rem;
+  min-width: 0;
 }
 
 .name {
   font-weight: 500;
-  font-size: 0.875rem;
+  font-size: 0.9375rem;
   color: var(--ink);
 }
 
 .context {
   font-size: 0.75rem;
   color: var(--ink-2);
+}
+
+.years {
+  flex: none;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  letter-spacing: 0.1em;
+  color: var(--ink);
+  white-space: nowrap;
 }
 
 @media (min-width: 600px) {
@@ -57,6 +83,39 @@
 }
 
 @media (min-width: 1024px) {
+  .grid {
+    gap: calc(20 * var(--su));
+  }
+
+  .head {
+    padding: calc(12 * var(--su)) calc(18 * var(--su));
+    font-size: calc(12 * var(--su));
+  }
+
+  .item {
+    gap: calc(16 * var(--su));
+    padding: calc(18 * var(--su));
+  }
+
+  .text {
+    gap: calc(4 * var(--su));
+  }
+
+  .name {
+    font-size: calc(18 * var(--su));
+  }
+
+  .context {
+    font-size: calc(13 * var(--su));
+  }
+
+  .years {
+    font-size: calc(14 * var(--su));
+  }
+}
+
+/* Four cards side by side only once each card is wide enough to keep names on one line. */
+@media (min-width: 1280px) {
   .grid {
     grid-template-columns: repeat(4, 1fr);
   }

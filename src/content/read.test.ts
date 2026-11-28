@@ -43,6 +43,16 @@ describe("content loaders", () => {
     }
   });
 
+  it("gives every stack item its years as a number, kept out of the context text", () => {
+    for (const lang of ["es", "en"] as const) {
+      for (const item of getStack(lang).flatMap((g) => g.items)) {
+        expect(Number.isInteger(item.years)).toBe(true);
+        expect(item.context).not.toMatch(/\d+\s*(years?|años?)/i);
+      }
+    }
+    expect(getStack("en")[0].items[0]).toMatchObject({ name: "TypeScript", context: "REST APIs and queues", years: 3 });
+  });
+
   it("points cvUrl at the per-locale CV", () => {
     expect(getProfile("es").cvUrl).toBe("/cv/es.pdf");
     expect(getProfile("en").cvUrl).toBe("/cv/en.pdf");

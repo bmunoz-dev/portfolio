@@ -82,7 +82,9 @@
     "languages": "Lenguajes",
     "frameworks": "Frameworks",
     "data": "Datos",
-    "infra": "Infra"
+    "infra": "Infra",
+    "year": "AÑO",
+    "years": "AÑOS"
   },
   "footer": {
     "apiDocs": "Ver la API de este portafolio"

@@ -127,3 +127,18 @@ test("@mobile: holds up at 375px", async ({ page }) => {
   const label = await page.locator("[data-spec-label]").boundingBox();
   expect(label!.y).toBeGreaterThanOrEqual(h1!.y + h1!.height);
 });
+
+test("material cards show years in their own column on wide screens", async ({ page }) => {
+  await page.setViewportSize({ width: 1920, height: 1080 });
+  await page.goto("/en");
+  const group = page.locator("[data-material-group]").first();
+  await group.scrollIntoViewIfNeeded();
+  const item = group.locator("li").first();
+  await expect(item.locator("[data-material-years]")).toHaveText("3 YRS");
+  const name = (await item.locator("span").first().boundingBox())!;
+  const years = (await item.locator("[data-material-years]").boundingBox())!;
+  const card = (await group.boundingBox())!;
+  // Years sit at the right edge of the card, clear of the name and context.
+  expect(years.x).toBeGreaterThan(name.x + name.width);
+  expect(card.x + card.width - (years.x + years.width)).toBeLessThan(40);
+});
