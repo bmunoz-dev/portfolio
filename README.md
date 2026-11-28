@@ -11,10 +11,10 @@ The screenshot shows the offline state on purpose: with no API running, the stat
 - **Kinetic hero**: oversized outlined/solid typography that moves with the scroll.
 - **Story-stack drops**: projects ("drops") pinned and stacked as you scroll, each one linking to a full case study at `/[lang]/drops/[slug]`.
 - **Typing changelog**: career entries typed out like release notes.
-- **Label cursor**: a custom cursor that names what you are hovering (`VIEW DROP`, `DOWNLOAD CV`, ...).
+- **Label cursor**: a small label that trails the pointer and names what you are hovering (`VIEW DROP`, `DOWNLOAD CV`, ...). The native cursor always stays visible.
 - **Live status from the companion API**: system status, GitHub activity grid and a contact form. The page never waits for the API: it shows `CHECKING SYSTEMS…`, then `OFFLINE` after 2.5 s, and the contact form falls back to a plain email link.
 - **Spanish and English**: locale-prefixed routes (`/es`, `/en`), redirect by `Accept-Language` (default `en`), `hreflang` alternates, sitemap and per-locale Open Graph image.
-- **Accessible motion**: with `prefers-reduced-motion` there is no pinning, scrubbing or smooth scroll; on touch devices and viewports under 768px the custom cursor is off and animations are simplified. All text is in the server HTML, animations only transform what already exists.
+- **Accessible motion**: with `prefers-reduced-motion` there is no pinning, scrubbing or smooth scroll; the label cursor only runs with a fine, hover-capable pointer (`(hover: hover) and (pointer: fine)`), so touch devices never get it whatever their width; touch devices and viewports under 768px get simplified animations. All text is in the server HTML, animations only transform what already exists.
 - **Budgets enforced in CI**: Lighthouse (mobile) performance ≥ 0.85, accessibility ≥ 0.95, LCP ≤ 2500 ms.
 
 ## Tech stack
