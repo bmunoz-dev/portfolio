@@ -1,7 +1,24 @@
 {
-  "nav": { "work": "Trabajo", "cases": "Casos de estudio", "about": "Sobre mí", "contact": "Contacto" },
-  "cursor": { "scroll": "DESLIZA", "viewDrop": "VER DROP", "comingSoon": "PRÓXIMAMENTE", "cv": "DESCARGAR CV", "open": "ABRIR" },
-  "status": { "online": "EN LÍNEA", "degraded": "DEGRADADO", "offline": "SIN CONEXIÓN", "checking": "VERIFICANDO" },
+  "nav": {
+    "work": "Trabajo",
+    "cases": "Casos de estudio",
+    "about": "Sobre mí",
+    "contact": "Contacto",
+    "label": "Principal"
+  },
+  "cursor": {
+    "scroll": "DESLIZA",
+    "viewDrop": "VER DROP",
+    "comingSoon": "PRÓXIMAMENTE",
+    "cv": "DESCARGAR CV",
+    "open": "ABRIR"
+  },
+  "status": {
+    "online": "EN LÍNEA",
+    "degraded": "DEGRADADO",
+    "offline": "SIN CONEXIÓN",
+    "checking": "VERIFICANDO"
+  },
   "statusFoot": {
     "online": "TODOS LOS SISTEMAS OPERATIVOS",
     "degraded": "INTERRUPCIÓN PARCIAL",
@@ -29,10 +46,28 @@
     "commits": "commits",
     "ago": "hace"
   },
-  "drops": { "comingSoon": "Próximamente" },
+  "drops": {
+    "comingSoon": "Próximamente"
+  },
   "notFound": {
     "title": "Página no encontrada",
     "description": "Este drop no existe o todavía no sale.",
     "back": "Volver al inicio"
+  },
+  "skipLink": "Saltar al contenido",
+  "langSwitch": {
+    "label": "Idioma"
+  },
+  "changelog": {
+    "impact": "Impacto"
+  },
+  "material": {
+    "languages": "Lenguajes",
+    "frameworks": "Frameworks",
+    "data": "Datos",
+    "infra": "Infra"
+  },
+  "footer": {
+    "apiDocs": "Ver la API de este portafolio"
   }
 }

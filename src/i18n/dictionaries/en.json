@@ -1,7 +1,24 @@
 {
-  "nav": { "work": "Work", "cases": "Case studies", "about": "About", "contact": "Contact" },
-  "cursor": { "scroll": "SCROLL", "viewDrop": "VIEW DROP", "comingSoon": "COMING SOON", "cv": "DOWNLOAD CV", "open": "OPEN" },
-  "status": { "online": "ONLINE", "degraded": "DEGRADED", "offline": "OFFLINE", "checking": "CHECKING" },
+  "nav": {
+    "work": "Work",
+    "cases": "Case studies",
+    "about": "About",
+    "contact": "Contact",
+    "label": "Main"
+  },
+  "cursor": {
+    "scroll": "SCROLL",
+    "viewDrop": "VIEW DROP",
+    "comingSoon": "COMING SOON",
+    "cv": "DOWNLOAD CV",
+    "open": "OPEN"
+  },
+  "status": {
+    "online": "ONLINE",
+    "degraded": "DEGRADED",
+    "offline": "OFFLINE",
+    "checking": "CHECKING"
+  },
   "statusFoot": {
     "online": "ALL SYSTEMS NOMINAL",
     "degraded": "PARTIAL OUTAGE",
@@ -29,10 +46,28 @@
     "commits": "commits",
     "ago": "ago"
   },
-  "drops": { "comingSoon": "Coming soon" },
+  "drops": {
+    "comingSoon": "Coming soon"
+  },
   "notFound": {
     "title": "Page not found",
     "description": "This drop doesn't exist or isn't out yet.",
     "back": "Back to home"
+  },
+  "skipLink": "Skip to content",
+  "langSwitch": {
+    "label": "Language"
+  },
+  "changelog": {
+    "impact": "Impact"
+  },
+  "material": {
+    "languages": "Languages",
+    "frameworks": "Frameworks",
+    "data": "Data",
+    "infra": "Infra"
+  },
+  "footer": {
+    "apiDocs": "See this portfolio's API"
   }
 }

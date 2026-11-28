@@ -7,6 +7,14 @@
   --line: #3a3a40;
   --acc: #9b6bff;
   --acc-2: #c9b2ff;
+
+  /* Surfaces and small-text greys from the approved hero mockup
+     (greys lifted just enough to pass WCAG AA on dark surfaces). */
+  --paper: #111114;
+  --strip: #0d0d10;
+  --rule: #1f1f24;
+  --ink-label: #80808a;
+  --ink-foot: #7a7a82;
   --focus-ring: 2px solid var(--acc);
 
   --font-display: var(--font-anton), "Anton", Impact, sans-serif;
