@@ -6,7 +6,8 @@ import { Cursor } from "@/motion/cursor/Cursor";
 import { MotionProvider } from "@/motion/MotionProvider";
 import { SmoothScroll } from "@/motion/SmoothScroll";
 import { isLocale, locales } from "@/i18n/config";
-import { siteName, siteUrl } from "@/lib/site";
+import { siteUrl } from "@/lib/env";
+import { siteName } from "@/lib/site";
 import { fontVariables } from "../fonts";
 import "@/styles/globals.css";
 
@@ -25,7 +26,7 @@ export async function generateMetadata({
   if (!isLocale(lang)) return {};
   const { title, description } = getDictionary(lang).meta;
   return {
-    metadataBase: new URL(siteUrl),
+    metadataBase: new URL(siteUrl()),
     title,
     description,
     alternates: {
