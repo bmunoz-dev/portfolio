@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { StatusProvider } from "@/components/live/StatusProvider";
+import { MotionProvider } from "@/motion/MotionProvider";
+import { SmoothScroll } from "@/motion/SmoothScroll";
 import { isLocale, locales } from "@/i18n/config";
 import { fontVariables } from "../fonts";
 import "@/styles/globals.css";
@@ -28,7 +30,10 @@ export default async function RootLayout({
   return (
     <html lang={lang} className={fontVariables}>
       <body>
-        <StatusProvider>{children}</StatusProvider>
+        <MotionProvider>
+          <SmoothScroll />
+          <StatusProvider>{children}</StatusProvider>
+        </MotionProvider>
       </body>
     </html>
   );
