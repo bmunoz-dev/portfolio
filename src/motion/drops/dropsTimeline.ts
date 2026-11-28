@@ -1,0 +1,64 @@
+import { gsap } from "@/motion/gsap";
+
+/*
+ * Story-stack choreography for the pinned drops (`full` motion mode). Targets the DOM DropsStack renders:
+ * [data-drop] cards stacked in one grid cell, and one [data-progress] bar (with a [data-progress-fill]) per card.
+ *
+ * One timeline, one unit per card, scrubbed by the pin. Unit i is card i's "story":
+ *   bar i fills linearly across the whole unit;
+ *   for i ≥ 1, card i slides up over the stack during the first SLIDE of the unit, while every card under it
+ *   steps one level back: the one just covered scales to 0.94 and dims to 60%, deeper ones keep receding,
+ *   each lifted so its top edge peeks out above the card in front of it.
+ * Only transform and filter are animated; the bars are painted from the playhead (data-progress + scaleX).
+ */
+
+/** How a card looks once it's covered (depth 1); deeper cards repeat the step. */
+export const COVERED = { scale: 0.94, brightness: 0.6, lift: 14 } as const;
+const SLIDE = 0.45;
+
+/** Fill of bar `i` (0–1) when the playhead is at `t` units. */
+export function barProgress(t: number, i: number): number {
+  return Math.min(1, Math.max(0, t - i));
+}
+
+const depthState = (d: number) => ({
+  scale: 1 - (1 - COVERED.scale) * d,
+  y: -COVERED.lift * d,
+  filter: `brightness(${d > 0 ? COVERED.brightness : 1})`,
+});
+
+export function buildDropsTimeline(root: HTMLElement): gsap.core.Timeline {
+  const cards = [...root.querySelectorAll<HTMLElement>("[data-drop]")];
+  const bars = [...root.querySelectorAll<HTMLElement>("[data-progress]")].map((bar) => ({
+    bar,
+    fill: bar.querySelector<HTMLElement>("[data-progress-fill]"),
+  }));
+  const n = cards.length;
+
+  const paint = (t: number) =>
+    bars.forEach(({ bar, fill }, i) => {
+      const p = barProgress(t, i);
+      bar.setAttribute("data-progress", String(Math.round(p * 1000) / 1000));
+      if (fill) fill.style.transform = `scaleX(${p})`;
+    });
+
+  const tl = gsap.timeline({ defaults: { ease: "none" }, onUpdate: () => paint(tl.time()) });
+
+  // Cards shrink towards their top edge, so a covered card's border stays visible above the next one.
+  gsap.set(cards, { transformOrigin: "50% 0%", force3D: true, ...depthState(0) });
+  // Waiting cards sit a full viewport below their slot, out of the (clipped) pinned section.
+  const below = () => window.innerHeight;
+  if (n > 1) gsap.set(cards.slice(1), { y: below });
+
+  for (let i = 1; i < n; i++) {
+    tl.fromTo(cards[i], { y: below }, { y: 0, duration: SLIDE, ease: "power2.out", immediateRender: false }, i);
+    for (let j = 0; j < i; j++) {
+      tl.fromTo(cards[j], depthState(i - 1 - j), { ...depthState(i - j), duration: SLIDE, ease: "power2.out", immediateRender: false }, i);
+    }
+  }
+  // Pad to one unit per card: the last story needs its own stretch of scroll for its bar.
+  tl.to({}, { duration: n }, 0);
+
+  paint(0);
+  return tl;
+}

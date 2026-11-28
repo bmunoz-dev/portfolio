@@ -1,0 +1,32 @@
+/* Stacked (full motion) mode only: the bars and the cards share one centred column under the heading. */
+.stage {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  /* Room for the covered cards that peek out above the top one (14px per level). */
+  gap: 44px;
+  width: min(640px, 100%);
+  min-height: 0;
+  margin: 0 auto;
+}
+
+.bars {
+  display: flex;
+  gap: 6px;
+}
+
+.bar {
+  flex: 1;
+  height: 2px;
+  overflow: hidden;
+  background: var(--line);
+}
+
+.fill {
+  display: block;
+  height: 100%;
+  background: var(--acc);
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+}
