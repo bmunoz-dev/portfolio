@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { StatusProvider } from "@/components/live/StatusProvider";
+import { getDictionary } from "@/i18n/get-dictionary";
+import { Cursor } from "@/motion/cursor/Cursor";
 import { MotionProvider } from "@/motion/MotionProvider";
 import { SmoothScroll } from "@/motion/SmoothScroll";
 import { isLocale, locales } from "@/i18n/config";
@@ -32,6 +34,7 @@ export default async function RootLayout({
       <body>
         <MotionProvider>
           <SmoothScroll />
+          <Cursor dict={getDictionary(lang).cursor} />
           <StatusProvider>{children}</StatusProvider>
         </MotionProvider>
       </body>

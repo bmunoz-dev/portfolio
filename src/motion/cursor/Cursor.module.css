@@ -1,0 +1,42 @@
+.cursor {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 100;
+  pointer-events: none;
+  will-change: transform;
+  opacity: 0;
+  transition: opacity 0.15s ease;
+}
+
+.visible {
+  opacity: 1;
+}
+
+.box {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  border: 1.5px solid #9b6bff;
+  background: transparent;
+  filter: drop-shadow(0 0 6px #9b6bff66);
+  transition:
+    width 0.2s ease,
+    height 0.2s ease;
+}
+
+.label {
+  white-space: nowrap;
+  font-family: var(--font-mono), monospace;
+  font-size: 11px;
+  line-height: 1;
+  letter-spacing: 0.14em;
+  color: #c9b2ff;
+}
+
+:global(html[data-cursor-on]) :global(body),
+:global(html[data-cursor-on]) :global(body) *:not(input):not(textarea):not(select) {
+  cursor: none;
+}
