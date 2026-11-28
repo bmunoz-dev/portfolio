@@ -27,6 +27,19 @@
 
 @media (min-width: 768px) {
   .section {
-    padding: 88px 28px;
+    padding: calc(88 * var(--su)) var(--gutter);
+  }
+}
+
+/* Large screens: the section title grows with the page so it keeps the hero's weight. */
+@media (min-width: 1280px) {
+  .title {
+    gap: calc(12 * var(--su));
+    margin-bottom: calc(28 * var(--su));
+    font-size: calc(72 * var(--su));
+  }
+
+  .num {
+    font-size: calc(12 * var(--su));
   }
 }

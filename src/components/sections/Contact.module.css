@@ -1,39 +1,39 @@
 .layout {
   display: grid;
   grid-template-columns: 1fr;
-  gap: 32px;
+  gap: 2rem;
 }
 
 .lead {
-  margin: 0 0 10px;
+  margin: 0 0 0.625rem;
   font-family: var(--font-display);
   font-weight: 400;
-  font-size: clamp(28px, 5vw, 40px);
+  font-size: clamp(1.75rem, 5vw, 2.5rem);
   line-height: 1;
   text-transform: uppercase;
   color: var(--ink);
 }
 
 .intro {
-  margin: 0 0 24px;
+  margin: 0 0 1.5rem;
   max-width: 48ch;
-  font-size: 15px;
+  font-size: 0.9375rem;
   line-height: 1.55;
   color: var(--ink-2);
 }
 
 .card {
-  max-width: 460px;
+  max-width: 28.75rem;
   border: 2px solid var(--line);
   background: var(--paper);
-  font-size: 12px;
+  font-size: 0.75rem;
 }
 
 .head {
   margin: 0;
   display: flex;
   justify-content: space-between;
-  padding: 8px 12px;
+  padding: 0.5rem 0.75rem;
   background: var(--ink);
   color: var(--bg);
   font-family: var(--font-mono);
@@ -52,8 +52,8 @@
 .row {
   display: flex;
   justify-content: space-between;
-  gap: 16px;
-  padding: 10px 12px;
+  gap: 1rem;
+  padding: 0.625rem 0.75rem;
   border-top: 2px solid var(--line);
   color: #7d7d85;
   font-family: var(--font-mono);
@@ -77,9 +77,36 @@
   display: none;
 }
 
+/* Desktop: the two columns fill the page width (no floating fixed-width boxes), and
+   every size follows --su so the section grows with large screens. */
 @media (min-width: 1024px) {
   .layout {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    gap: 48px;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    gap: calc(64 * var(--su));
+    align-items: start;
+  }
+
+  .lead {
+    margin-bottom: calc(16 * var(--su));
+    font-size: calc(48 * var(--su));
+  }
+
+  .intro {
+    margin-bottom: calc(32 * var(--su));
+    font-size: calc(16 * var(--su));
+  }
+
+  .card {
+    max-width: none;
+    font-size: calc(13 * var(--su));
+  }
+
+  .head {
+    padding: calc(12 * var(--su)) calc(16 * var(--su));
+  }
+
+  .row {
+    gap: calc(16 * var(--su));
+    padding: calc(14 * var(--su)) calc(16 * var(--su));
   }
 }
