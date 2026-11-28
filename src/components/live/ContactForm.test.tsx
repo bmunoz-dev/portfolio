@@ -105,6 +105,14 @@ describe("ContactForm", () => {
     expect(await screen.findByText(dict.contact.success)).toBeInTheDocument();
   });
 
+  it("treats an invalid API response like a network failure", async () => {
+    postContact.mockRejectedValue(new ApiError("invalid"));
+    renderForm();
+    fillValid();
+    submit();
+    expect(await screen.findByRole("link", { name: dict.contact.emailLink })).toBeInTheDocument();
+  });
+
   it("allows retry after a generic error", async () => {
     postContact.mockRejectedValueOnce(new ApiError(500)).mockResolvedValueOnce(undefined);
     renderForm();

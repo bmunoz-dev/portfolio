@@ -57,3 +57,14 @@
 .back:hover {
   border-color: var(--acc-2);
 }
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+button.back {
+  background: transparent;
+  cursor: pointer;
+}

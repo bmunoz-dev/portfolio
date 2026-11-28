@@ -1,27 +1,14 @@
-export type SystemStatus = {
-  status: "ONLINE" | "DEGRADED";
-  version: string;
-  uptimeSeconds: number;
-  timestamp: string;
-  dependencies: {
-    database: { status: "up" | "down"; latencyMs: number | null };
-    github: { status: "up" | "down" | "unknown"; lastSyncAt: string | null };
-  };
-};
+import type * as z from "zod/mini";
+import { type Activity, activitySchema, type SystemStatus, systemStatusSchema } from "./api-schemas";
 
-export type Activity = {
-  username: string;
-  totalContributions: number;
-  days: { date: string; count: number; level: 0 | 1 | 2 | 3 | 4 }[];
-  fetchedAt: string;
-  stale: boolean;
-};
+export type { Activity, SystemStatus };
 
 export type ContactBody = { name: string; email: string; message: string; website?: string };
 
 export class ApiError extends Error {
   constructor(
-    public status: number | "timeout" | "network",
+    /** `invalid`: a 2xx whose body is not the contracted shape; callers treat it like `network`. */
+    public status: number | "timeout" | "network" | "invalid",
     public details?: string[],
   ) {
     super(`API error: ${status}`);
@@ -55,7 +42,12 @@ export async function fetchJson<T>(path: string, init: RequestInit & { timeoutMs
     const res = await fetch(`${baseUrl()}${path}`, { ...rest, signal: controller.signal });
     if (!res.ok) throw new ApiError(res.status, res.status === 400 ? await readMessages(res) : undefined);
     const text = await res.text();
-    return (text ? JSON.parse(text) : undefined) as T;
+    if (!text) return undefined as T;
+    try {
+      return JSON.parse(text) as T;
+    } catch {
+      throw new ApiError("invalid");
+    }
   } catch (e) {
     if (e instanceof ApiError) throw e;
     throw new ApiError(timedOut ? "timeout" : "network");
@@ -64,9 +56,15 @@ export async function fetchJson<T>(path: string, init: RequestInit & { timeoutMs
   }
 }
 
-export const getStatus = () => fetchJson<SystemStatus>("/status");
+async function fetchParsed<T>(path: string, schema: z.ZodMiniType<T>): Promise<T> {
+  const parsed = schema.safeParse(await fetchJson<unknown>(path));
+  if (!parsed.success) throw new ApiError("invalid");
+  return parsed.data;
+}
 
-export const getActivity = () => fetchJson<Activity>("/activity");
+export const getStatus = (): Promise<SystemStatus> => fetchParsed("/status", systemStatusSchema);
+
+export const getActivity = (): Promise<Activity> => fetchParsed("/activity", activitySchema);
 
 export async function postContact(body: ContactBody): Promise<void> {
   await fetchJson("/contact", {

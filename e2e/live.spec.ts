@@ -133,3 +133,19 @@ test("recovers from a cold API: retries soon after failures, then goes online", 
   expect(statusCalls).toBe(3);
   expect(activityCalls).toBe(2);
 });
+
+test("a 200 {} from /activity shows the offline note and keeps the page", async ({ page }) => {
+  await page.route("**/activity", (r) => r.fulfill({ status: 200, contentType: "application/json", headers: cors, body: "{}" }));
+  await page.goto("/en");
+  await page.locator("#activity-slot").scrollIntoViewIfNeeded();
+  await expect(page.locator("#activity-slot")).toContainText("ACTIVITY FEED OFFLINE");
+  await expect(page.locator("h1").first()).toBeVisible();
+  await expect(page.locator("#contact-form-slot form")).toBeVisible();
+});
+
+test("a 200 {} from /status reads BACKEND UNREACHABLE, not CHECKING forever", async ({ page }) => {
+  await page.route("**/status", (r) => r.fulfill({ status: 200, contentType: "application/json", headers: cors, body: "{}" }));
+  await page.goto("/en");
+  await expect(page.locator("[data-status-foot]")).toHaveText("BACKEND UNREACHABLE");
+  await expect(page.locator("[data-status-dot]")).toHaveAttribute("data-state", "offline");
+});
