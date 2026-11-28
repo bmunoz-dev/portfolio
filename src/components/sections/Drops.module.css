@@ -1,0 +1,78 @@
+/* The "strip" under the hero in the mockup. */
+.drops {
+  padding: 40px 16px 48px;
+  background: var(--strip);
+  border-top: 1px solid var(--rule);
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 12px;
+}
+
+.card {
+  border: 2px solid var(--line);
+  background: var(--paper);
+  color: #a8a8ae;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.card:first-child {
+  box-shadow: 5px 5px 0 var(--acc);
+}
+
+.card[data-status="coming-soon"],
+.link {
+  display: block;
+  padding: 14px;
+}
+
+.link {
+  height: 100%;
+}
+
+.meta {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  color: var(--ink-label);
+}
+
+.name {
+  margin: 6px 0 4px;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: 16px;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: var(--ink);
+}
+
+.summary {
+  margin: 0;
+}
+
+.metric {
+  margin: 10px 0 0;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--ink);
+}
+
+.metric b {
+  color: var(--acc);
+  font-weight: 500;
+}
+
+@media (min-width: 768px) {
+  .drops {
+    padding: 40px 24px 56px;
+  }
+
+  .grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
