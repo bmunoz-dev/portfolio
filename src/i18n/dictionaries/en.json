@@ -89,5 +89,9 @@
     "repo": "Repository",
     "demo": "Live demo",
     "back": "All drops"
+  },
+  "meta": {
+    "title": "B. Muñoz · Backend Developer",
+    "description": "Backend developer portfolio: APIs, data and architecture built to scale. Selected work, changelog, stack and live system status."
   }
 }

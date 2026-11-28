@@ -6,6 +6,7 @@ import { Cursor } from "@/motion/cursor/Cursor";
 import { MotionProvider } from "@/motion/MotionProvider";
 import { SmoothScroll } from "@/motion/SmoothScroll";
 import { isLocale, locales } from "@/i18n/config";
+import { siteName, siteUrl } from "@/lib/site";
 import { fontVariables } from "../fonts";
 import "@/styles/globals.css";
 
@@ -15,10 +16,33 @@ export function generateStaticParams() {
   return locales.map((lang) => ({ lang }));
 }
 
-export const metadata: Metadata = {
-  title: "BM® Studio",
-  description: "Backend developer portfolio.",
-};
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ lang: string }>;
+}): Promise<Metadata> {
+  const { lang } = await params;
+  if (!isLocale(lang)) return {};
+  const { title, description } = getDictionary(lang).meta;
+  return {
+    metadataBase: new URL(siteUrl),
+    title,
+    description,
+    alternates: {
+      canonical: `/${lang}`,
+      languages: { es: "/es", en: "/en", "x-default": "/en" },
+    },
+    openGraph: {
+      type: "website",
+      siteName,
+      title,
+      description,
+      url: `/${lang}`,
+      locale: lang === "es" ? "es_ES" : "en_US",
+    },
+    twitter: { card: "summary_large_image", title, description },
+  };
+}
 
 export default async function RootLayout({
   children,
