@@ -69,6 +69,13 @@
     "label": "ERROR 404 · DROP NO ENCONTRADO",
     "code": "404"
   },
+  "error": {
+    "label": "ERROR · ALGO SE ROMPIÓ",
+    "title": "Algo salió mal",
+    "description": "Esta página tuvo un error inesperado. El resto del sitio sigue en pie.",
+    "retry": "Reintentar",
+    "back": "Volver al inicio"
+  },
   "skipLink": "Saltar al contenido",
   "langSwitch": {
     "label": "Idioma"

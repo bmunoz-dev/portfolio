@@ -6,6 +6,22 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
+const validStatus = {
+  status: "ONLINE",
+  version: "1.0.0",
+  uptimeSeconds: 12,
+  timestamp: "2026-11-27T10:00:00.000Z",
+  dependencies: { database: { status: "up", latencyMs: 3 }, github: { status: "unknown", lastSyncAt: null } },
+};
+const validActivity = {
+  username: "x",
+  totalContributions: 3,
+  days: [{ date: "2026-11-27", count: 3, level: 2 }],
+  fetchedAt: "2026-11-27T10:00:00.000Z",
+  stale: false,
+};
+const ok = (body: string) => vi.fn().mockResolvedValue(new Response(body, { status: 200 }));
+
 const hanging = () =>
   vi.fn(
     (_: unknown, i?: RequestInit) =>
@@ -55,9 +71,9 @@ describe("api client", () => {
   });
 
   it("returns parsed JSON and uses the base URL fallback", async () => {
-    const f = vi.fn().mockResolvedValue(new Response(JSON.stringify({ status: "ONLINE" }), { status: 200 }));
+    const f = vi.fn().mockResolvedValue(new Response(JSON.stringify(validStatus), { status: 200 }));
     vi.stubGlobal("fetch", f);
-    await expect(getStatus()).resolves.toEqual({ status: "ONLINE" });
+    await expect(getStatus()).resolves.toEqual(validStatus);
     expect(String(f.mock.calls[0][0])).toMatch(/\/status$/);
     expect(String(f.mock.calls[0][0])).toMatch(/^http:\/\/localhost:3001/);
   });
@@ -71,6 +87,47 @@ describe("api client", () => {
     expect(init.method).toBe("POST");
     expect(init.headers).toMatchObject({ "Content-Type": "application/json" });
     expect(JSON.parse(init.body)).toMatchObject({ name: "a" });
+  });
+});
+
+describe("response validation", () => {
+  it("getActivity resolves a valid body", async () => {
+    vi.stubGlobal("fetch", ok(JSON.stringify(validActivity)));
+    await expect(getActivity()).resolves.toEqual(validActivity);
+  });
+
+  it("getActivity rejects a 200 {} with ApiError('invalid')", async () => {
+    vi.stubGlobal("fetch", ok("{}"));
+    const err = await getActivity().catch((e) => e);
+    expect(err).toBeInstanceOf(ApiError);
+    expect(err.status).toBe("invalid");
+  });
+
+  it("getActivity rejects a day with an out-of-range level", async () => {
+    vi.stubGlobal("fetch", ok(JSON.stringify({ ...validActivity, days: [{ date: "d", count: 1, level: 7 }] })));
+    await expect(getActivity()).rejects.toMatchObject({ status: "invalid" });
+  });
+
+  it("getStatus rejects an unknown status value", async () => {
+    vi.stubGlobal("fetch", ok(JSON.stringify({ ...validStatus, status: "WEIRD" })));
+    await expect(getStatus()).rejects.toMatchObject({ status: "invalid" });
+  });
+
+  it("getStatus rejects { status: 'WEIRD' } alone", async () => {
+    vi.stubGlobal("fetch", ok(JSON.stringify({ status: "WEIRD" })));
+    await expect(getStatus()).rejects.toMatchObject({ status: "invalid" });
+  });
+
+  it("rejects an empty 200 body", async () => {
+    vi.stubGlobal("fetch", ok(""));
+    await expect(getStatus()).rejects.toMatchObject({ status: "invalid" });
+    vi.stubGlobal("fetch", ok(""));
+    await expect(getActivity()).rejects.toMatchObject({ status: "invalid" });
+  });
+
+  it("rejects a 200 body that is not JSON", async () => {
+    vi.stubGlobal("fetch", ok("<html>cold start</html>"));
+    await expect(getStatus()).rejects.toMatchObject({ status: "invalid" });
   });
 });
 

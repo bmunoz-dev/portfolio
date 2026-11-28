@@ -69,6 +69,13 @@
     "label": "ERROR 404 · DROP NOT FOUND",
     "code": "404"
   },
+  "error": {
+    "label": "ERROR · SOMETHING BROKE",
+    "title": "Something went wrong",
+    "description": "This page hit an unexpected error. The rest of the site is still up.",
+    "retry": "Try again",
+    "back": "Back to home"
+  },
   "skipLink": "Skip to content",
   "langSwitch": {
     "label": "Language"

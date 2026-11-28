@@ -68,7 +68,7 @@ export function ContactForm({ dict, email }: { dict: Dictionary; email: string }
         if (server) setErrors(server);
         setState("error");
       } else if (code === 429) setState("rate-limited");
-      else if (code === 503 || code === "timeout" || code === "network") setState("unavailable");
+      else if (code === 503 || code === "timeout" || code === "network" || code === "invalid") setState("unavailable");
       else setState("error");
     } finally {
       sending.current = false;
