@@ -3,10 +3,13 @@ import type { DropMeta } from "@/content/schemas";
 import type { Locale } from "@/i18n/config";
 import s from "./Drops.module.css";
 
-const KIND: Record<DropMeta["kind"], string> = {
+export const KIND: Record<DropMeta["kind"], string> = {
   "case-study": "CASE STUDY",
   "side-project": "SIDE PROJECT",
 };
+
+/** The short status/kind label shown on a card (and by the stack's counter). */
+export const dropLabel = (drop: DropMeta) => (drop.status === "coming-soon" ? "COMING SOON" : KIND[drop.kind]);
 
 type Props = { drop: DropMeta; index: number; lang: Locale };
 
@@ -16,7 +19,7 @@ export function DropCard({ drop, index, lang }: Props) {
   const body = (
     <>
       <p className={s.meta}>
-        {num} · {soon ? "COMING SOON" : KIND[drop.kind]}
+        {num} · {dropLabel(drop)}
       </p>
       <h3 className={s.name}>{drop.title}</h3>
       <p className={s.summary}>{drop.summary}</p>

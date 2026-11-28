@@ -1,14 +1,72 @@
-/* Stacked (full motion) mode only: the bars and the cards share one centred column under the heading. */
-.stage {
+/*
+ * Stacked (full motion) mode only. Two columns that fill the pinned viewport:
+ * left, the section heading on top and the "01 / 03" counter at the bottom;
+ * right, the progress bars and the card stack, aligned with the heading's top.
+ */
+.layout {
   flex: 1;
+  display: grid;
+  grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+  gap: calc(64 * var(--su));
+  min-height: 0;
+}
+
+.aside {
   display: flex;
   flex-direction: column;
-  justify-content: center;
-  /* Room for the covered cards that peek out above the top one (14px per level). */
-  gap: 2.75rem;
-  width: min(40rem, 100%);
+  justify-content: space-between;
   min-height: 0;
-  margin: 0 auto;
+}
+
+/* The heading's own bottom margin is for the flow layout; here the column handles spacing. */
+.aside > :first-child {
+  margin-bottom: 0;
+}
+
+.counterBlock {
+  display: grid;
+  gap: calc(14 * var(--su));
+}
+
+.counter {
+  margin: 0;
+  display: flex;
+  align-items: baseline;
+  gap: calc(14 * var(--su));
+  font-family: var(--font-display);
+  line-height: 0.85;
+}
+
+/* Same treatment as the hero's END.: purple outline, glow on the stroke (never text-shadow). */
+.current {
+  font-size: calc(200 * var(--su));
+  color: transparent;
+  -webkit-text-stroke: 1.5px var(--acc);
+  filter: drop-shadow(0 0 10px #9b6bff66);
+  font-variant-numeric: tabular-nums;
+}
+
+.total {
+  font-size: calc(56 * var(--su));
+  color: var(--ink-3);
+}
+
+.kind {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: calc(12 * var(--su));
+  letter-spacing: 0.14em;
+  color: var(--ink-2);
+}
+
+.stage {
+  display: flex;
+  flex-direction: column;
+  /* Room for the covered cards that peek out above the top one (14px per level). */
+  gap: calc(48 * var(--su));
+  min-height: 0;
+  /* Line the bars up with the cap height of the heading on the left. */
+  padding-top: calc(20 * var(--su));
 }
 
 .bars {

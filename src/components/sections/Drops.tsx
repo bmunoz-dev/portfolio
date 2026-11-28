@@ -1,7 +1,7 @@
 import type { DropMeta } from "@/content/schemas";
 import type { Locale } from "@/i18n/config";
 import { DropsStack } from "@/motion/drops/DropsStack";
-import { DropCard } from "./DropCard";
+import { DropCard, dropLabel } from "./DropCard";
 import s from "./Drops.module.css";
 import { SectionHeader } from "./SectionHeader";
 
@@ -15,6 +15,7 @@ export function Drops({ drops, lang }: Props) {
       aria-labelledby="work-title"
       data-drops
       count={drops.length}
+      labels={drops.map(dropLabel)}
       heading={<SectionHeader id="work-title" num="01" title="DROPS" />}
     >
       <div className={s.grid}>
