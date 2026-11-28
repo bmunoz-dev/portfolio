@@ -11,7 +11,8 @@ export function SmoothScroll() {
   useEffect(() => {
     if (reduced) return;
     // anchors: in-page #links scroll through Lenis; touch stays native (syncTouch defaults to false).
-    const lenis = new Lenis({ anchors: true, autoRaf: false });
+    // stopInertiaOnNavigate: a client-side navigation must not inherit the previous page's scroll momentum.
+    const lenis = new Lenis({ anchors: true, autoRaf: false, stopInertiaOnNavigate: true });
     const tick = (time: number) => lenis.raf(time * 1000);
     lenis.on("scroll", ScrollTrigger.update);
     // A refresh can change the page height (the hero's pin-spacer); Lenis must not wait for its debounced

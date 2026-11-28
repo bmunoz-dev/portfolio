@@ -57,8 +57,9 @@ function readDrop(lang: Locale, file: string): { meta: DropMeta; body: string } 
   const { data, content } = matter(
     fs.readFileSync(path.join(contentDir(), "drops", lang, file), "utf8"),
   );
+  // The file name is the slug (it is the URL); a `slug:` in the frontmatter never overrides it.
   const slug = file.replace(/\.mdx$/, "");
-  return { meta: parse(dropMetaSchema, { slug, ...data }, label), body: content };
+  return { meta: parse(dropMetaSchema, { ...data, slug }, label), body: content };
 }
 
 function dropFiles(lang: Locale): string[] {

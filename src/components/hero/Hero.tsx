@@ -1,3 +1,4 @@
+import { UtcDate } from "@/components/layout/UtcDate";
 import { StatusFoot } from "@/components/live/StatusFoot";
 import type { Profile } from "@/content/schemas";
 import type { Dictionary } from "@/i18n/get-dictionary";
@@ -9,15 +10,12 @@ import { SpecLabel } from "./SpecLabel";
 
 type Props = { profile: Profile; dict: Dictionary };
 
-const pad = (n: number) => String(n).padStart(2, "0");
-const sysDate = (d: Date) => `${d.getUTCFullYear()}.${pad(d.getUTCMonth() + 1)}.${pad(d.getUTCDate())}`;
-
 export function Hero({ profile, dict }: Props) {
   return (
     <HeroKinetic className={s.hero} aria-labelledby="hero-title" data-hero>
       <div className={s.title}>
         <h1 id="hero-title" className={s.headline}>
-          <span className="visually-hidden">Backend</span>
+          <span className="visually-hidden">{`${profile.displayName} — ${dict.hero.role}`}</span>
           <span aria-hidden="true">
             <span data-kinetic="BACK">Back</span>
             <br />
@@ -40,7 +38,9 @@ export function Hero({ profile, dict }: Props) {
       </div>
       <p className={s.sub}>{profile.tagline}</p>
       <div className={s.foot} data-hero-foot>
-        <span>SYS.TIME {sysDate(new Date())}</span>
+        <span>
+          SYS.TIME <UtcDate part="date" built={new Date().toISOString()} />
+        </span>
         <StatusFoot labels={dict.statusFoot} />
       </div>
     </HeroKinetic>

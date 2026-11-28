@@ -55,6 +55,12 @@ describe("content loaders", () => {
     expect(getProfile("en").displayName).toBe("B. Muñoz");
   });
 
+  it("takes the slug from the file name even when the frontmatter declares one", () => {
+    process.env.CONTENT_DIR = path.join(__dirname, "__fixtures__/slug-frontmatter");
+    expect(getDrops("en").map((d) => d.slug)).toEqual(["real-name"]);
+    expect(getDrop("en", "real-name")?.meta.slug).toBe("real-name");
+  });
+
   it("throws naming the file and the issue path when a schema is violated", () => {
     process.env.CONTENT_DIR = path.join(__dirname, "__fixtures__/broken");
     expect(() => getProfile("en")).toThrow(/en\/profile\.json/);
