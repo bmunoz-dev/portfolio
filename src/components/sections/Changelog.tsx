@@ -13,20 +13,23 @@ export function Changelog({ entries, dict }: Props) {
       <ChangelogType className={s.list} data-changelog>
         {entries.map((e) => (
           <li key={`${e.version}-${e.company}`} className={s.entry} data-changelog-entry>
-            <p className={s.version}>{e.version}</p>
-            <div>
+            <p className={s.version} data-changelog-version>
+              {e.version}
+            </p>
+            <div className={s.body}>
               <p className={s.meta}>
                 {e.company} · {e.period}
               </p>
               <p className={s.summary} data-changelog-summary>
                 {e.summary}
               </p>
-              {e.impact && (
-                <p className={s.impact}>
-                  <span>{dict.changelog.impact}</span> {e.impact}
-                </p>
-              )}
             </div>
+            {e.impact && (
+              <div className={s.impact} data-changelog-impact>
+                <p className={s.impactLabel}>{dict.changelog.impact}</p>
+                <p className={s.impactText}>{e.impact}</p>
+              </div>
+            )}
           </li>
         ))}
       </ChangelogType>
