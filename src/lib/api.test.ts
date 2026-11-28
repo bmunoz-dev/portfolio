@@ -131,6 +131,21 @@ describe("response validation", () => {
   });
 });
 
+describe("postContact timeout", () => {
+  it("waits 8000 ms (a cold API) before timing out, unlike the 2500 ms GETs", async () => {
+    vi.useFakeTimers();
+    vi.stubGlobal("fetch", hanging());
+    let settled = false;
+    const p = postContact({ name: "a", email: "a@b.co", message: "hello there" });
+    const assertion = expect(p).rejects.toMatchObject({ status: "timeout" });
+    p.catch(() => {}).finally(() => (settled = true));
+    await vi.advanceTimersByTimeAsync(7_999);
+    expect(settled).toBe(false);
+    await vi.advanceTimersByTimeAsync(1);
+    await assertion;
+  });
+});
+
 describe("ApiError details", () => {
   it("exposes the message array of a 400 response", async () => {
     vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response(JSON.stringify({ message: ["email must be an email"] }), { status: 400 })));

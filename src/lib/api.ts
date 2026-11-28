@@ -18,6 +18,8 @@ export class ApiError extends Error {
 }
 
 const DEFAULT_TIMEOUT_MS = 2500;
+/** Sending a message is worth waiting out a cold start for; the GETs stay at the short default. */
+const CONTACT_TIMEOUT_MS = 8000;
 
 async function readMessages(res: Response): Promise<string[] | undefined> {
   try {
@@ -67,6 +69,7 @@ export const getActivity = (): Promise<Activity> => fetchParsed("/activity", act
 
 export async function postContact(body: ContactBody): Promise<void> {
   await fetchJson("/contact", {
+    timeoutMs: CONTACT_TIMEOUT_MS,
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(body),

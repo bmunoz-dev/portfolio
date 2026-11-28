@@ -114,18 +114,21 @@ export function buildHeroTimeline(root: HTMLElement): gsap.core.Timeline {
   return tl;
 }
 
-/** Simplified mode (touch or narrow viewports): no pin, one short entrance stagger (≤ 800 ms). */
+/**
+ * Simplified mode (touch or narrow viewports): no pin, one short entrance stagger (≤ 800 ms).
+ * Only a small nudge from below with a slight tilt: no opacity, so the server-painted headline (the mobile LCP)
+ * never disappears.
+ */
 export function buildHeroEntrance(root: HTMLElement): gsap.core.Timeline {
   const chars = splitHeroChars(root);
   const dot = root.querySelector<HTMLElement>("[data-kinetic-dot]");
   const glyphs = dot ? [...chars, dot] : chars;
   return gsap.timeline().from(glyphs, {
-    yPercent: 60,
-    rotation: (i: number) => (i % 2 ? 12 : -12),
-    opacity: 0,
+    yPercent: 18,
+    rotation: (i: number) => (i % 2 ? 6 : -6),
     duration: 0.5,
     stagger: 0.04,
     ease: "power3.out",
-    clearProps: "transform,opacity",
+    clearProps: "transform",
   });
 }

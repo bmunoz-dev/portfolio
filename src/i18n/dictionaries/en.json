@@ -19,6 +19,9 @@
     "offline": "OFFLINE",
     "checking": "CHECKING"
   },
+  "hero": {
+    "role": "backend developer"
+  },
   "statusFoot": {
     "online": "ALL SYSTEMS NOMINAL",
     "degraded": "PARTIAL OUTAGE",
@@ -47,20 +50,12 @@
     "prompt": "visitor@portfolio:~/contact$"
   },
   "activity": {
-    "title": "Recent activity",
     "loading": "Loading activity…",
-    "unavailable": "Activity unavailable right now.",
-    "empty": "No recent activity.",
-    "commits": "commits",
-    "ago": "ago",
     "offline": "ACTIVITY FEED OFFLINE",
     "cached": "CACHED",
     "summary": "{total} contributions in the last 16 weeks",
     "header": "contributions · last 16 weeks",
     "panelLabel": "GitHub activity"
-  },
-  "drops": {
-    "comingSoon": "Coming soon"
   },
   "notFound": {
     "title": "Page not found",

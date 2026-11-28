@@ -19,6 +19,9 @@
     "offline": "SIN CONEXIÓN",
     "checking": "VERIFICANDO"
   },
+  "hero": {
+    "role": "desarrollador backend"
+  },
   "statusFoot": {
     "online": "TODOS LOS SISTEMAS OPERATIVOS",
     "degraded": "INTERRUPCIÓN PARCIAL",
@@ -47,20 +50,12 @@
     "prompt": "visitor@portfolio:~/contact$"
   },
   "activity": {
-    "title": "Actividad reciente",
     "loading": "Cargando actividad…",
-    "unavailable": "Actividad no disponible por ahora.",
-    "empty": "Sin actividad reciente.",
-    "commits": "commits",
-    "ago": "hace",
     "offline": "FEED DE ACTIVIDAD SIN CONEXIÓN",
     "cached": "EN CACHÉ",
     "summary": "{total} contribuciones en las últimas 16 semanas",
     "header": "contribuciones · últimas 16 semanas",
     "panelLabel": "Actividad en GitHub"
-  },
-  "drops": {
-    "comingSoon": "Próximamente"
   },
   "notFound": {
     "title": "Página no encontrada",

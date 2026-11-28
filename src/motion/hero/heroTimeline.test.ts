@@ -100,6 +100,23 @@ describe("buildHeroTimeline", () => {
 });
 
 describe("buildHeroEntrance", () => {
+  it("never hides the server-painted letters: no opacity, only small offsets", () => {
+    const root = heroFixture();
+    let tl!: gsap.core.Timeline;
+    ctx = gsap.context(() => {
+      tl = buildHeroEntrance(root);
+    }, root);
+    const glyphs = [...root.querySelectorAll<HTMLElement>("[data-kinetic] .char, [data-kinetic-dot]")];
+    for (let p = 0; p <= 1.0001; p += 0.1) {
+      tl.progress(Math.min(p, 1));
+      for (const g of glyphs) {
+        expect(Number(gsap.getProperty(g, "opacity"))).toBe(1);
+        expect(Math.abs(Number(gsap.getProperty(g, "yPercent")))).toBeLessThanOrEqual(25);
+        expect(Math.abs(Number(gsap.getProperty(g, "rotation")))).toBeLessThanOrEqual(8);
+      }
+    }
+  });
+
   it("staggers the letters in within 800 ms", () => {
     const root = heroFixture();
     let tl!: gsap.core.Timeline;

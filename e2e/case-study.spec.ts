@@ -51,6 +51,14 @@ test("keyboard focus on a published drop card brings it on top of the stack @fix
   expect(onTop).toBe(true);
 });
 
+test("the language switch keeps the current case study @fixtures", async ({ page }) => {
+  await page.goto("/en/drops/fixture-drop");
+  await page.getByRole("list", { name: "Language" }).getByRole("link", { name: "ES" }).click();
+  await expect(page).toHaveURL(/\/es\/drops\/fixture-drop$/);
+  await expect(page.locator("html")).toHaveAttribute("lang", "es");
+  await expect(page.getByRole("list", { name: "Idioma" }).getByRole("link", { name: "EN" })).toHaveAttribute("href", "/en/drops/fixture-drop");
+});
+
 test("coming-soon and unknown slugs are styled 404s", async ({ page }) => {
   for (const s of ["drop-01", "does-not-exist"]) {
     const r = await page.goto(`/en/drops/${s}`);

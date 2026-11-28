@@ -28,6 +28,15 @@ describe("Hero", () => {
     expect(screen.getByRole("heading", { level: 1 })).toHaveAccessibleName(/back\s*end/i);
   });
 
+  it("names the h1 after the person and the localized role", async () => {
+    const { unmount } = render(<Hero profile={profileFixture} dict={dictEn} />);
+    expect(screen.getByRole("heading", { level: 1 })).toHaveAccessibleName("B. Muñoz — backend developer");
+    unmount();
+    const dictEs = (await import("@/i18n/dictionaries/es.json")).default;
+    render(<Hero profile={profileFixture} dict={dictEs} />);
+    expect(screen.getByRole("heading", { level: 1 })).toHaveAccessibleName("B. Muñoz — desarrollador backend");
+  });
+
   it("renders the tagline and the hero foot with the checking status", () => {
     const { container } = render(<Hero profile={profileFixture} dict={dictEn} />);
     expect(screen.getByText(profileFixture.tagline)).toBeInTheDocument();
