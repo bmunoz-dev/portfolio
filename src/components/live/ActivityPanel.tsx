@@ -1,9 +1,10 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import type { Dictionary } from "@/i18n/get-dictionary";
 import { type Activity, getActivity } from "@/lib/api";
 import s from "./ActivityPanel.module.css";
+import { useSystemStatus } from "./StatusProvider";
 
 const COLORS = ["#ffffff12", "#3a2d5c", "#5d43a3", "#8b5cf6", "#c9b2ff"];
 
@@ -13,36 +14,59 @@ export function ActivityPanel({ dict }: { dict: Dictionary }) {
   const a = dict.activity;
   const ref = useRef<HTMLDivElement>(null);
   const [view, setView] = useState<View>({ kind: "idle" });
+  const status = useSystemStatus();
+  const alive = useRef(true);
+  const failed = useRef(false);
+  const lastStatus = useRef(status);
+
+  const load = useCallback(() => {
+    getActivity().then(
+      (data) => {
+        if (!alive.current) return;
+        failed.current = false;
+        setView({ kind: "ready", data });
+      },
+      () => {
+        if (!alive.current) return;
+        failed.current = true;
+        setView({ kind: "offline" });
+      },
+    );
+  }, []);
 
   useEffect(() => {
-    let alive = true;
+    alive.current = true;
     let started = false;
-    const load = () => {
+    const once = () => {
       if (started) return;
       started = true;
-      getActivity().then(
-        (data) => alive && setView({ kind: "ready", data }),
-        () => alive && setView({ kind: "offline" }),
-      );
+      load();
     };
     if (typeof IntersectionObserver === "undefined") {
-      load();
+      once();
       return () => {
-        alive = false;
+        alive.current = false;
       };
     }
     const io = new IntersectionObserver((entries) => {
       if (entries.some((e) => e.isIntersecting)) {
         io.disconnect();
-        load();
+        once();
       }
     });
     if (ref.current) io.observe(ref.current);
     return () => {
-      alive = false;
+      alive.current = false;
       io.disconnect();
     };
-  }, []);
+  }, [load]);
+
+  // A cold API fails the first fetch; retry once each time the backend comes back (status → online/degraded).
+  useEffect(() => {
+    if (status === lastStatus.current) return;
+    lastStatus.current = status;
+    if ((status === "online" || status === "degraded") && failed.current) load();
+  }, [status, load]);
 
   const data = view.kind === "ready" ? view.data : null;
   // Column-major: day i sits in week floor(i / 7), weekday i % 7 (grid-auto-flow: column).

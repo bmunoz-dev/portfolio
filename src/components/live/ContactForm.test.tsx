@@ -87,6 +87,24 @@ describe("ContactForm", () => {
     expect(screen.getByRole("link", { name: dict.contact.emailLink })).toBeInTheDocument();
   });
 
+  it("clears a latched unavailable state when the backend recovers, keeping the typed text", async () => {
+    postContact.mockRejectedValueOnce(new ApiError("network")).mockResolvedValueOnce(undefined);
+    const { rerender } = renderForm();
+    fillValid();
+    submit();
+    expect(await screen.findByRole("link", { name: dict.contact.emailLink })).toBeInTheDocument();
+    expect(screen.getByLabelText(dict.contact.name)).toBeDisabled();
+    status = "offline";
+    rerender(<ContactForm dict={dict} email="me@example.com" />);
+    status = "degraded";
+    rerender(<ContactForm dict={dict} email="me@example.com" />);
+    expect(screen.getByLabelText(dict.contact.name)).toBeEnabled();
+    expect(screen.getByLabelText(dict.contact.name)).toHaveValue("Ada Lovelace");
+    expect(screen.queryByRole("link", { name: dict.contact.emailLink })).toBeNull();
+    submit();
+    expect(await screen.findByText(dict.contact.success)).toBeInTheDocument();
+  });
+
   it("allows retry after a generic error", async () => {
     postContact.mockRejectedValueOnce(new ApiError(500)).mockResolvedValueOnce(undefined);
     renderForm();
