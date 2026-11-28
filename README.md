@@ -63,8 +63,10 @@ Environment variables (see `.env.example`):
 
 | Variable | Default | Used for |
 | --- | --- | --- |
-| `NEXT_PUBLIC_API_URL` | `http://localhost:3001` | base URL of the companion API |
-| `NEXT_PUBLIC_SITE_URL` | `http://localhost:3000` | canonical origin for metadata, sitemap and robots |
+| `NEXT_PUBLIC_API_URL` | `http://localhost:3001` (required on Vercel production builds) | base URL of the companion API |
+| `NEXT_PUBLIC_SITE_URL` | `https://$VERCEL_PROJECT_PRODUCTION_URL`, else `http://localhost:3000` | canonical origin for metadata, sitemap and robots |
+
+Both are read only through `src/lib/env.ts` (empty values count as unset, trailing slashes are trimmed). A Vercel production build (`VERCEL_ENV=production`) without `NEXT_PUBLIC_API_URL` fails in `next.config.ts` instead of shipping live widgets that call localhost.
 
 The live sections need the API: start `portfolio-api` (see its README) on port 3001. Without it the site works and shows the honest offline state.
 
@@ -73,7 +75,7 @@ The live sections need the API: start `portfolio-api` (see its README) on port 3
 ```bash
 pnpm lint && pnpm typecheck
 pnpm test           # unit tests (Vitest)
-pnpm e2e            # Playwright (builds and serves the site itself)
+pnpm e2e            # Playwright (builds and serves the site itself; with CI set it expects an existing build)
 pnpm build && pnpm exec lhci autorun   # Lighthouse budgets (lighthouserc.json)
 ```
 

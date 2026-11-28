@@ -32,7 +32,8 @@ export default defineConfig({
   ],
   webServer: [
     {
-      command: "pnpm build && pnpm start",
+      // CI builds in an earlier step; locally the e2e run builds for itself.
+      command: process.env.CI ? "pnpm start" : "pnpm build && pnpm start",
       url: "http://localhost:3000",
       reuseExistingServer: !process.env.CI,
       timeout: 180_000,

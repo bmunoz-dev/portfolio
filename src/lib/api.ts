@@ -1,5 +1,6 @@
 import type * as z from "zod/mini";
 import { type Activity, activitySchema, type SystemStatus, systemStatusSchema } from "./api-schemas";
+import { apiUrl } from "./env";
 
 export type { Activity, SystemStatus };
 
@@ -17,8 +18,6 @@ export class ApiError extends Error {
 }
 
 const DEFAULT_TIMEOUT_MS = 2500;
-
-const baseUrl = () => (process.env.NEXT_PUBLIC_API_URL || "http://localhost:3001").replace(/\/+$/, "");
 
 async function readMessages(res: Response): Promise<string[] | undefined> {
   try {
@@ -39,7 +38,7 @@ export async function fetchJson<T>(path: string, init: RequestInit & { timeoutMs
     controller.abort();
   }, timeoutMs);
   try {
-    const res = await fetch(`${baseUrl()}${path}`, { ...rest, signal: controller.signal });
+    const res = await fetch(`${apiUrl()}${path}`, { ...rest, signal: controller.signal });
     if (!res.ok) throw new ApiError(res.status, res.status === 400 ? await readMessages(res) : undefined);
     const text = await res.text();
     if (!text) return undefined as T;
