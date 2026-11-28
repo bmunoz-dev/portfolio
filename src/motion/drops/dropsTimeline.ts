@@ -21,13 +21,20 @@ export function barProgress(t: number, i: number): number {
   return Math.min(1, Math.max(0, t - i));
 }
 
+/** Index of the card on top at `t` units: card i takes over halfway through its slide. */
+export function activeCard(t: number, n: number): number {
+  let a = 0;
+  for (let i = 1; i < n; i++) if (t >= i + SLIDE / 2) a = i;
+  return a;
+}
+
 const depthState = (d: number) => ({
   scale: 1 - (1 - COVERED.scale) * d,
   y: -COVERED.lift * d,
   filter: `brightness(${d > 0 ? COVERED.brightness : 1})`,
 });
 
-export function buildDropsTimeline(root: HTMLElement): gsap.core.Timeline {
+export function buildDropsTimeline(root: HTMLElement, onActive?: (index: number) => void): gsap.core.Timeline {
   const cards = [...root.querySelectorAll<HTMLElement>("[data-drop]")];
   const bars = [...root.querySelectorAll<HTMLElement>("[data-progress]")].map((bar) => ({
     bar,
@@ -42,7 +49,22 @@ export function buildDropsTimeline(root: HTMLElement): gsap.core.Timeline {
       if (fill) fill.style.transform = `scaleX(${p})`;
     });
 
-  const tl = gsap.timeline({ defaults: { ease: "none" }, onUpdate: () => paint(tl.time()) });
+  let active = -1;
+  const report = (t: number) => {
+    const a = activeCard(t, n);
+    if (a !== active) {
+      active = a;
+      onActive?.(a);
+    }
+  };
+
+  const tl = gsap.timeline({
+    defaults: { ease: "none" },
+    onUpdate: () => {
+      paint(tl.time());
+      report(tl.time());
+    },
+  });
 
   // Cards shrink towards their top edge, so a covered card's border stays visible above the next one.
   gsap.set(cards, { transformOrigin: "50% 0%", force3D: true, ...depthState(0) });
@@ -60,5 +82,6 @@ export function buildDropsTimeline(root: HTMLElement): gsap.core.Timeline {
   tl.to({}, { duration: n }, 0);
 
   paint(0);
+  report(0);
   return tl;
 }

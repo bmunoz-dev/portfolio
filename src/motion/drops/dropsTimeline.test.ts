@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it } from "vitest";
 import { gsap } from "@/motion/gsap";
-import { barProgress, buildDropsTimeline, COVERED } from "./dropsTimeline";
+import { activeCard, barProgress, buildDropsTimeline, COVERED } from "./dropsTimeline";
 
 // Mirrors the DOM DropsStack renders in full mode: bars above the card stack (Drops.tsx / DropCard.tsx).
 function dropsFixture(n = 3): HTMLElement {
@@ -43,7 +43,29 @@ describe("barProgress", () => {
   });
 });
 
+describe("activeCard", () => {
+  it("is the card on top: card i takes over halfway through its slide", () => {
+    expect(activeCard(0, 3)).toBe(0);
+    expect(activeCard(1.1, 3)).toBe(0);
+    expect(activeCard(1.3, 3)).toBe(1);
+    expect(activeCard(2.5, 3)).toBe(2);
+    expect(activeCard(3, 3)).toBe(2);
+  });
+});
+
 describe("buildDropsTimeline", () => {
+  it("reports the card on top as the playhead crosses each slide", () => {
+    const seen: number[] = [];
+    let tl!: gsap.core.Timeline;
+    ctx = gsap.context(() => {
+      tl = buildDropsTimeline(dropsFixture(), (i) => seen.push(i));
+    });
+    tl.progress(0.5);
+    tl.progress(1);
+    tl.progress(0);
+    expect(seen).toEqual([0, 1, 2, 0]);
+  });
+
   it("lasts one unit per card", () => {
     expect(build(dropsFixture(3)).duration()).toBeCloseTo(3, 5);
     ctx!.revert();

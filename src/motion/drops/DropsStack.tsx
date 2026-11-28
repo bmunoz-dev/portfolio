@@ -6,17 +6,22 @@ import { useMotion } from "../MotionProvider";
 import { buildDropsTimeline } from "./dropsTimeline";
 import st from "./DropsStack.module.css";
 
-type Props = ComponentProps<"section"> & { heading: ReactNode; count: number };
+type Props = ComponentProps<"section"> & { heading: ReactNode; count: number; labels: string[] };
+
+const pad = (n: number) => String(n).padStart(2, "0");
 
 /**
  * The drops <section>, turned into a pinned story stack on the client in `full` motion mode:
  * the cards share one grid cell, a row of progress bars sits above them, and the scroll drives the timeline.
  * Any other mode (touch, narrow, reduced) renders the server markup untouched: the plain grid/list, no pin.
- * `data-stack` on the section switches the stacked layout in Drops.module.css.
+ * `data-stack` on the section switches the stacked layout in Drops.module.css: two columns, the heading and a
+ * large "01 / 03" counter (with the kind of the card on top) on the left, the bars and cards on the right.
  */
-export function DropsStack({ heading, count, children, ...props }: Props) {
+export function DropsStack({ heading, count, labels, children, ...props }: Props) {
   const { full } = useMotion();
   const ref = useRef<HTMLElement>(null);
+  const currentRef = useRef<HTMLSpanElement>(null);
+  const kindRef = useRef<HTMLParagraphElement>(null);
 
   // Layout effect: the pin-spacer must go before React detaches the section, and the stacked layout is
   // measured in the same commit that renders it.
@@ -27,7 +32,11 @@ export function DropsStack({ heading, count, children, ...props }: Props) {
     const ctx = gsap.context(() => {
       trigger = ScrollTrigger.create({
         trigger: root,
-        animation: buildDropsTimeline(root),
+        // The counter is decorative text written straight to the DOM: no React render per scroll frame.
+        animation: buildDropsTimeline(root, (i) => {
+          if (currentRef.current) currentRef.current.textContent = pad(i + 1);
+          if (kindRef.current) kindRef.current.textContent = labels[i] ?? "";
+        }),
         start: "top top",
         end: () => `+=${count * 80}%`,
         scrub: 0.6,
@@ -60,13 +69,35 @@ export function DropsStack({ heading, count, children, ...props }: Props) {
       root.removeEventListener("focusin", onFocus);
       ctx.revert();
     };
-  }, [full, count]);
+  }, [full, count, labels]);
+
+  if (!full) {
+    return (
+      <section ref={ref} {...props}>
+        {heading}
+        <div>{children}</div>
+      </section>
+    );
+  }
 
   return (
-    <section ref={ref} {...props} data-stack={full ? "" : undefined}>
-      {heading}
-      <div className={full ? st.stage : undefined}>
-        {full && (
+    <section ref={ref} {...props} data-stack="">
+      <div className={st.layout}>
+        <div className={st.aside}>
+          {heading}
+          <div className={st.counterBlock} data-drops-counter aria-hidden="true">
+            <p className={st.counter}>
+              <span ref={currentRef} className={st.current} data-drops-current>
+                01
+              </span>
+              <span className={st.total}>/ {pad(count)}</span>
+            </p>
+            <p ref={kindRef} className={st.kind} data-drops-kind>
+              {labels[0]}
+            </p>
+          </div>
+        </div>
+        <div className={st.stage}>
           <div className={st.bars} aria-hidden="true">
             {Array.from({ length: count }, (_, i) => (
               <span key={i} className={st.bar} data-progress="0">
@@ -74,8 +105,8 @@ export function DropsStack({ heading, count, children, ...props }: Props) {
               </span>
             ))}
           </div>
-        )}
-        {children}
+          {children}
+        </div>
       </div>
     </section>
   );

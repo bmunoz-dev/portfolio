@@ -58,6 +58,10 @@ test("cards stack like stories: each new card covers the previous one", async ({
   // The section heading stays on screen for the whole pin.
   await expect(page.getByRole("heading", { level: 2, name: "01 DROPS" })).toBeInViewport({ ratio: 1 });
 
+  // The counter on the left follows the card on top.
+  await expect(page.locator("[data-drops-current]")).toHaveText("02");
+  await expect(page.locator("[data-drops-kind]")).toHaveText("COMING SOON");
+
   // ~85% in: the last card is on top and its bar is filling.
   await scrollIntoPin(page, 0.85);
   const late = await progress(page);
@@ -66,6 +70,25 @@ test("cards stack like stories: each new card covers the previous one", async ({
   expect(late[2]).toBeGreaterThan(0);
   await expect(page.locator("[data-drop]").nth(2)).toBeInViewport({ ratio: 1 });
   await expect(page.getByRole("heading", { level: 2, name: "01 DROPS" })).toBeInViewport({ ratio: 1 });
+  await expect(page.locator("[data-drops-current]")).toHaveText("03");
+});
+
+test("the pinned stack is a two-column composition: heading and counter left, cards right", async ({ page }) => {
+  await page.setViewportSize({ width: 1920, height: 1080 });
+  await page.goto("/en");
+  await expect(dropsPin(page)).toHaveCount(1);
+  await scrollIntoPin(page, 0.1);
+  const heading = (await page.getByRole("heading", { level: 2, name: "01 DROPS" }).boundingBox())!;
+  const counter = (await page.locator("[data-drops-counter]").boundingBox())!;
+  const card = (await page.locator("[data-drop]").first().boundingBox())!;
+  await expect(page.locator("[data-drops-current]")).toHaveText("01");
+  // Cards start right of the left column and use most of the remaining width.
+  expect(card.x).toBeGreaterThan(heading.x + heading.width);
+  expect(card.width).toBeGreaterThan(1920 * 0.5);
+  // The counter sits in the left column, below the heading, fully on screen.
+  expect(counter.x + counter.width).toBeLessThan(card.x);
+  expect(counter.y).toBeGreaterThan(heading.y + heading.height);
+  await expect(page.locator("[data-drops-counter]")).toBeInViewport({ ratio: 1 });
 });
 
 test("the Work nav link lands on the start of the drops stack", async ({ page }) => {
