@@ -65,7 +65,9 @@
   "notFound": {
     "title": "Página no encontrada",
     "description": "Este drop no existe o todavía no sale.",
-    "back": "Volver al inicio"
+    "back": "Volver al inicio",
+    "label": "ERROR 404 · DROP NO ENCONTRADO",
+    "code": "404"
   },
   "skipLink": "Saltar al contenido",
   "langSwitch": {
@@ -82,5 +84,10 @@
   },
   "footer": {
     "apiDocs": "Ver la API de este portafolio"
+  },
+  "caseStudy": {
+    "repo": "Repositorio",
+    "demo": "Demo en vivo",
+    "back": "Todos los drops"
   }
 }
