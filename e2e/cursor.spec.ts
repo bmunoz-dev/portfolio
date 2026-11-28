@@ -14,12 +14,46 @@ test("shows SCROLL over the hero", async ({ page }) => {
   await expect(page.getByTestId("cursor")).toHaveText(en.cursor.scroll);
 });
 
+test("the native pointer is never hidden while the custom cursor shows", async ({ page }) => {
+  await page.goto("/en");
+  const cursor = page.getByTestId("cursor");
+  await expect(cursor).toHaveCount(1);
+  await page.mouse.move(300, 300);
+  await expect(cursor).toHaveText(en.cursor.scroll);
+  await expect(cursor).toHaveCSS("opacity", "1");
+  const native = () =>
+    page.evaluate(() => [getComputedStyle(document.body).cursor, getComputedStyle(document.elementFromPoint(300, 300)!).cursor]);
+  for (const c of await native()) expect(c).not.toBe("none");
+  const drop = page.locator("[data-drop]").first();
+  await drop.hover();
+  await expect(cursor).toHaveText(en.cursor.comingSoon);
+  const hovered = await drop.evaluate((el) => [getComputedStyle(document.body).cursor, getComputedStyle(el).cursor]);
+  for (const c of hovered) expect(c).not.toBe("none");
+});
+
+test("the label re-resolves on wheel scroll without moving the mouse", async ({ page }) => {
+  await page.goto("/en");
+  const cursor = page.getByTestId("cursor");
+  await expect(cursor).toHaveCount(1);
+  await page.mouse.move(300, 300);
+  await expect(cursor).toHaveText(en.cursor.scroll);
+  // Scroll well past the pinned hero (+120% of the viewport) into the drops; the mouse never moves.
+  for (let i = 0; i < 8; i++) await page.mouse.wheel(0, 500);
+  await expect
+    .poll(() => page.evaluate(() => !document.elementFromPoint(300, 300)?.closest("[data-hero]")), { timeout: 5000 })
+    .toBe(true);
+  await expect
+    .poll(() => cursor.textContent(), { timeout: 1000 })
+    .toMatch(new RegExp(`^(${en.cursor.comingSoon}|${en.cursor.viewDrop}|)$`));
+});
+
 test("native cursor stays over form fields", async ({ page }) => {
   await page.goto("/en");
   const field = page.locator("input, textarea").first();
   await field.scrollIntoViewIfNeeded();
   await field.hover();
   await expect(page.getByTestId("cursor")).toHaveCSS("opacity", "0");
+  expect(await field.evaluate((el) => getComputedStyle(el).cursor)).not.toBe("none");
 });
 
 test("no custom cursor on touch devices @mobile", async ({ page }) => {

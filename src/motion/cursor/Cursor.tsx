@@ -1,5 +1,6 @@
 "use client";
 
+import { usePathname } from "next/navigation";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { Dictionary } from "@/i18n/get-dictionary";
 import { gsap } from "../gsap";
@@ -35,33 +36,31 @@ export function Cursor({ dict }: { dict: Dictionary["cursor"] }) {
     setSize({ w: Math.ceil(el.offsetWidth + PAD_X * 2 + BORDER * 2), h: Math.ceil(el.offsetHeight + PAD_Y * 2 + BORDER * 2) });
   }, [label]);
 
+  // Re-resolves the label under a still pointer (wheel scroll, route change); set by the effect below.
+  const refreshRef = useRef<() => void>(() => {});
+  const pathname = usePathname();
+
   useEffect(() => {
     if (!finePointer) return;
     const root = rootRef.current;
     if (!root) return;
     const target = { x: -100, y: -100 };
     const pos = { x: -100, y: -100 };
+    const pointer = { x: 0, y: 0 };
     let seen = false;
+    let inside = true;
     let current: string | null = null;
     let shown = false;
+    let frame = 0;
 
+    // The native pointer always stays visible; the label only trails it, and hides over form fields.
     const show = (v: boolean) => {
       if (v !== shown) {
         shown = v;
         setVisible(v);
-        document.documentElement.toggleAttribute("data-cursor-on", v);
       }
     };
-
-    const onMove = (e: MouseEvent) => {
-      target.x = e.clientX + OFFSET;
-      target.y = e.clientY + OFFSET;
-      if (!seen) {
-        seen = true;
-        pos.x = target.x;
-        pos.y = target.y;
-      }
-      const el = e.target instanceof Element ? e.target : null;
+    const apply = (el: Element | null) => {
       show(!isFormField(el));
       const next = resolveCursorLabel(el, dict, !!el?.closest("[data-hero]"));
       if (next !== current) {
@@ -69,8 +68,35 @@ export function Cursor({ dict }: { dict: Dictionary["cursor"] }) {
         setLabel(next);
       }
     };
-    const onLeave = () => show(false);
+
+    const onMove = (e: MouseEvent) => {
+      pointer.x = e.clientX;
+      pointer.y = e.clientY;
+      target.x = e.clientX + OFFSET;
+      target.y = e.clientY + OFFSET;
+      if (!seen) {
+        seen = true;
+        pos.x = target.x;
+        pos.y = target.y;
+      }
+      inside = true;
+      apply(e.target instanceof Element ? e.target : null);
+    };
+    // Content moves under a still pointer on wheel scroll (Lenis still fires window scroll) and on navigation.
+    const refresh = () => {
+      if (frame || !seen || !inside) return;
+      frame = requestAnimationFrame(() => {
+        frame = 0;
+        if (seen && inside) apply(document.elementFromPoint(pointer.x, pointer.y));
+      });
+    };
+    refreshRef.current = refresh;
+    const onLeave = () => {
+      inside = false;
+      show(false);
+    };
     const onEnter = (e: MouseEvent) => {
+      inside = true;
       const el = e.target instanceof Element ? e.target : null;
       if (seen && !isFormField(el)) show(true);
     };
@@ -83,17 +109,25 @@ export function Cursor({ dict }: { dict: Dictionary["cursor"] }) {
     };
 
     document.addEventListener("mousemove", onMove, { passive: true });
+    window.addEventListener("scroll", refresh, { passive: true });
     document.documentElement.addEventListener("mouseleave", onLeave);
     document.documentElement.addEventListener("mouseenter", onEnter);
     gsap.ticker.add(tick);
     return () => {
       document.removeEventListener("mousemove", onMove);
+      window.removeEventListener("scroll", refresh);
       document.documentElement.removeEventListener("mouseleave", onLeave);
       document.documentElement.removeEventListener("mouseenter", onEnter);
       gsap.ticker.remove(tick);
-      document.documentElement.removeAttribute("data-cursor-on");
+      cancelAnimationFrame(frame);
+      refreshRef.current = () => {};
     };
   }, [finePointer, dict]);
+
+  // After a client-side navigation the page under the pointer is new: resolve again without waiting for a move.
+  useEffect(() => {
+    refreshRef.current();
+  }, [pathname]);
 
   if (!finePointer) return null;
 

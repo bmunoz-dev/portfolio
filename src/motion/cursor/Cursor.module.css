@@ -35,8 +35,3 @@
   letter-spacing: 0.14em;
   color: #c9b2ff;
 }
-
-:global(html[data-cursor-on]) :global(body),
-:global(html[data-cursor-on]) :global(body) *:not(input):not(textarea):not(select) {
-  cursor: none;
-}
