@@ -5,6 +5,7 @@ import { CaseStudyLayout } from "@/components/case-study/CaseStudyLayout";
 import { Mdx } from "@/components/case-study/Mdx";
 import { getDrop, getDrops } from "@/content/load";
 import { isLocale, locales } from "@/i18n/config";
+import { siteName } from "@/lib/site";
 import { getDictionary } from "@/i18n/get-dictionary";
 
 // Only published drops are pre-rendered; anything else (coming-soon, unknown) is a styled 404.
@@ -30,7 +31,18 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
   const { lang, slug } = await params;
   const found = load(lang, slug);
   if (!found) return {};
-  return { title: `${found.drop.meta.title} · BM® Studio`, description: found.drop.meta.summary };
+  const languages: Record<string, string> = {};
+  for (const l of locales) {
+    const other = getDrop(l, slug);
+    if (other && other.meta.status === "published") languages[l] = `/${l}/drops/${slug}`;
+  }
+  const title = `${found.drop.meta.title} · ${siteName}`;
+  return {
+    title,
+    description: found.drop.meta.summary,
+    alternates: { canonical: `/${lang}/drops/${slug}`, languages },
+    openGraph: { type: "article", title, description: found.drop.meta.summary, url: `/${lang}/drops/${slug}` },
+  };
 }
 
 export default async function DropPage({ params }: { params: Params }) {

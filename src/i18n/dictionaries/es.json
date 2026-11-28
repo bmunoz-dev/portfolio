@@ -89,5 +89,9 @@
     "repo": "Repositorio",
     "demo": "Demo en vivo",
     "back": "Todos los drops"
+  },
+  "meta": {
+    "title": "B. Muñoz · Desarrollador Backend",
+    "description": "Portafolio de desarrollador backend: APIs, datos y arquitectura pensadas para escalar. Trabajo seleccionado, changelog, stack y estado de sistemas en vivo."
   }
 }
