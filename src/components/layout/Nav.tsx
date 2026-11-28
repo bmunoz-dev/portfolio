@@ -7,10 +7,9 @@ import s from "./Nav.module.css";
 type Props = { lang: Locale; dict: Dictionary };
 
 export function Nav({ lang, dict }: Props) {
-  // "Case studies" are the drops (#work); "Work" is the experience changelog.
   const links = [
-    { href: "#changelog", label: dict.nav.work },
-    { href: "#work", label: dict.nav.cases },
+    { href: "#work", label: dict.nav.work },
+    { href: "#changelog", label: dict.nav.experience },
     { href: "#about", label: dict.nav.about },
     { href: "#contact", label: dict.nav.contact },
   ];
