@@ -11,7 +11,13 @@ export default defineConfig({
     projects: [
       {
         extends: true,
-        test: { name: "node", environment: "node", include: ["src/**/*.test.ts"] },
+        test: {
+          name: "node",
+          environment: "node",
+          include: ["src/**/*.test.ts"],
+          // Only acts in files that opt into jsdom with the @vitest-environment docblock.
+          setupFiles: ["./vitest.match-media.ts"],
+        },
       },
       {
         extends: true,
@@ -19,7 +25,7 @@ export default defineConfig({
           name: "dom",
           environment: "jsdom",
           include: ["src/**/*.test.tsx"],
-          setupFiles: ["./vitest.setup.ts"],
+          setupFiles: ["./vitest.match-media.ts", "./vitest.setup.ts"],
         },
       },
     ],

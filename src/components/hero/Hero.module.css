@@ -34,8 +34,25 @@
   filter: drop-shadow(0 0 10px #9b6bff66);
 }
 
+/* Once SplitText has split END (Task 8), the glow moves onto each char so it travels,
+   rotates and scales with the glyph instead of being painted once around the whole word. */
+.outline:has(:global(.char)) {
+  filter: none;
+}
+
+.outline :global(.char) {
+  filter: drop-shadow(0 0 10px #9b6bff66);
+}
+
+/* inline-block: transforms need a box (the dot is animated too). */
 .dot {
+  display: inline-block;
   color: var(--acc);
+}
+
+/* SplitText's span chars are inline; give them boxes so they can move, rotate and scale. */
+.headline :global(.char) {
+  display: inline-block;
 }
 
 .scan {
@@ -171,6 +188,8 @@
 }
 
 .foot {
+  position: relative;
+  z-index: 2; /* above the drifting letters: the live status stays readable */
   display: flex;
   justify-content: space-between;
   gap: 16px;
@@ -228,5 +247,14 @@
     bottom: 14px;
     left: 28px;
     right: 28px;
+  }
+}
+
+/* Same conditions as the `full` motion mode: the hero is pinned, so it becomes a
+   viewport-tall stage (the mockup's 500px is the floor). Decided in CSS, not after
+   hydration, so the pin-spacer that follows lands below the fold with no visible shift. */
+@media (min-width: 768px) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .hero {
+    height: max(500px, 100svh);
   }
 }
