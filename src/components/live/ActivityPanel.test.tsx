@@ -1,0 +1,68 @@
+import { act, render, screen } from "@testing-library/react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import en from "@/i18n/dictionaries/en.json";
+import { ApiError, type Activity } from "@/lib/api";
+
+const getActivity = vi.fn();
+vi.mock("@/lib/api", async (orig) => ({ ...(await orig<typeof import("@/lib/api")>()), getActivity: () => getActivity() }));
+import { ActivityPanel } from "./ActivityPanel";
+
+const data = (stale = false): Activity => ({
+  username: "x",
+  totalContributions: 7,
+  days: Array.from({ length: 112 }, (_, i) => ({ date: `d${i}`, count: i === 0 ? 7 : 0, level: i === 0 ? 3 : 0 })),
+  fetchedAt: "t",
+  stale,
+});
+
+let observe: ((e: Partial<IntersectionObserverEntry>[]) => void) | undefined;
+beforeEach(() => {
+  getActivity.mockReset();
+  observe = undefined;
+  vi.stubGlobal(
+    "IntersectionObserver",
+    class {
+      constructor(cb: (e: Partial<IntersectionObserverEntry>[]) => void) {
+        observe = cb;
+      }
+      observe() {}
+      disconnect() {}
+    },
+  );
+});
+afterEach(() => vi.unstubAllGlobals());
+
+describe("ActivityPanel", () => {
+  it("does not fetch until scrolled into view, then fetches once", async () => {
+    getActivity.mockResolvedValue(data());
+    render(<ActivityPanel dict={en} />);
+    expect(getActivity).not.toHaveBeenCalled();
+    await act(async () => observe!([{ isIntersecting: true }]));
+    await act(async () => observe!([{ isIntersecting: true }]));
+    expect(getActivity).toHaveBeenCalledTimes(1);
+    expect(document.querySelectorAll("[data-cell]")).toHaveLength(112);
+    expect(screen.getByText("7 contributions · last 16 weeks")).toBeInTheDocument();
+    expect(screen.queryByText("CACHED")).toBeNull();
+  });
+
+  it("shows CACHED when stale", async () => {
+    getActivity.mockResolvedValue(data(true));
+    render(<ActivityPanel dict={en} />);
+    await act(async () => observe!([{ isIntersecting: true }]));
+    expect(screen.getByText("CACHED")).toBeInTheDocument();
+  });
+
+  it("shows the offline note on error", async () => {
+    getActivity.mockRejectedValue(new ApiError(503));
+    render(<ActivityPanel dict={en} />);
+    await act(async () => observe!([{ isIntersecting: true }]));
+    expect(screen.getByText("ACTIVITY FEED OFFLINE")).toBeInTheDocument();
+  });
+
+  it("fetches on mount when IntersectionObserver is unavailable", async () => {
+    vi.stubGlobal("IntersectionObserver", undefined);
+    getActivity.mockResolvedValue(data());
+    await act(async () => void render(<ActivityPanel dict={en} />));
+    expect(getActivity).toHaveBeenCalledTimes(1);
+  });
+});

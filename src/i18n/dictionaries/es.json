@@ -36,7 +36,15 @@
     "success": "Mensaje enviado. Gracias, te escribo pronto.",
     "error": "Algo salió mal. Inténtalo de nuevo.",
     "fallback": "El formulario no está disponible ahora mismo. Escríbeme directamente por correo.",
-    "emailLink": "Enviar un correo"
+    "emailLink": "Enviar un correo",
+    "rateLimited": "Demasiados mensajes desde tu red. Espera unos minutos o escríbeme directamente por correo.",
+    "errors": {
+      "name": "Escribe un nombre de entre 2 y 100 caracteres.",
+      "email": "Escribe un correo válido.",
+      "message": "El mensaje debe tener entre 10 y 2000 caracteres."
+    },
+    "honeypot": "Deja este campo vacío",
+    "prompt": "visitor@portfolio:~/contact$"
   },
   "activity": {
     "title": "Actividad reciente",
@@ -44,7 +52,12 @@
     "unavailable": "Actividad no disponible por ahora.",
     "empty": "Sin actividad reciente.",
     "commits": "commits",
-    "ago": "hace"
+    "ago": "hace",
+    "offline": "FEED DE ACTIVIDAD SIN CONEXIÓN",
+    "cached": "EN CACHÉ",
+    "summary": "{total} contribuciones en las últimas 16 semanas",
+    "header": "contribuciones · últimas 16 semanas",
+    "panelLabel": "Actividad en GitHub"
   },
   "drops": {
     "comingSoon": "Próximamente"

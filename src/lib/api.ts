@@ -20,7 +20,10 @@ export type Activity = {
 export type ContactBody = { name: string; email: string; message: string; website?: string };
 
 export class ApiError extends Error {
-  constructor(public status: number | "timeout" | "network") {
+  constructor(
+    public status: number | "timeout" | "network",
+    public details?: string[],
+  ) {
     super(`API error: ${status}`);
     this.name = "ApiError";
   }
@@ -29,6 +32,16 @@ export class ApiError extends Error {
 const DEFAULT_TIMEOUT_MS = 2500;
 
 const baseUrl = () => (process.env.NEXT_PUBLIC_API_URL || "http://localhost:3001").replace(/\/+$/, "");
+
+async function readMessages(res: Response): Promise<string[] | undefined> {
+  try {
+    const { message } = (await res.json()) as { message?: unknown };
+    if (Array.isArray(message) && message.every((m) => typeof m === "string")) return message;
+    return typeof message === "string" ? [message] : undefined;
+  } catch {
+    return undefined;
+  }
+}
 
 export async function fetchJson<T>(path: string, init: RequestInit & { timeoutMs?: number } = {}): Promise<T> {
   const { timeoutMs = DEFAULT_TIMEOUT_MS, ...rest } = init;
@@ -40,7 +53,7 @@ export async function fetchJson<T>(path: string, init: RequestInit & { timeoutMs
   }, timeoutMs);
   try {
     const res = await fetch(`${baseUrl()}${path}`, { ...rest, signal: controller.signal });
-    if (!res.ok) throw new ApiError(res.status);
+    if (!res.ok) throw new ApiError(res.status, res.status === 400 ? await readMessages(res) : undefined);
     const text = await res.text();
     return (text ? JSON.parse(text) : undefined) as T;
   } catch (e) {

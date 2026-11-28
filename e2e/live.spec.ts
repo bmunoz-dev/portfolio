@@ -1,0 +1,59 @@
+import { expect, test } from "@playwright/test";
+
+const cors = { "access-control-allow-origin": "*", "access-control-allow-headers": "*", "access-control-allow-methods": "*" };
+
+const days = Array.from({ length: 112 }, (_, i) => ({ date: `2026-01-${String((i % 28) + 1).padStart(2, "0")}`, count: i % 5, level: i % 5 }));
+const activity = { username: "x", totalContributions: 123, days, fetchedAt: new Date().toISOString(), stale: false };
+
+test("submits and shows the sent state", async ({ page }) => {
+  let posted: Record<string, string> | undefined;
+  await page.route("**/status", (route) =>
+    route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      headers: cors,
+      body: JSON.stringify({
+        status: "ONLINE",
+        version: "t",
+        uptimeSeconds: 1,
+        timestamp: new Date().toISOString(),
+        dependencies: { database: { status: "up", latencyMs: 1 }, github: { status: "up", lastSyncAt: null } },
+      }),
+    }),
+  );
+  await page.route("**/contact", (route) => {
+    if (route.request().method() === "OPTIONS") return route.fulfill({ status: 204, headers: cors });
+    posted = route.request().postDataJSON();
+    return route.fulfill({ status: 202, contentType: "application/json", headers: cors, body: JSON.stringify({ received: true }) });
+  });
+  await page.goto("/en");
+  const slot = page.locator("#contact-form-slot");
+  await slot.getByLabel("Name", { exact: true }).fill("Ada Lovelace");
+  await slot.getByLabel("Email", { exact: true }).fill("ada@example.com");
+  await slot.getByLabel("Message", { exact: true }).fill("Hello, I like your portfolio");
+  await slot.getByRole("button", { name: "Send message" }).click();
+  await expect(slot.getByRole("status")).toHaveText("Message sent. Thanks, I'll be in touch.");
+  expect(posted).toMatchObject({ name: "Ada Lovelace", email: "ada@example.com", website: "" });
+});
+
+test("falls back to email when backend is offline", async ({ page }) => {
+  await page.route("**/status", (r) => r.abort());
+  await page.goto("/en");
+  await expect(page.locator('#contact-form-slot input[name="email"]')).toBeDisabled();
+  await expect(page.locator('#contact-form-slot a[href^="mailto:"]')).toBeVisible();
+});
+
+test("activity renders 112 cells", async ({ page }) => {
+  await page.route("**/activity", (r) => r.fulfill({ status: 200, contentType: "application/json", headers: cors, body: JSON.stringify(activity) }));
+  await page.goto("/en");
+  await page.locator("#activity-slot").scrollIntoViewIfNeeded();
+  await expect(page.locator("#activity-slot [data-cell]")).toHaveCount(112);
+  await expect(page.locator("#activity-slot")).toContainText("123 contributions · last 16 weeks");
+});
+
+test("activity shows an offline note on 503", async ({ page }) => {
+  await page.route("**/activity", (r) => r.fulfill({ status: 503, headers: cors, body: "" }));
+  await page.goto("/en");
+  await page.locator("#activity-slot").scrollIntoViewIfNeeded();
+  await expect(page.locator("#activity-slot")).toContainText("ACTIVITY FEED OFFLINE");
+});
