@@ -3,6 +3,8 @@
   padding: 0;
   list-style: none;
   max-width: 960px;
+  /* Entries wait off to the right before they slide in; never let that widen the page. */
+  overflow-x: clip;
 }
 
 .entry {

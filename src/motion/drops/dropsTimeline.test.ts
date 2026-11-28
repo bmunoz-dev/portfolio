@@ -1,0 +1,112 @@
+// @vitest-environment jsdom
+import { afterEach, describe, expect, it } from "vitest";
+import { gsap } from "@/motion/gsap";
+import { barProgress, buildDropsTimeline, COVERED } from "./dropsTimeline";
+
+// Mirrors the DOM DropsStack renders in full mode: bars above the card stack (Drops.tsx / DropCard.tsx).
+function dropsFixture(n = 3): HTMLElement {
+  const root = document.createElement("section");
+  root.setAttribute("data-drops", "");
+  const bars = Array.from({ length: n }, () => '<span data-progress="0"><span data-progress-fill></span></span>').join("");
+  const cards = Array.from({ length: n }, (_, i) => `<article data-drop>DROP 0${i + 1}</article>`).join("");
+  root.innerHTML = `<h2>01 DROPS</h2><div aria-hidden="true">${bars}</div><div>${cards}</div>`;
+  document.body.appendChild(root);
+  return root;
+}
+
+const num = (el: Element, prop: string) => Number(gsap.getProperty(el, prop));
+const bars = (root: HTMLElement) => [...root.querySelectorAll("[data-progress]")].map((b) => Number(b.getAttribute("data-progress")));
+
+let ctx: gsap.Context | undefined;
+afterEach(() => {
+  ctx?.revert();
+  ctx = undefined;
+  document.body.innerHTML = "";
+});
+
+function build(root: HTMLElement) {
+  let tl!: gsap.core.Timeline;
+  ctx = gsap.context(() => {
+    tl = buildDropsTimeline(root);
+  }, root);
+  return tl;
+}
+
+describe("barProgress", () => {
+  it("fills bar i over the i-th unit of the timeline, clamped to 0–1", () => {
+    expect(barProgress(0, 0)).toBe(0);
+    expect(barProgress(0.25, 0)).toBe(0.25);
+    expect(barProgress(1.5, 0)).toBe(1);
+    expect(barProgress(1.5, 1)).toBe(0.5);
+    expect(barProgress(1.5, 2)).toBe(0);
+    expect(barProgress(3, 2)).toBe(1);
+  });
+});
+
+describe("buildDropsTimeline", () => {
+  it("lasts one unit per card", () => {
+    expect(build(dropsFixture(3)).duration()).toBeCloseTo(3, 5);
+    ctx!.revert();
+    expect(build(dropsFixture(4)).duration()).toBeCloseTo(4, 5);
+  });
+
+  it("starts with the first card on top, the rest waiting below, and every bar empty", () => {
+    const root = dropsFixture();
+    build(root);
+    const cards = root.querySelectorAll("[data-drop]");
+    expect(num(cards[0], "y")).toBe(0);
+    expect(num(cards[1], "y")).toBeGreaterThanOrEqual(window.innerHeight);
+    expect(num(cards[2], "y")).toBeGreaterThanOrEqual(window.innerHeight);
+    expect(bars(root)).toEqual([0, 0, 0]);
+  });
+
+  it("slides the next card over the previous, which scales to 0.94 and dims to 60%", () => {
+    const root = dropsFixture();
+    const tl = build(root);
+    tl.time(1.5);
+    const cards = root.querySelectorAll<HTMLElement>("[data-drop]");
+    expect(num(cards[1], "y")).toBeCloseTo(0, 3);
+    expect(num(cards[1], "scale")).toBe(1);
+    expect(num(cards[0], "scale")).toBeCloseTo(COVERED.scale, 3);
+    expect(cards[0].style.filter).toBe("brightness(0.6)");
+    expect(num(cards[0], "y")).toBeLessThan(0); // lifted so its top edge peeks out above the new card
+    expect(num(cards[2], "y")).toBeGreaterThanOrEqual(window.innerHeight);
+    expect(bars(root)).toEqual([1, 0.5, 0]);
+  });
+
+  it("ends with every card stacked, deeper cards further back, and every bar full", () => {
+    const root = dropsFixture();
+    const tl = build(root);
+    tl.progress(1);
+    const cards = root.querySelectorAll<HTMLElement>("[data-drop]");
+    expect(num(cards[2], "y")).toBeCloseTo(0, 3);
+    expect(num(cards[1], "scale")).toBeCloseTo(0.94, 3);
+    expect(num(cards[0], "scale")).toBeLessThan(num(cards[1], "scale"));
+    expect(num(cards[0], "y")).toBeLessThan(num(cards[1], "y"));
+    expect(bars(root)).toEqual([1, 1, 1]);
+    const fill = root.querySelector<HTMLElement>("[data-progress-fill]")!;
+    expect(fill.style.transform).toContain("scaleX(1)");
+  });
+
+  it("is reversible: scrubbing back restores the first frame", () => {
+    const root = dropsFixture();
+    const tl = build(root);
+    tl.progress(1);
+    tl.progress(0);
+    const cards = root.querySelectorAll<HTMLElement>("[data-drop]");
+    expect(num(cards[0], "scale")).toBe(1);
+    expect(cards[0].style.filter).toBe("brightness(1)");
+    expect(bars(root)).toEqual([0, 0, 0]);
+  });
+
+  it("restores the server styles when the context reverts", () => {
+    const root = dropsFixture();
+    build(root).progress(0.6);
+    ctx!.revert();
+    ctx = undefined;
+    for (const c of root.querySelectorAll<HTMLElement>("[data-drop]")) {
+      expect(c.style.transform).toBe("");
+      expect(c.style.filter).toBe("");
+    }
+  });
+});

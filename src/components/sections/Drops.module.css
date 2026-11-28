@@ -76,3 +76,52 @@
     grid-template-columns: repeat(3, 1fr);
   }
 }
+
+/*
+ * Story stack (full motion mode, set by DropsStack): the section is pinned for a while, so it fills the
+ * viewport, heading on top, and every card shares one grid cell (later cards paint over earlier ones).
+ */
+.drops[data-stack] {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  padding: 40px 28px 40px;
+  overflow: clip;
+}
+
+.drops[data-stack] .grid {
+  grid-template-columns: 1fr;
+  gap: 0;
+}
+
+.drops[data-stack] .card {
+  grid-area: 1 / 1;
+  font-size: 15px;
+  line-height: 1.55;
+}
+
+.drops[data-stack] .card[data-status="coming-soon"],
+.drops[data-stack] .link {
+  display: flex;
+  flex-direction: column;
+  min-height: min(44vh, 360px);
+  padding: 28px 30px;
+}
+
+.drops[data-stack] .meta {
+  font-size: 12px;
+}
+
+.drops[data-stack] .name {
+  margin: auto 0 10px;
+  font-size: clamp(48px, 6vw, 84px);
+  line-height: 0.92;
+}
+
+.drops[data-stack] .summary {
+  max-width: 46ch;
+}
+
+.drops[data-stack] .metric {
+  font-size: 13px;
+}

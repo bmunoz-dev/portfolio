@@ -2,7 +2,7 @@ import { expect, test } from "@playwright/test";
 
 test("desktop pins the hero for ~1.2 viewports then releases", async ({ page }) => {
   await page.goto("/en");
-  await expect(page.locator(".pin-spacer")).toHaveCount(1);
+  await expect(page.locator(".pin-spacer:has([data-hero])")).toHaveCount(1);
   const vh = page.viewportSize()!.height;
   await page.mouse.move(640, 300);
   await page.mouse.wheel(0, vh * 1.4);
@@ -12,7 +12,7 @@ test("desktop pins the hero for ~1.2 viewports then releases", async ({ page }) 
 
 test("hero keeps its accessible name and foot readable mid-pin, and restores on scroll back", async ({ page }) => {
   await page.goto("/en");
-  await expect(page.locator(".pin-spacer")).toHaveCount(1);
+  await expect(page.locator(".pin-spacer:has([data-hero])")).toHaveCount(1);
   const firstChar = page.locator('[data-kinetic="BACK"] .char').first();
   const rest = (await firstChar.boundingBox())!;
   const vh = page.viewportSize()!.height;
@@ -57,11 +57,11 @@ test("no pin on phones, letters settle in place @mobile", async ({ page }) => {
 
 test("reverts the pin when the viewport narrows to the simplified mode, and pins again when it widens", async ({ page }) => {
   await page.goto("/en");
-  await expect(page.locator(".pin-spacer")).toHaveCount(1);
+  await expect(page.locator(".pin-spacer:has([data-hero])")).toHaveCount(1);
   await page.setViewportSize({ width: 700, height: 720 });
-  await expect(page.locator(".pin-spacer")).toHaveCount(0);
+  await expect(page.locator(".pin-spacer:has([data-hero])")).toHaveCount(0);
   await expect(page.locator("[data-kinetic] .char")).toHaveCount(7);
   await page.setViewportSize({ width: 1280, height: 720 });
-  await expect(page.locator(".pin-spacer")).toHaveCount(1);
+  await expect(page.locator(".pin-spacer:has([data-hero])")).toHaveCount(1);
   await expect(page.locator("[data-kinetic] .char")).toHaveCount(7);
 });
