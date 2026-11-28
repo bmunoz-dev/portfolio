@@ -1,3 +1,4 @@
+import { StatusFoot } from "@/components/live/StatusFoot";
 import type { Profile } from "@/content/schemas";
 import type { Dictionary } from "@/i18n/get-dictionary";
 import { AvailabilityPill } from "./AvailabilityPill";
@@ -39,7 +40,7 @@ export function Hero({ profile, dict }: Props) {
       <p className={s.sub}>{profile.tagline}</p>
       <div className={s.foot} data-hero-foot>
         <span>SYS.TIME {sysDate(new Date())}</span>
-        <span data-status-foot>{dict.statusFoot.checking}</span>
+        <StatusFoot labels={dict.statusFoot} />
       </div>
     </section>
   );
