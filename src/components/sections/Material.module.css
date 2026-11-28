@@ -1,7 +1,7 @@
 .grid {
   display: grid;
   grid-template-columns: 1fr;
-  gap: 16px;
+  gap: 1rem;
 }
 
 .group {
@@ -11,10 +11,10 @@
 
 .head {
   margin: 0;
-  padding: 8px 12px;
+  padding: 0.5rem 0.75rem;
   border-bottom: 2px solid var(--line);
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: 0.6875rem;
   font-weight: 400;
   letter-spacing: 0.14em;
   text-transform: uppercase;
@@ -31,7 +31,7 @@
   display: flex;
   flex-direction: column;
   gap: 2px;
-  padding: 10px 12px;
+  padding: 0.625rem 0.75rem;
   border-bottom: 1px solid var(--rule);
 }
 
@@ -41,12 +41,12 @@
 
 .name {
   font-weight: 500;
-  font-size: 14px;
+  font-size: 0.875rem;
   color: var(--ink);
 }
 
 .context {
-  font-size: 12px;
+  font-size: 0.75rem;
   color: var(--ink-2);
 }
 

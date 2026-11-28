@@ -20,4 +20,24 @@
   --font-display: var(--font-anton), "Anton", Impact, sans-serif;
   --font-text: var(--font-inter), "Inter", system-ui, sans-serif;
   --font-mono: var(--font-jetbrains), "JetBrains Mono", ui-monospace, monospace;
+
+  /* One design pixel. Everything below the hero is sized in rem, so the whole page
+     scales with the root font size (see the media query below). */
+  --su: 0.0625rem;
+  /* Side gutter shared with the hero's scaled composition (28 mockup px). */
+  --gutter: 16px;
+}
+
+@media (min-width: 768px) {
+  :root {
+    --gutter: max(28px, calc(100vw * 28 / 1100));
+  }
+}
+
+/* The layout is designed for 1920×1080. Up to 1600px the root stays at 16px; above it,
+   type and spacing grow with the width (1.2× at 1920) and stop growing at 20px. */
+@media (min-width: 1600px) {
+  html {
+    font-size: min(calc(100vw / 100), 20px);
+  }
 }

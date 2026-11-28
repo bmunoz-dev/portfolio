@@ -199,10 +199,27 @@
   letter-spacing: 0.15em;
 }
 
+/* From 768px up the hero is the mockup's 1100×500 composition, scaled as one piece.
+   --u is one mockup pixel: the composition fills the viewport width, but never grows
+   taller than the viewport. When the stage is taller than the composition (4:3, 16:9),
+   the spare height (--ex) is not left as empty bands: the headline grows with it
+   (--grow) and everything below the headline moves down by the same amount, so the
+   composition keeps the mockup's proportions and fills the screen. */
 @media (min-width: 768px) {
   .hero {
+    --u: min(calc(100vw / 1100), calc(100svh / 500));
+    /* Small text and the SPEC label follow the page's type scale (1.2× at 1920, see
+       tokens.css) instead of the headline's, so they never balloon on large screens. */
+    --t: min(var(--u), calc(1.1 * var(--su)));
+    /* evaluated on the children, relative to this container */
+    --ex: calc(100cqh - 500 * var(--u));
+    --grow: calc(0.3 * var(--ex));
+    --top: calc(0.1 * var(--ex));
+    /* headline height grows by 2 lines × 0.86 line-height × --grow */
+    --below: calc(var(--top) + 1.72 * var(--grow));
+    container-type: size;
     display: block;
-    height: 500px;
+    height: calc(500 * var(--u));
     padding: 0;
   }
 
@@ -212,49 +229,85 @@
 
   .headline {
     position: absolute;
-    left: 22px;
-    top: 58px;
+    left: calc(22 * var(--u));
+    top: calc(58 * var(--u) + var(--top));
+    font-size: calc(150 * var(--u) + var(--grow));
+  }
+
+  .outline {
+    -webkit-text-stroke-width: max(1.5px, calc(1.5 * var(--u)));
   }
 
   .scan {
     left: 0;
     right: 0;
-    top: 308px;
+    top: calc(308 * var(--u) + var(--below));
     bottom: auto;
   }
 
   .label {
     position: absolute;
-    right: 28px;
-    top: 70px;
-    width: 230px;
+    right: calc(28 * var(--u));
+    top: calc(70 * var(--u) + var(--top));
+    width: calc(230 * var(--t));
+    max-width: none;
+    font-size: calc(11 * var(--t));
+  }
+
+  .labelHead,
+  .labelRow {
+    padding: calc(8 * var(--t)) calc(12 * var(--t));
+  }
+
+  .labelRow {
+    gap: calc(12 * var(--t));
+  }
+
+  .barcode {
+    height: calc(38 * var(--t));
+    margin: calc(10 * var(--t)) calc(12 * var(--t)) calc(4 * var(--t));
+  }
+
+  .serial {
+    margin: 0 calc(12 * var(--t)) calc(6 * var(--t));
+    font-size: calc(9 * var(--t));
   }
 
   .cta {
     position: absolute;
-    left: 28px;
-    top: 338px;
+    left: calc(28 * var(--u));
+    top: calc(338 * var(--u) + var(--below));
+    gap: calc(10 * var(--t));
+  }
+
+  .pill,
+  .cv {
+    padding: calc(9 * var(--t)) calc(16 * var(--t));
+    font-size: calc(12 * var(--t));
   }
 
   .sub {
     position: absolute;
-    left: 28px;
-    top: 392px;
+    left: calc(28 * var(--u));
+    top: calc(392 * var(--u) + var(--below));
+    max-width: calc(460 * var(--t));
+    font-size: calc(15 * var(--t));
   }
 
   .foot {
     position: absolute;
-    bottom: 14px;
-    left: 28px;
-    right: 28px;
+    bottom: calc(14 * var(--u));
+    left: calc(28 * var(--u));
+    right: calc(28 * var(--u));
+    font-size: calc(10 * var(--t));
   }
 }
 
 /* Same conditions as the `full` motion mode: the hero is pinned, so it becomes a
-   viewport-tall stage (the mockup's 500px is the floor). Decided in CSS, not after
-   hydration, so the pin-spacer that follows lands below the fold with no visible shift. */
+   viewport-tall stage and the scaled composition is centred in it. Decided in CSS, not
+   after hydration, so the pin-spacer that follows lands below the fold with no visible shift. */
 @media (min-width: 768px) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
   .hero {
-    height: max(500px, 100svh);
+    height: max(calc(500 * var(--u)), 100svh);
   }
 }

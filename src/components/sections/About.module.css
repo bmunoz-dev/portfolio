@@ -1,12 +1,12 @@
 .layout {
   display: grid;
   grid-template-columns: 1fr;
-  gap: 32px;
+  gap: 2rem;
 }
 
 .text p {
-  margin: 0 0 16px;
-  font-size: 17px;
+  margin: 0 0 1rem;
+  font-size: 1.0625rem;
   line-height: 1.6;
   color: var(--ink-2);
   max-width: 60ch;
@@ -19,9 +19,9 @@
 .photo {
   display: block;
   width: 100%;
-  max-width: 320px;
+  max-width: 20rem;
   height: auto;
-  margin-bottom: 24px;
+  margin-bottom: 1.5rem;
   border: 2px solid var(--line);
   filter: grayscale(1) contrast(1.1);
 }
@@ -33,6 +33,6 @@
 @media (min-width: 1024px) {
   .layout {
     grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
-    gap: 48px;
+    gap: 3rem;
   }
 }

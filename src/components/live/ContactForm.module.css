@@ -1,12 +1,12 @@
 .form {
   display: grid;
-  gap: 16px;
-  max-width: 520px;
-  padding: 16px;
+  gap: 1rem;
+  max-width: 32.5rem;
+  padding: 1rem;
   border: 2px solid var(--line);
   background: var(--paper);
   font-family: var(--font-mono);
-  font-size: 13px;
+  font-size: 0.8125rem;
 }
 
 .prompt {
@@ -18,19 +18,19 @@
 
 .field {
   display: grid;
-  gap: 6px;
+  gap: 0.375rem;
 }
 
 .field label {
   color: var(--ink-label);
   letter-spacing: 0.1em;
   text-transform: uppercase;
-  font-size: 11px;
+  font-size: 0.6875rem;
 }
 
 .input {
   width: 100%;
-  padding: 10px 12px;
+  padding: 0.625rem 0.75rem;
   border: 2px solid var(--line);
   border-radius: 0;
   background: var(--bg);
@@ -58,7 +58,7 @@
 .err {
   margin: 0;
   color: var(--ink);
-  font-size: 12px;
+  font-size: 0.75rem;
 }
 
 .err::before {
@@ -75,7 +75,7 @@
 
 .send {
   justify-self: start;
-  padding: 10px 18px;
+  padding: 0.625rem 1.125rem;
   border: 2px solid var(--ink);
   border-radius: 0;
   background: var(--ink);
@@ -102,4 +102,38 @@
   color: var(--ink);
   text-decoration: underline;
   text-underline-offset: 3px;
+}
+
+/* Desktop: the terminal fills its column and scales with the page (see --su). */
+@media (min-width: 1024px) {
+  .form {
+    max-width: none;
+    gap: calc(20 * var(--su));
+    padding: calc(24 * var(--su));
+    font-size: calc(14 * var(--su));
+  }
+
+  .field {
+    gap: calc(8 * var(--su));
+  }
+
+  .field label {
+    font-size: calc(11 * var(--su));
+  }
+
+  .input {
+    padding: calc(12 * var(--su)) calc(14 * var(--su));
+  }
+
+  textarea.input {
+    min-height: calc(140 * var(--su));
+  }
+
+  .err {
+    font-size: calc(13 * var(--su));
+  }
+
+  .send {
+    padding: calc(12 * var(--su)) calc(22 * var(--su));
+  }
 }

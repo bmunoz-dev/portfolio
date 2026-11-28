@@ -4,7 +4,8 @@ export default defineConfig({
   testDir: "./e2e",
   forbidOnly: !!process.env.CI,
   reporter: process.env.CI ? "github" : "list",
-  use: { baseURL: "http://localhost:3000" },
+  // Own port, so a running `pnpm dev` on :3000 is never reused by mistake.
+  use: { baseURL: "http://localhost:3300" },
   projects: [
     {
       name: "desktop",
@@ -33,8 +34,8 @@ export default defineConfig({
   webServer: [
     {
       // CI builds in an earlier step; locally the e2e run builds for itself.
-      command: process.env.CI ? "pnpm start" : "pnpm build && pnpm start",
-      url: "http://localhost:3000",
+      command: process.env.CI ? "pnpm exec next start -p 3300" : "pnpm build && pnpm exec next start -p 3300",
+      url: "http://localhost:3300",
       reuseExistingServer: !process.env.CI,
       timeout: 180_000,
     },
