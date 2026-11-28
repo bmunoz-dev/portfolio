@@ -3,7 +3,7 @@
   "tagline": "I design systems that stay up. APIs, data and architecture built to scale.",
   "availability": "AVAILABLE · REMOTE / HYBRID",
   "spec": { "model": "B. MUÑOZ", "role": "BACKEND DEV", "collection": "SS / 2026", "material": "NODE · PY · SQL" },
-  "cvUrl": "/cv.pdf",
+  "cvUrl": "/cv/en.pdf",
   "email": "hola@example.com",
   "links": { "github": "https://github.com/example", "linkedin": "https://www.linkedin.com/in/example" }
 }
