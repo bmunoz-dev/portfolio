@@ -1,0 +1,15 @@
+:root {
+  --bg: #0a0a0c;
+  --grid: #ffffff07;
+  --ink: #ededf0;
+  --ink-2: #9a9aa0;
+  --ink-3: #6e6e76;
+  --line: #3a3a40;
+  --acc: #9b6bff;
+  --acc-2: #c9b2ff;
+  --focus-ring: 2px solid var(--acc);
+
+  --font-display: var(--font-anton), "Anton", Impact, sans-serif;
+  --font-text: var(--font-inter), "Inter", system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains), "JetBrains Mono", ui-monospace, monospace;
+}

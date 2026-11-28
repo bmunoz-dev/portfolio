@@ -1,0 +1,38 @@
+{
+  "nav": { "work": "Trabajo", "cases": "Casos de estudio", "about": "Sobre mí", "contact": "Contacto" },
+  "cursor": { "scroll": "DESLIZA", "viewDrop": "VER DROP", "comingSoon": "PRÓXIMAMENTE", "cv": "DESCARGAR CV", "open": "ABRIR" },
+  "status": { "online": "EN LÍNEA", "degraded": "DEGRADADO", "offline": "SIN CONEXIÓN", "checking": "VERIFICANDO" },
+  "statusFoot": {
+    "online": "TODOS LOS SISTEMAS OPERATIVOS",
+    "degraded": "INTERRUPCIÓN PARCIAL",
+    "offline": "BACKEND INALCANZABLE",
+    "checking": "VERIFICANDO SISTEMAS…"
+  },
+  "contact": {
+    "title": "Hablemos",
+    "intro": "¿Tienes un proyecto, una vacante o solo una pregunta? Escríbeme y te respondo pronto.",
+    "name": "Nombre",
+    "email": "Correo",
+    "message": "Mensaje",
+    "send": "Enviar mensaje",
+    "sending": "Enviando…",
+    "success": "Mensaje enviado. Gracias, te escribo pronto.",
+    "error": "Algo salió mal. Inténtalo de nuevo.",
+    "fallback": "El formulario no está disponible ahora mismo. Escríbeme directamente por correo.",
+    "emailLink": "Enviar un correo"
+  },
+  "activity": {
+    "title": "Actividad reciente",
+    "loading": "Cargando actividad…",
+    "unavailable": "Actividad no disponible por ahora.",
+    "empty": "Sin actividad reciente.",
+    "commits": "commits",
+    "ago": "hace"
+  },
+  "drops": { "comingSoon": "Próximamente" },
+  "notFound": {
+    "title": "Página no encontrada",
+    "description": "Este drop no existe o todavía no sale.",
+    "back": "Volver al inicio"
+  }
+}

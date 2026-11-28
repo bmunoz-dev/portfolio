@@ -1,0 +1,38 @@
+{
+  "nav": { "work": "Work", "cases": "Case studies", "about": "About", "contact": "Contact" },
+  "cursor": { "scroll": "SCROLL", "viewDrop": "VIEW DROP", "comingSoon": "COMING SOON", "cv": "DOWNLOAD CV", "open": "OPEN" },
+  "status": { "online": "ONLINE", "degraded": "DEGRADED", "offline": "OFFLINE", "checking": "CHECKING" },
+  "statusFoot": {
+    "online": "ALL SYSTEMS NOMINAL",
+    "degraded": "PARTIAL OUTAGE",
+    "offline": "BACKEND UNREACHABLE",
+    "checking": "CHECKING SYSTEMS…"
+  },
+  "contact": {
+    "title": "Let's talk",
+    "intro": "Have a project, a role or just a question? Send a message and I'll reply soon.",
+    "name": "Name",
+    "email": "Email",
+    "message": "Message",
+    "send": "Send message",
+    "sending": "Sending…",
+    "success": "Message sent. Thanks, I'll be in touch.",
+    "error": "Something went wrong. Please try again.",
+    "fallback": "The form is unavailable right now. Write to me directly by email.",
+    "emailLink": "Send an email"
+  },
+  "activity": {
+    "title": "Recent activity",
+    "loading": "Loading activity…",
+    "unavailable": "Activity unavailable right now.",
+    "empty": "No recent activity.",
+    "commits": "commits",
+    "ago": "ago"
+  },
+  "drops": { "comingSoon": "Coming soon" },
+  "notFound": {
+    "title": "Page not found",
+    "description": "This drop doesn't exist or isn't out yet.",
+    "back": "Back to home"
+  }
+}

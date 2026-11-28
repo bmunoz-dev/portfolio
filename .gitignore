@@ -8,3 +8,9 @@ coverage/
 playwright-report/
 test-results/
 .lighthouseci/
+
+# typescript
+*.tsbuildinfo
+next-env.d.ts
+.vercel
+.DS_Store
