@@ -31,7 +31,7 @@ export type ChangelogEntry = z.infer<typeof changelogEntrySchema>;
 
 export const stackGroupSchema = z.object({
   category: z.enum(["languages", "frameworks", "data", "infra"]),
-  items: z.array(z.object({ name: z.string().min(1), context: z.string().min(1) })),
+  items: z.array(z.object({ name: z.string().min(1), context: z.string().min(1), years: z.number().int().min(0).max(60) })),
 });
 export const stackSchema = z.array(stackGroupSchema);
 export type StackGroup = z.infer<typeof stackGroupSchema>;
