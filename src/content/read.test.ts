@@ -8,6 +8,7 @@ import {
   getProfile,
   getStack,
 } from "./read";
+import { stackSchema } from "./schemas";
 
 const original = process.env.CONTENT_DIR;
 afterEach(() => {
@@ -16,17 +17,37 @@ afterEach(() => {
 });
 
 describe("content loaders", () => {
-  it("loads three coming-soon drops in order", () => {
-    const d = getDrops("es");
-    expect(d.map((x) => x.order)).toEqual([1, 2, 3]);
-    expect(d.every((x) => x.status === "coming-soon")).toBe(true);
+  it("loads the drops in order: two published drops, then a coming-soon slot", () => {
+    for (const lang of ["es", "en"] as const) {
+      const d = getDrops(lang);
+      expect(d.map((x) => x.slug)).toEqual(["portfolio", "anderp", "drop-03"]);
+      expect(d.map((x) => x.order)).toEqual([1, 2, 3]);
+      expect(d.map((x) => x.status)).toEqual(["published", "published", "coming-soon"]);
+      expect(d.map((x) => x.kind)).toEqual(["case-study", "side-project", "side-project"]);
+    }
   });
 
   it("returns a drop with its body, and null for an unknown slug", () => {
-    const drop = getDrop("en", "drop-01");
-    expect(drop?.meta.title).toBe("Drop 01");
-    expect(typeof drop?.body).toBe("string");
+    const drop = getDrop("en", "anderp");
+    expect(drop?.meta.title).toBe("andERP");
+    expect(drop?.meta.links?.repo).toBe("https://github.com/bmunoz-dev/andERP");
+    expect(drop?.body).toMatch(/^## Problem$/m);
+    expect(getDrop("en", "drop-03")?.meta.status).toBe("coming-soon");
+    expect(getDrop("en", "drop-01")).toBeNull();
     expect(getDrop("en", "nope")).toBeNull();
+  });
+
+  it("gives every published drop the template's six sections, in order, in both languages", () => {
+    const headings = {
+      es: ["Problema", "Arquitectura", "Decisiones y trade-offs", "Resultados", "Stack", "Links"],
+      en: ["Problem", "Architecture", "Decisions & trade-offs", "Results", "Stack", "Links"],
+    };
+    for (const lang of ["es", "en"] as const) {
+      for (const d of getDrops(lang).filter((x) => x.status === "published")) {
+        const body = getDrop(lang, d.slug)!.body;
+        expect([...body.matchAll(/^## (.+)$/gm)].map((m) => m[1])).toEqual(headings[lang]);
+      }
+    }
   });
 
   it("loads profile, changelog, stack and about for both locales", () => {
@@ -43,14 +64,26 @@ describe("content loaders", () => {
     }
   });
 
-  it("gives every stack item its years as a number, kept out of the context text", () => {
+  it("says where each stack item was used, never for how long", () => {
     for (const lang of ["es", "en"] as const) {
-      for (const item of getStack(lang).flatMap((g) => g.items)) {
-        expect(Number.isInteger(item.years)).toBe(true);
-        expect(item.context).not.toMatch(/\d+\s*(years?|años?)/i);
+      const groups = getStack(lang);
+      // The cards show a "03" count: three items per group.
+      expect(groups.map((g) => g.items.length)).toEqual([3, 3, 3, 3]);
+      for (const item of groups.flatMap((g) => g.items)) {
+        expect(item.usedIn.length).toBeGreaterThan(0);
+        expect(item).not.toHaveProperty("years");
+        expect(item.context).not.toMatch(/\d+\s*(years?|años?|meses|months?)/i);
       }
     }
-    expect(getStack("en")[0].items[0]).toMatchObject({ name: "TypeScript", context: "REST APIs and queues", years: 3 });
+    expect(getStack("en")[0].items[0]).toMatchObject({ name: "TypeScript", usedIn: ["work", "projects"] });
+  });
+
+  it("rejects a stack item without a usage or with years", () => {
+    const item = { name: "X", context: "Y" };
+    expect(stackSchema.safeParse([{ category: "data", items: [{ ...item, usedIn: [] }] }]).success).toBe(false);
+    expect(stackSchema.safeParse([{ category: "data", items: [{ ...item, years: 3 }] }]).success).toBe(false);
+    expect(stackSchema.safeParse([{ category: "data", items: [{ ...item, usedIn: ["work", "work"] }] }]).success).toBe(false);
+    expect(stackSchema.safeParse([{ category: "data", items: [{ ...item, usedIn: ["studies"] }] }]).success).toBe(true);
   });
 
   it("points cvUrl at the per-locale CV", () => {

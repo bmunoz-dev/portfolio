@@ -1,0 +1,59 @@
+---
+order: 1
+status: published
+kind: case-study
+title: Portafolio + API
+summary: "Este sitio y la API en NestJS que lo alimenta: estado en vivo, contacto y actividad de GitHub."
+metric:
+  value: "100"
+  label: Accesibilidad en Lighthouse
+stack: [Next.js, TypeScript, NestJS, PostgreSQL, TypeORM, Playwright]
+---
+
+## Problema
+
+Quería un portafolio que mostrara trabajo de backend y no solo una página bonita. Un sitio estático no dice nada sobre cómo manejo datos, errores o dependencias que fallan.
+
+Por eso el sitio tiene una API propia detrás: el indicador de estado, el formulario de contacto y el panel de actividad de GitHub dependen de ella. Si la API no responde, el sitio tiene que decirlo con claridad y seguir funcionando.
+
+## Arquitectura
+
+Son dos repositorios: el sitio en Next.js y la API en NestJS.
+
+```text
+Navegador
+  ├─ Next.js · páginas estáticas, contenido validado con zod
+  └─ fetch + zod ─► API NestJS
+       ├─ GET /status    SELECT 1 + sincronización de GitHub
+       ├─ POST /contact  Postgres + correo con Resend
+       └─ GET /activity  GitHub GraphQL + caché en Postgres
+```
+
+El sitio se genera de forma estática, en español e inglés. El contenido vive en archivos JSON y MDX que se validan con zod al compilar: si un archivo no cumple el esquema, el build falla y dice qué campo está mal.
+
+Las partes en vivo (estado, contacto y actividad) se cargan en el navegador y cada respuesta de la API pasa por un esquema zod antes de usarse.
+
+La API está organizada en módulos por funcionalidad (`status`, `contact` y `activity`), usa PostgreSQL con TypeORM y deja los servicios externos (Resend y GitHub) detrás de puertos, para poder probarlos con dobles sin red. La documentación OpenAPI se sirve en `/docs`.
+
+## Decisiones y trade-offs
+
+- **Un estado que no miente.** `GET /status` consulta la base de datos con un `SELECT 1` con tiempo límite y revisa la última sincronización con GitHub. Si algo falla responde `DEGRADED`; nunca da `ONLINE` por defecto. Si el sitio no logra hablar con la API, muestra "BACKEND UNREACHABLE".
+- **Arranque en frío.** La API puede apagarse cuando no hay tráfico, así que el sitio reintenta con esperas de 3, 6 y 12 segundos en lugar de rendirse con el primer error.
+- **Un formulario de contacto con límites.** `POST /contact` valida los campos, tiene un campo trampa (honeypot), acepta 3 mensajes cada 10 minutos por IP y guarda solo un hash de la IP. El envío del correo tiene un límite de 1500 ms para que la respuesta no se quede colgada.
+- **Caché de la actividad.** Las contribuciones de GitHub se guardan como una instantánea en Postgres y se refrescan cada 6 horas. Si GitHub falla, la API devuelve la última instantánea marcada como desactualizada. El costo es que los datos pueden llevar unas horas de retraso.
+- **Movimiento opcional.** Las animaciones de scroll con GSAP y Lenis solo se activan con mouse, en pantallas anchas y sin `prefers-reduced-motion`. En cualquier otro caso los proyectos se muestran como una lista simple, y en pantallas táctiles tampoco hay cursor personalizado.
+
+## Resultados
+
+- Lighthouse en móvil: 100 en accesibilidad y entre 99 y 100 en rendimiento, con un LCP de unos 0,9 s. El CI corre Lighthouse con presupuestos mínimos y falla si no se cumplen.
+- Más de 150 pruebas unitarias con Vitest y más de 80 pruebas end-to-end con Playwright, en tres perfiles: escritorio, móvil y movimiento reducido.
+- La API tiene pruebas unitarias y end-to-end contra un Postgres real, y su propio CI en GitHub Actions.
+
+## Stack
+
+- **Sitio:** Next.js 16 (App Router), React 19, TypeScript, CSS Modules, GSAP y Lenis, zod, Vitest, Playwright y Lighthouse CI.
+- **API:** NestJS 11, TypeScript, PostgreSQL con TypeORM, Resend, OpenAPI, Docker y GitHub Actions.
+
+## Links
+
+Los dos repositorios, el del sitio y el de la API, todavía no son públicos: los publicaré pronto en mi GitHub. Mientras tanto, el enlace a la documentación de la API está al pie de cada página.

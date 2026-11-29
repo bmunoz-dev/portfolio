@@ -1,0 +1,64 @@
+---
+order: 2
+status: published
+kind: side-project
+title: andERP
+summary: "Sistema de gestión de egresos, honorarios, prestadores y credenciales."
+stack: [NestJS, React, Drizzle ORM, PostgreSQL, zod, Playwright]
+links:
+  repo: https://github.com/bmunoz-dev/andERP
+---
+
+## Problema
+
+andERP es un sistema administrativo para llevar los egresos de una empresa por categoría y por semana del mes, registrar los pagos a las personas que le prestan servicios según su contrato y guardar los accesos a portales de entidades externas.
+
+En un sistema así, los errores salen caros: un pago contado dos veces, una suma de dinero con decimales mal redondeados o una contraseña guardada en texto plano. Quería que esas reglas no dependieran solo de que el código estuviera bien.
+
+Es un proyecto propio. Lo diseñé para una sola organización, pero con el modelo de datos listo para atender a varias sin migrar datos.
+
+## Arquitectura
+
+Es un monorepo con pnpm: la API, la web y un paquete compartido con los esquemas de zod que usan los dos lados.
+
+```text
+apps/web          React 19 + Vite, TanStack Query,
+                  react-hook-form + zod
+    │ /api/v1
+    ▼
+apps/api          NestJS 11, Swagger en /api/docs
+    │
+    ▼
+PostgreSQL        Drizzle ORM + SQL escrito a mano
+                  (vistas, triggers, EXCLUDE)
+
+packages/shared   esquemas zod, enums, fechas y dinero
+```
+
+La API es un monolito modular, con módulos como `auth`, `expenses`, `fee-payments` y `credentials`. Solo el módulo de autenticación usa arquitectura hexagonal (puertos y adaptadores); el resto sigue el camino controlador → servicio → repositorio, porque ahí no había lógica de dominio que justificara más capas.
+
+Para desarrollo local y pruebas de integración, PostgreSQL corre en Docker.
+
+## Decisiones y trade-offs
+
+- **Desarrollo guiado por especificaciones.** Cada funcionalidad pasa por spec, plan y tareas en `docs/sdd/`, sobre una constitución con principios fijos y un diseño global. Trabajo con una rama por funcionalidad, TDD en cada tarea y Conventional Commits con el ID de la tarea. Arrancar cuesta más, pero cada cambio queda ligado a un requisito.
+- **La base de datos como última defensa.** Las reglas importantes viven en el código y también en Postgres: CHECK, UNIQUE, EXCLUDE, claves foráneas compuestas y triggers. Drizzle genera las tablas; las vistas, los triggers y las restricciones EXCLUDE van en migraciones SQL escritas a mano.
+- **Dinero exacto.** `numeric(14,2)` en la base de datos, sumas en SQL y montos como texto decimal en la API. Nunca hago cuentas de dinero con el `number` de JavaScript.
+- **Credenciales cifradas.** Las contraseñas de portales externos se cifran con AES-256-GCM y cada vez que alguien revela una queda en la auditoría. El comando `credentials:rotate` vuelve a cifrar con la llave activa las que se cifraron con una versión anterior, y se puede correr varias veces sin efectos extra.
+- **Aislamiento por organización.** Cada tabla de negocio lleva `organization_id` y las claves foráneas son compuestas, así la base de datos impide mezclar datos de dos organizaciones aunque el backend tenga un bug.
+
+## Resultados
+
+- Las 25 funcionalidades del roadmap (F00 a F24) tienen su spec, su plan y sus tareas, y están terminadas.
+- Pruebas en tres niveles: unitarias, de integración contra un Postgres real en Docker y end-to-end con Playwright.
+- ESLint, Prettier y verificación de tipos en todo el monorepo, migraciones versionadas con Drizzle y una semilla idempotente para los datos iniciales.
+
+## Stack
+
+- **API:** NestJS 11, @nestjs/jwt, Drizzle ORM, zod y PostgreSQL.
+- **Web:** React 19, Vite, TanStack Query y react-hook-form.
+- **Herramientas:** pnpm workspaces, Docker, Vitest, Playwright, ESLint y Prettier.
+
+## Links
+
+El código está en GitHub: [bmunoz-dev/andERP](https://github.com/bmunoz-dev/andERP). El README explica cómo levantarlo en local con Docker, y los documentos de diseño están en `docs/sdd/`.

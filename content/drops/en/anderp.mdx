@@ -1,0 +1,64 @@
+---
+order: 2
+status: published
+kind: side-project
+title: andERP
+summary: "A system to manage expenses, fees, service providers and credentials."
+stack: [NestJS, React, Drizzle ORM, PostgreSQL, zod, Playwright]
+links:
+  repo: https://github.com/bmunoz-dev/andERP
+---
+
+## Problem
+
+andERP is an admin system that tracks a company's expenses by category and by week of the month, records payments to the people who provide services under contract, and stores the logins for external portals.
+
+In a system like this, mistakes are expensive: a payment counted twice, a sum of money rounded wrong, or a password stored in plain text. I didn't want those rules to depend only on the code being right.
+
+It's my own project. I designed it for a single organization, but with a data model ready to serve several without migrating data.
+
+## Architecture
+
+It's a pnpm monorepo: the API, the web app and a shared package with the zod schemas both sides use.
+
+```text
+apps/web          React 19 + Vite, TanStack Query,
+                  react-hook-form + zod
+    │ /api/v1
+    ▼
+apps/api          NestJS 11, Swagger at /api/docs
+    │
+    ▼
+PostgreSQL        Drizzle ORM + hand-written SQL
+                  (views, triggers, EXCLUDE)
+
+packages/shared   zod schemas, enums, dates and money
+```
+
+The API is a modular monolith, with modules such as `auth`, `expenses`, `fee-payments` and `credentials`. Only the auth module uses hexagonal architecture (ports and adapters); the rest follows controller → service → repository, because there was no domain logic there to justify more layers.
+
+For local development and integration tests, PostgreSQL runs in Docker.
+
+## Decisions & trade-offs
+
+- **Spec-driven development.** Every feature goes through a spec, a plan and a task list in `docs/sdd/`, on top of a constitution with fixed principles and a global design. I work with one branch per feature, TDD for each task and Conventional Commits that carry the task ID. It costs more up front, but every change is tied to a requirement.
+- **The database as the last line of defense.** Important rules live in the code and in Postgres too: CHECK, UNIQUE, EXCLUDE, composite foreign keys and triggers. Drizzle generates the tables; views, triggers and EXCLUDE constraints go in hand-written SQL migrations.
+- **Exact money.** `numeric(14,2)` in the database, sums in SQL and amounts as decimal strings in the API. I never do money math with JavaScript's `number`.
+- **Encrypted credentials.** External portal passwords are encrypted with AES-256-GCM, and every time someone reveals one it lands in the audit log. The `credentials:rotate` command re-encrypts with the active key the ones encrypted with an older version, and it is safe to run more than once.
+- **Isolation per organization.** Every business table carries an `organization_id` and foreign keys are composite, so the database refuses to mix data from two organizations even if the backend has a bug.
+
+## Results
+
+- All 25 features on the roadmap (F00 to F24) have their spec, plan and tasks, and are done.
+- Tests at three levels: unit, integration against a real Postgres in Docker, and end-to-end with Playwright.
+- ESLint, Prettier and type checking across the monorepo, versioned Drizzle migrations and an idempotent seed for the initial data.
+
+## Stack
+
+- **API:** NestJS 11, @nestjs/jwt, Drizzle ORM, zod and PostgreSQL.
+- **Web:** React 19, Vite, TanStack Query and react-hook-form.
+- **Tooling:** pnpm workspaces, Docker, Vitest, Playwright, ESLint and Prettier.
+
+## Links
+
+The code is on GitHub: [bmunoz-dev/andERP](https://github.com/bmunoz-dev/andERP). The README explains how to run it locally with Docker, and the design documents are in `docs/sdd/`.

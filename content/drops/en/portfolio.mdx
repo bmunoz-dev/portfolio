@@ -1,0 +1,59 @@
+---
+order: 1
+status: published
+kind: case-study
+title: Portfolio + API
+summary: "This site and the NestJS API behind it: live status, a contact form and GitHub activity."
+metric:
+  value: "100"
+  label: Lighthouse accessibility
+stack: [Next.js, TypeScript, NestJS, PostgreSQL, TypeORM, Playwright]
+---
+
+## Problem
+
+I wanted a portfolio that shows backend work, not just a nice-looking page. A static site says nothing about how I handle data, errors or dependencies that fail.
+
+So the site has its own API behind it: the status indicator, the contact form and the GitHub activity panel all depend on it. If the API doesn't answer, the site has to say so plainly and keep working.
+
+## Architecture
+
+There are two repositories: the site in Next.js and the API in NestJS.
+
+```text
+Browser
+  ├─ Next.js · static pages, content validated with zod
+  └─ fetch + zod ─► NestJS API
+       ├─ GET /status    SELECT 1 + last GitHub sync
+       ├─ POST /contact  Postgres + email through Resend
+       └─ GET /activity  GitHub GraphQL + Postgres cache
+```
+
+The site is statically generated, in Spanish and English. The content lives in JSON and MDX files that are validated with zod at build time: if a file breaks the schema, the build fails and names the field that is wrong.
+
+The live parts (status, contact and activity) load in the browser, and every API response goes through a zod schema before it is used.
+
+The API is split into feature modules (`status`, `contact` and `activity`), uses PostgreSQL through TypeORM and keeps external services (Resend and GitHub) behind ports, so they can be tested with fakes and no network. The OpenAPI docs are served at `/docs`.
+
+## Decisions & trade-offs
+
+- **A status that doesn't lie.** `GET /status` checks the database with a `SELECT 1` under a timeout and looks at the last GitHub sync. If something fails it answers `DEGRADED`; it never defaults to `ONLINE`. If the site can't reach the API at all, it shows "BACKEND UNREACHABLE".
+- **Cold starts.** The API can shut down when there is no traffic, so the site retries after 3, 6 and 12 seconds instead of giving up on the first error.
+- **A contact form with limits.** `POST /contact` validates the fields, has a honeypot field, accepts 3 messages per 10 minutes per IP and stores only a hash of the IP. Sending the email is capped at 1500 ms so the response never hangs.
+- **Cached activity.** GitHub contributions are stored as a snapshot in Postgres and refreshed every 6 hours. If GitHub fails, the API returns the last snapshot marked as stale. The cost is that the data can be a few hours behind.
+- **Optional motion.** The GSAP and Lenis scroll animations only run with a mouse, on wide screens and without `prefers-reduced-motion`. Anywhere else the projects show as a plain list, and touch screens get no custom cursor.
+
+## Results
+
+- Lighthouse on mobile: 100 for accessibility and 99 to 100 for performance, with an LCP of about 0.9 s. CI runs Lighthouse with minimum budgets and fails if they are not met.
+- More than 150 unit tests with Vitest and more than 80 end-to-end tests with Playwright, across three profiles: desktop, mobile and reduced motion.
+- The API has unit and end-to-end tests against a real Postgres, and its own CI on GitHub Actions.
+
+## Stack
+
+- **Site:** Next.js 16 (App Router), React 19, TypeScript, CSS Modules, GSAP and Lenis, zod, Vitest, Playwright and Lighthouse CI.
+- **API:** NestJS 11, TypeScript, PostgreSQL with TypeORM, Resend, OpenAPI, Docker and GitHub Actions.
+
+## Links
+
+The two repositories, the site and the API, aren't public yet: I'll publish them on my GitHub soon. In the meantime, the link to the API docs is in the footer of every page.

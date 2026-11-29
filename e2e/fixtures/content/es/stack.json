@@ -1,22 +1,22 @@
 [
   { "category": "languages", "items": [
-    { "name": "TypeScript", "context": "APIs REST y colas", "years": 3 },
-    { "name": "Python", "context": "Scripts de datos y automatización", "years": 2 },
-    { "name": "SQL", "context": "Consultas y modelado", "years": 4 }
+    { "name": "TypeScript", "context": "APIs REST y colas", "usedIn": ["work", "projects"] },
+    { "name": "Python", "context": "Scripts de datos y automatización", "usedIn": ["projects"] },
+    { "name": "SQL", "context": "Consultas y modelado", "usedIn": ["studies", "projects"] }
   ] },
   { "category": "frameworks", "items": [
-    { "name": "NestJS", "context": "Servicios y módulos", "years": 3 },
-    { "name": "Express", "context": "APIs ligeras", "years": 2 },
-    { "name": "FastAPI", "context": "Servicios en Python", "years": 1 }
+    { "name": "NestJS", "context": "Servicios y módulos", "usedIn": ["work", "projects"] },
+    { "name": "Express", "context": "APIs ligeras", "usedIn": ["projects"] },
+    { "name": "FastAPI", "context": "Servicios en Python", "usedIn": ["studies", "projects"] }
   ] },
   { "category": "data", "items": [
-    { "name": "PostgreSQL", "context": "Esquemas, índices y migraciones", "years": 4 },
-    { "name": "Redis", "context": "Caché y colas", "years": 3 },
-    { "name": "MongoDB", "context": "Datos semiestructurados", "years": 1 }
+    { "name": "PostgreSQL", "context": "Esquemas, índices y migraciones", "usedIn": ["work", "projects"] },
+    { "name": "Redis", "context": "Caché y colas", "usedIn": ["projects"] },
+    { "name": "MongoDB", "context": "Datos semiestructurados", "usedIn": ["studies", "projects"] }
   ] },
   { "category": "infra", "items": [
-    { "name": "Docker", "context": "Entornos reproducibles", "years": 4 },
-    { "name": "GitHub Actions", "context": "CI/CD", "years": 3 },
-    { "name": "AWS", "context": "Despliegues básicos", "years": 2 }
+    { "name": "Docker", "context": "Entornos reproducibles", "usedIn": ["work", "projects"] },
+    { "name": "GitHub Actions", "context": "CI/CD", "usedIn": ["projects"] },
+    { "name": "AWS", "context": "Despliegues básicos", "usedIn": ["studies", "projects"] }
   ] }
 ]
