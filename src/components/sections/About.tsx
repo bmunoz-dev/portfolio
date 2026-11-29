@@ -10,13 +10,23 @@ export function About({ about, dict }: { about: AboutContent; dict: Dictionary }
     <section id="about" className={sectionClass} aria-labelledby="about-title">
       <SectionHeader id="about-title" num="04" title="ABOUT" />
       <div className={s.layout}>
-        <div className={s.text}>
+        <div className={about.photo ? `${s.text} ${s.withPhoto}` : s.text}>
           {about.photo && (
-            <Image className={s.photo} src={about.photo.src} alt={about.photo.alt} width={480} height={600} />
+            <figure className={s.photoCard}>
+              <figcaption className={s.photoHead}>
+                <span>ID</span>
+                <span aria-hidden="true">B/W</span>
+              </figcaption>
+              <Image className={s.photo} src={about.photo.src} alt={about.photo.alt} width={480} height={600} />
+            </figure>
           )}
-          {about.paragraphs.map((p) => (
-            <p key={p}>{p}</p>
-          ))}
+          <div className={s.paragraphs}>
+            {about.paragraphs.map((p, i) => (
+              <p key={i} className={i === 0 ? s.lead : undefined}>
+                {p}
+              </p>
+            ))}
+          </div>
         </div>
         <div id="activity-slot" className={s.slot}>
           <ActivityPanel dict={dict} />

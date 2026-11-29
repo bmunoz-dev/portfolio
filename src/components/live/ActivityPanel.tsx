@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { Dictionary } from "@/i18n/get-dictionary";
+import { activityStats } from "@/lib/activity-stats";
 import { type Activity, getActivity } from "@/lib/api";
 import s from "./ActivityPanel.module.css";
 import { useSystemStatus } from "./StatusProvider";
@@ -69,6 +70,13 @@ export function ActivityPanel({ dict }: { dict: Dictionary }) {
   }, [status, load]);
 
   const data = view.kind === "ready" ? view.data : null;
+  const stats = data ? activityStats(data.days) : null;
+  // Same markup in every state (dashes until data arrives), so the panel never changes height.
+  const cells = [
+    { label: a.statTotal, value: stats?.total },
+    { label: a.statMax, value: stats?.maxDay },
+    { label: a.statStreak, value: stats?.streak },
+  ];
   // Column-major: day i sits in week floor(i / 7), weekday i % 7 (grid-auto-flow: column).
   return (
     <div ref={ref} className={s.panel} role="group" aria-label={a.panelLabel}>
@@ -77,6 +85,14 @@ export function ActivityPanel({ dict }: { dict: Dictionary }) {
         {data?.stale && <b className={s.tag}>{a.cached}</b>}
       </p>
       <p className={s.total}>{data ? `${data.totalContributions} ${a.header}` : view.kind === "offline" ? "\u00a0" : a.loading}</p>
+      <dl className={s.stats} data-activity-stats>
+        {cells.map((c) => (
+          <div key={c.label} className={s.stat}>
+            <dt>{c.label}</dt>
+            <dd>{c.value ?? "—"}</dd>
+          </div>
+        ))}
+      </dl>
       <div className={s.gridWrap}>
         <div className={s.grid} data-offline={view.kind === "offline" || undefined} aria-hidden="true">
           {Array.from({ length: 112 }, (_, i) => {
@@ -86,6 +102,13 @@ export function ActivityPanel({ dict }: { dict: Dictionary }) {
         </div>
         {view.kind === "offline" && <p className={s.offline}>{a.offline}</p>}
       </div>
+      <p className={s.legend} aria-hidden="true">
+        <span>{a.less}</span>
+        {COLORS.map((c) => (
+          <i key={c} style={{ background: c }} />
+        ))}
+        <span>{a.more}</span>
+      </p>
       {data && <p className={s.sr}>{a.summary.replace("{total}", String(data.totalContributions))}</p>}
     </div>
   );

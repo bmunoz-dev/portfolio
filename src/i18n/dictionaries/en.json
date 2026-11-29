@@ -55,7 +55,12 @@
     "cached": "CACHED",
     "summary": "{total} contributions in the last 16 weeks",
     "header": "contributions · last 16 weeks",
-    "panelLabel": "GitHub activity"
+    "panelLabel": "GitHub activity",
+    "statTotal": "CONTRIBUTIONS",
+    "statMax": "MAX / DAY",
+    "statStreak": "DAY STREAK",
+    "less": "LESS",
+    "more": "MORE"
   },
   "notFound": {
     "title": "Page not found",
