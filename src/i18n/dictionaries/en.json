@@ -47,7 +47,11 @@
       "message": "The message must be between 10 and 2000 characters."
     },
     "honeypot": "Leave this field empty",
-    "prompt": "visitor@portfolio:~/contact$"
+    "prompt": "visitor@portfolio:~/contact$",
+    "copy": "COPY",
+    "copied": "COPIED",
+    "copyLabel": "Copy email address",
+    "downloadCv": "Download PDF"
   },
   "activity": {
     "loading": "Loading activity…",

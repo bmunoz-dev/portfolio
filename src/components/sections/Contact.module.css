@@ -47,30 +47,95 @@
 
 .rows {
   margin: 0;
+  padding: 0;
+  list-style: none;
 }
 
+/* Tile · key · readable value · action, one row per link. */
 .row {
-  display: flex;
-  justify-content: space-between;
-  gap: 1rem;
+  display: grid;
+  grid-template-columns: auto auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.75rem;
   padding: 0.625rem 0.75rem;
   border-top: 2px solid var(--line);
-  color: #7d7d85;
   font-family: var(--font-mono);
   letter-spacing: 0.1em;
+  transition: background 0.2s;
 }
 
-.row dd {
-  margin: 0;
-  min-width: 0;
-  overflow-wrap: anywhere;
-  text-align: right;
+.row:hover {
+  background: #16161a;
+}
+
+.tile {
+  display: grid;
+  place-items: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  border: 1px solid var(--ink-3);
+  font-size: 0.625rem;
+  letter-spacing: 0.02em;
   color: var(--ink);
 }
 
-.row a:hover {
+.key {
+  color: #7d7d85;
+}
+
+.value {
+  grid-column: 3 / -1;
+  justify-self: end;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.625rem;
+  min-width: 0;
+  color: var(--ink);
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+
+/* The email row keeps its last column for the copy button. */
+.row:has(.copy) .value {
+  grid-column: 3;
+}
+
+.mark {
+  color: var(--ink-3);
+  transition: transform 0.2s, color 0.2s;
+}
+
+.value:hover .mark,
+.value:focus-visible .mark {
+  color: var(--acc-2);
+  transform: translate(2px, -2px);
+}
+
+.value:hover > span:first-child {
   text-decoration: underline;
   text-underline-offset: 3px;
+}
+
+.copy {
+  padding: 0.25rem 0.5rem;
+  border: 1px solid var(--line);
+  background: none;
+  color: var(--ink-2);
+  font: inherit;
+  font-size: 0.6875rem;
+  letter-spacing: 0.12em;
+  cursor: pointer;
+  transition: color 0.2s, border-color 0.2s;
+}
+
+.copy:hover {
+  color: var(--ink);
+  border-color: var(--ink-2);
+}
+
+.copy:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: 3px;
 }
 
 .slot:empty {
