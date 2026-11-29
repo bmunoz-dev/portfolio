@@ -1,5 +1,7 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
+import { getProfile } from "@/content/read";
+import { linkLabel } from "@/lib/link-label";
 
 const SECTIONS = ["work", "changelog", "material", "about", "contact"] as const;
 const HEADERS = ["01 DROPS", "02 CHANGELOG", "03 MATERIAL", "04 ABOUT", "05 CONTACT"];
@@ -141,4 +143,19 @@ test("material cards show years in their own column on wide screens", async ({ p
   // Years sit at the right edge of the card, clear of the name and context.
   expect(years.x).toBeGreaterThan(name.x + name.width);
   expect(card.x + card.width - (years.x + years.width)).toBeLessThan(40);
+});
+
+test("contact card shows readable links and copies the email", async ({ page, context }) => {
+  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  await page.goto("/en");
+  const card = page.locator("[data-contact-card]");
+  await card.scrollIntoViewIfNeeded();
+  const profile = getProfile("en");
+  await expect(card.locator('a[href^="https://www.linkedin.com"], a[href^="https://linkedin.com"]')).toHaveText(new RegExp(linkLabel(profile.links.linkedin)));
+  await expect(card.locator('a[href^="https://github.com"]')).toHaveText(new RegExp(linkLabel(profile.links.github)));
+  await expect(card).not.toContainText("%");
+  await expect(card).not.toContainText("https://");
+  await card.getByRole("button", { name: /copy/i }).click();
+  await expect(card.getByRole("button", { name: /copy/i })).toContainText("COPIED");
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(profile.email);
 });
