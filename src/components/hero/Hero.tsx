@@ -29,7 +29,7 @@ export function Hero({ profile, dict }: Props) {
         </h1>
         <ScanLine />
       </div>
-      <SpecLabel spec={profile.spec} displayName={profile.displayName} />
+      <SpecLabel spec={profile.spec} displayName={profile.displayName} labels={dict.spec} />
       <div className={s.cta} data-hero-cta>
         <AvailabilityPill text={profile.availability} />
         <a className={s.cv} href={profile.cvUrl} data-cursor="cv" download>

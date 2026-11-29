@@ -22,6 +22,13 @@
   "hero": {
     "role": "desarrollador backend"
   },
+  "spec": {
+    "title": "FICHA",
+    "model": "MODELO",
+    "role": "ROL",
+    "collection": "COLECCIÓN",
+    "material": "MATERIAL"
+  },
   "statusFoot": {
     "online": "TODOS LOS SISTEMAS OPERATIVOS",
     "degraded": "INTERRUPCIÓN PARCIAL",
