@@ -1,0 +1,215 @@
+/* One-page A4 CV. Print-first: white paper, near-black ink, one purple accent (the portfolio's). */
+@page {
+  size: A4;
+  margin: 12mm 14mm;
+}
+
+:root {
+  --ink: #141418;
+  --ink-2: #4a4a52;
+  --ink-3: #75757d;
+  --rule: #dcdce2;
+  --acc: #6d3fe0;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  font-size: 9.2pt;
+}
+
+body {
+  margin: 0;
+  color: var(--ink);
+  background: #fff;
+  font-family: "Inter", system-ui, sans-serif;
+  line-height: 1.45;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+h1,
+h2,
+h3,
+p,
+ul,
+dl {
+  margin: 0;
+}
+
+/* ---------- Header ---------- */
+.top {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 6mm;
+  align-items: end;
+  padding-bottom: 4mm;
+  border-bottom: 2px solid var(--ink);
+}
+
+h1 {
+  font-family: "Anton", Impact, sans-serif;
+  font-weight: 400;
+  font-size: 25pt;
+  line-height: 1;
+  letter-spacing: 0.01em;
+  text-transform: uppercase;
+}
+
+.role {
+  margin-top: 2.2mm;
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-size: 8.4pt;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--acc);
+}
+
+.contact {
+  list-style: none;
+  padding: 0;
+  text-align: right;
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-size: 7.6pt;
+  line-height: 1.6;
+  color: var(--ink-2);
+}
+
+/* ---------- Sections: label column + body, like the site's changelog rows ---------- */
+section {
+  display: grid;
+  grid-template-columns: 27mm 1fr;
+  gap: 5mm;
+  padding: 3.4mm 0;
+  border-bottom: 1px solid var(--rule);
+}
+
+section:last-child {
+  border-bottom: 0;
+}
+
+h2 {
+  padding-top: 0.6mm;
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-weight: 500;
+  font-size: 7.4pt;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+
+h2::before {
+  content: "";
+  display: inline-block;
+  width: 1.6mm;
+  height: 1.6mm;
+  margin-right: 1.6mm;
+  background: var(--acc);
+  vertical-align: 0.1em;
+}
+
+.profile {
+  color: var(--ink);
+}
+
+article + article {
+  margin-top: 2.6mm;
+}
+
+article header {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 4mm;
+}
+
+h3 {
+  font-size: 9.8pt;
+  font-weight: 600;
+}
+
+.at {
+  font-weight: 500;
+  color: var(--ink-2);
+}
+
+.period {
+  flex: none;
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-size: 7.6pt;
+  color: var(--ink-3);
+}
+
+.period a {
+  color: var(--acc);
+}
+
+.meta {
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-size: 7.4pt;
+  letter-spacing: 0.04em;
+  color: var(--ink-3);
+}
+
+.summary {
+  color: var(--ink-2);
+}
+
+ul {
+  margin-top: 1mm;
+  padding-left: 3.6mm;
+}
+
+li {
+  padding-left: 0.6mm;
+}
+
+li::marker {
+  color: var(--acc);
+}
+
+li + li {
+  margin-top: 0.4mm;
+}
+
+/* ---------- Skills ---------- */
+.skills {
+  display: grid;
+  grid-template-columns: 30mm 1fr;
+  gap: 0.9mm 4mm;
+}
+
+.skills dt {
+  font-weight: 600;
+}
+
+.skills dd {
+  margin: 0;
+  color: var(--ink-2);
+}
+
+.edu + .edu {
+  margin-top: 1.2mm;
+}
+
+.edu h3 {
+  font-size: 9.2pt;
+}
+
+.langs {
+  display: flex;
+  gap: 8mm;
+}
+
+.langs b {
+  font-weight: 600;
+  margin-right: 1.2mm;
+}
