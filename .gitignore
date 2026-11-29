@@ -15,3 +15,8 @@ test-results/
 next-env.d.ts
 .vercel
 .DS_Store
+
+# Locally installed agent skills (not part of the site)
+.agents/
+.claude/skills/
+skills-lock.json
