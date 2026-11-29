@@ -26,11 +26,14 @@
   --su: 0.0625rem;
   /* Side gutter shared with the hero's scaled composition (28 mockup px). */
   --gutter: 16px;
+  /* Height of the fixed nav bar. Phones keep the nav in the page flow, so nothing has to clear it. */
+  --nav-h: 0px;
 }
 
 @media (min-width: 768px) {
   :root {
     --gutter: max(28px, calc(100vw * 28 / 1100));
+    --nav-h: calc(60 * var(--su));
   }
 }
 

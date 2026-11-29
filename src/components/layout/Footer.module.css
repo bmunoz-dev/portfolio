@@ -1,35 +1,101 @@
 .footer {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  align-items: center;
-  gap: 0.75rem 1.5rem;
-  padding: 1.25rem 1rem;
+  padding: 3rem 1rem 1.5rem;
   border-top: 1px solid var(--rule);
   background: var(--strip);
   font-family: var(--font-mono);
-  font-size: 0.625rem;
-  letter-spacing: 0.15em;
-  color: var(--ink-foot);
+  font-size: 0.6875rem;
+  letter-spacing: 0.14em;
+  color: var(--ink-label);
 }
 
-.api {
-  display: inline-flex;
-  flex-wrap: wrap;
-  gap: 0.25rem 0.625rem;
-  color: var(--ink-2);
-}
-
-.api:hover {
+/* The hero's END.: purple outline with the glow on the stroke (drop-shadow, never text-shadow), solid dot. */
+.mark {
+  margin: 0 0 2rem;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: clamp(6rem, 32vw, 10rem);
+  line-height: 0.86;
+  letter-spacing: -0.01em;
   color: var(--ink);
 }
 
-.code {
+.outline {
+  color: transparent;
+  -webkit-text-stroke: 1.5px var(--acc);
+  filter: drop-shadow(0 0 10px #9b6bff66);
+}
+
+.dot {
+  color: var(--acc);
+}
+
+.cols {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.25rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--rule);
+}
+
+.copy {
+  margin: 0;
+}
+
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.end {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.5rem;
+}
+
+.links a,
+.end a {
+  color: var(--ink-2);
+  transition: color 0.15s ease;
+}
+
+.links a:hover,
+.end a:hover {
   color: var(--ink);
 }
 
 @media (min-width: 768px) {
   .footer {
-    padding: 1.25rem 1.75rem;
+    padding: calc(96 * var(--su)) var(--gutter) calc(32 * var(--su));
+    font-size: calc(12 * var(--su));
+  }
+
+  .mark {
+    margin-bottom: calc(48 * var(--su));
+    font-size: calc(160 * var(--su));
+  }
+
+  .outline {
+    -webkit-text-stroke-width: max(1.5px, calc(1.5 * var(--su)));
+  }
+
+  /* Three columns, gutter to gutter: copyright left, links centred, API and back-to-top right. */
+  .cols {
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    align-items: baseline;
+    gap: calc(32 * var(--su));
+    padding-top: calc(24 * var(--su));
+  }
+
+  .links {
+    gap: calc(8 * var(--su)) calc(32 * var(--su));
+  }
+
+  .end {
+    justify-content: flex-end;
+    gap: calc(8 * var(--su)) calc(32 * var(--su));
   }
 }

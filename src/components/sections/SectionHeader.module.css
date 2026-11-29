@@ -1,6 +1,8 @@
 .section {
   padding: 56px 16px;
   border-top: 1px solid var(--rule);
+  /* In-page anchors stop below the fixed nav (0 on phones). */
+  scroll-margin-top: var(--nav-h);
 }
 
 .title {

@@ -3,6 +3,7 @@
   padding: 2.5rem 1rem 3rem;
   background: var(--strip);
   border-top: 1px solid var(--rule);
+  scroll-margin-top: var(--nav-h);
 }
 
 .grid {
@@ -85,7 +86,9 @@
   display: flex;
   flex-direction: column;
   height: 100vh;
-  padding: calc(56 * var(--su)) var(--gutter);
+  /* The section's own top lands at 0 (the Work link and the pin start there); its padding clears the fixed nav. */
+  padding: calc(var(--nav-h) + 40 * var(--su)) var(--gutter) calc(56 * var(--su));
+  scroll-margin-top: 0;
   overflow: clip;
 }
 

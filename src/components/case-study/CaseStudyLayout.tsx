@@ -1,24 +1,19 @@
-import Link from "next/link";
-import { Footer } from "@/components/layout/Footer";
-import { Nav } from "@/components/layout/Nav";
-import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/get-dictionary";
+import type { TocItem } from "@/lib/toc";
 import s from "./CaseStudy.module.css";
+import { Toc } from "./Toc";
 
-type Props = { lang: Locale; dict: Dictionary; header: React.ReactNode; children: React.ReactNode };
+type Props = { dict: Dictionary; header: React.ReactNode; toc: TocItem[]; children: React.ReactNode };
 
-export function CaseStudyLayout({ lang, dict, header, children }: Props) {
+/** Header (intro + spec card) on top; below it a sticky table of contents beside the MDX body. Nav and footer come from the layout. */
+export function CaseStudyLayout({ dict, header, toc, children }: Props) {
   return (
-    <>
-      <Nav lang={lang} dict={dict} base={`/${lang}`} />
-      <main id="main" className={s.main}>
-        <Link className={s.back} href={`/${lang}#work`} data-cursor="open">
-          ← {dict.caseStudy.back}
-        </Link>
-        {header}
+    <main id="main" className={s.main}>
+      {header}
+      <div className={s.layout}>
+        {toc.length > 0 && <Toc items={toc} label={dict.caseStudy.toc} />}
         <div className={s.body}>{children}</div>
-      </main>
-      <Footer dict={dict} />
-    </>
+      </div>
+    </main>
   );
 }

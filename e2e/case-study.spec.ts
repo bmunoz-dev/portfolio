@@ -63,8 +63,10 @@ test("coming-soon and unknown slugs are styled 404s", async ({ page }) => {
   for (const s of ["drop-01", "does-not-exist"]) {
     const r = await page.goto(`/en/drops/${s}`);
     expect(r?.status()).toBe(404);
-    await expect(page.getByText("404", { exact: true })).toBeVisible();
-    await expect(page.getByText("ERROR 404 · DROP NOT FOUND")).toBeVisible();
+    // The big outlined 404 (the JSON body in the terminal card also prints the 404 status code).
+    await expect(page.locator("[data-error-code]")).toHaveText("404");
+    await expect(page.locator("[data-error-code]")).toBeVisible();
+    await expect(page.getByText("ERROR 404 · PAGE NOT FOUND")).toBeVisible();
     await expect(page.getByRole("link", { name: "Back to home" })).toHaveAttribute("href", "/en");
   }
 });
@@ -72,7 +74,7 @@ test("coming-soon and unknown slugs are styled 404s", async ({ page }) => {
 test("an unknown path under a locale renders the styled 404", async ({ page }) => {
   const r = await page.goto("/en/nope");
   expect(r?.status()).toBe(404);
-  await expect(page.getByText("ERROR 404 · DROP NOT FOUND")).toBeVisible();
+  await expect(page.getByText("ERROR 404 · PAGE NOT FOUND")).toBeVisible();
 });
 
 test("the Spanish 404 is localized", async ({ page }) => {

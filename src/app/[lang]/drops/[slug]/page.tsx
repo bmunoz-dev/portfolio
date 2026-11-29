@@ -7,6 +7,7 @@ import { getDrop, getDrops } from "@/content/load";
 import { isLocale, locales } from "@/i18n/config";
 import { siteName } from "@/lib/site";
 import { getDictionary } from "@/i18n/get-dictionary";
+import { tocFromMdx } from "@/lib/toc";
 
 // Only published drops are pre-rendered; anything else (coming-soon, unknown) is a styled 404.
 export const dynamicParams = false;
@@ -50,11 +51,19 @@ export default async function DropPage({ params }: { params: Params }) {
   const found = load(lang, slug);
   if (!found) notFound();
   const dict = getDictionary(found.lang);
+  const index = getDrops(found.lang).findIndex((d) => d.slug === slug);
   return (
     <CaseStudyLayout
-      lang={found.lang}
       dict={dict}
-      header={<CaseStudyHeader drop={found.drop.meta} dict={dict.caseStudy} />}
+      toc={tocFromMdx(found.drop.body)}
+      header={
+        <CaseStudyHeader
+          drop={found.drop.meta}
+          number={index >= 0 ? index + 1 : null}
+          lang={found.lang}
+          dict={dict.caseStudy}
+        />
+      }
     >
       <Mdx source={found.drop.body} />
     </CaseStudyLayout>

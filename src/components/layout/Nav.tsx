@@ -3,18 +3,16 @@ import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/get-dictionary";
 import { StatusDot, StatusText } from "@/components/live/StatusDot";
 import { LangSwitch } from "./LangSwitch";
+import { NavLinks } from "./NavLinks";
 import s from "./Nav.module.css";
 
-/** `base` prefixes the section anchors so they also work from pages other than home (e.g. `/en`). */
-type Props = { lang: Locale; dict: Dictionary; base?: string };
+type Props = { lang: Locale; dict: Dictionary };
 
-export function Nav({ lang, dict, base = "" }: Props) {
-  const links = [
-    { href: `${base}#work`, label: dict.nav.work },
-    { href: `${base}#changelog`, label: dict.nav.experience },
-    { href: `${base}#about`, label: dict.nav.about },
-    { href: `${base}#contact`, label: dict.nav.contact },
-  ];
+/**
+ * The site header, rendered once by the locale layout for every page. From 768px up it is fixed to the top
+ * (see --nav-h); on phones it stays in the page flow. The section links work from any page (see NavLinks).
+ */
+export function Nav({ lang, dict }: Props) {
   return (
     <header className={s.header}>
       <a className={s.skip} href="#main">
@@ -25,15 +23,7 @@ export function Nav({ lang, dict, base = "" }: Props) {
           <GlassesLogo />
           <span>BM® STUDIO</span>
         </a>
-        <ul className={s.links}>
-          {links.map((l) => (
-            <li key={l.href}>
-              <a href={l.href} data-cursor="open">
-                {l.label}
-              </a>
-            </li>
-          ))}
-        </ul>
+        <NavLinks lang={lang} labels={dict.nav} />
         <div className={s.right}>
           <span className={s.status}>
             <StatusDot />
