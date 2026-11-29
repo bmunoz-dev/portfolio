@@ -1,5 +1,7 @@
 .panel {
   position: relative;
+  display: flex;
+  flex-direction: column;
   min-height: 15rem;
   padding: 1rem;
   border: 2px solid var(--line);
@@ -72,4 +74,96 @@
   overflow: hidden;
   clip-path: inset(50%);
   white-space: nowrap;
+}
+
+/* Three figures computed from the same days: total, busiest day, current streak. */
+.stats {
+  margin: 0 0 1rem;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  border-top: 2px solid var(--line);
+  border-bottom: 2px solid var(--line);
+}
+
+.stat {
+  padding: 0.625rem 0.75rem;
+  border-left: 2px solid var(--line);
+}
+
+.stat:first-child {
+  border-left: none;
+  padding-left: 0;
+}
+
+.stat dt {
+  font-size: 0.625rem;
+  letter-spacing: 0.14em;
+  color: var(--ink-label);
+}
+
+.stat dd {
+  margin: 0.25rem 0 0;
+  font-family: var(--font-display);
+  font-size: 2rem;
+  line-height: 1;
+  color: var(--ink);
+}
+
+.legend {
+  margin: 0.75rem 0 0;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.25rem;
+  font-size: 0.625rem;
+  letter-spacing: 0.14em;
+  color: var(--ink-label);
+}
+
+.legend i {
+  display: block;
+  width: 0.75rem;
+  height: 0.75rem;
+  border-radius: 2px;
+}
+
+.legend span:first-child {
+  margin-right: 0.25rem;
+}
+
+.legend span:last-child {
+  margin-left: 0.25rem;
+}
+
+@media (min-width: 1024px) {
+  .panel {
+    padding: calc(24 * var(--su));
+    font-size: calc(12 * var(--su));
+  }
+
+  .stats {
+    margin-bottom: calc(20 * var(--su));
+  }
+
+  .stat {
+    padding: calc(14 * var(--su)) calc(18 * var(--su));
+  }
+
+  .stat dt {
+    font-size: calc(11 * var(--su));
+  }
+
+  .stat dd {
+    font-size: calc(44 * var(--su));
+  }
+
+  .legend {
+    margin-top: calc(16 * var(--su));
+    font-size: calc(11 * var(--su));
+  }
+
+  .legend i {
+    width: calc(12 * var(--su));
+    height: calc(12 * var(--su));
+  }
 }
