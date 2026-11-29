@@ -1,7 +1,7 @@
 {
   "paragraphs": [
-    "Texto de ejemplo: fuera del código me interesa el futurismo, la idea de que el diseño puede adelantarse a su época.",
-    "Texto de ejemplo: me gusta el streetwear, sobre todo cuando una pieza cuenta algo con muy pocos elementos.",
-    "Texto de ejemplo: los lentes son parte de mi uniforme. Un buen marco cambia toda la silueta."
+    "Soy Bayrol, desarrollador backend en Medellín. Me interesa lo que pasa detrás de la pantalla: cómo se diseña una API, cómo se guardan los datos y qué hace un sistema cuando algo falla.",
+    "Mi terreno es el backend: APIs en NestJS y TypeScript, bases de datos en PostgreSQL, pruebas y documentación. Me importa que lo que entrego se pueda leer, probar y mantener.",
+    "Diseño pensando en lo que puede fallar: timeouts, reintentos, datos que no se pueden perder y credenciales que nunca quedan en texto plano. La arquitectura y la seguridad son parte del diseño desde el inicio, no algo que se agrega al final."
   ]
 }
