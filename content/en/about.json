@@ -1,7 +1,7 @@
 {
   "paragraphs": [
-    "I'm Bayrol, a backend developer in Medellín. I care about what happens behind the screen: how an API is designed, how data is stored and what a system does when something fails.",
-    "Backend is my ground: APIs in NestJS and TypeScript, PostgreSQL databases, tests and documentation. I care that what I ship can be read, tested and maintained.",
-    "I design for what can fail: timeouts, retries, data that can't be lost and credentials that never sit in plain text. Architecture and security are part of the design from the start, not something added at the end."
+    "I'm Bayrol, a backend developer in Medellín. I start with the data: get the model right and the API almost designs itself.",
+    "I build and learn at the same time: every project leaves me with a new tool. NestJS, TypeScript and PostgreSQL are my base today, not my limit.",
+    "I assume something will fail: a slow dependency, a duplicate payment, a leaked key. I design so the system notices, says so and doesn't lose data."
   ]
 }

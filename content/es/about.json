@@ -1,7 +1,7 @@
 {
   "paragraphs": [
-    "Soy Bayrol, desarrollador backend en Medellín. Me interesa lo que pasa detrás de la pantalla: cómo se diseña una API, cómo se guardan los datos y qué hace un sistema cuando algo falla.",
-    "Mi terreno es el backend: APIs en NestJS y TypeScript, bases de datos en PostgreSQL, pruebas y documentación. Me importa que lo que entrego se pueda leer, probar y mantener.",
-    "Diseño pensando en lo que puede fallar: timeouts, reintentos, datos que no se pueden perder y credenciales que nunca quedan en texto plano. La arquitectura y la seguridad son parte del diseño desde el inicio, no algo que se agrega al final."
+    "Soy Bayrol, desarrollador backend en Medellín. Empiezo por los datos: si el modelo está bien, la API casi se diseña sola.",
+    "Construyo y aprendo al mismo tiempo: cada proyecto me deja una herramienta nueva. NestJS, TypeScript y PostgreSQL son mi base de hoy, no mi límite.",
+    "Doy por hecho que algo va a fallar: una dependencia lenta, un pago duplicado, una llave filtrada. Diseño para que el sistema lo note, lo diga y no pierda datos."
   ]
 }
