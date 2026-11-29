@@ -64,10 +64,15 @@
   },
   "notFound": {
     "title": "Página no encontrada",
-    "description": "Este drop no existe o todavía no sale.",
+    "description": "Esta página no existe o todavía no sale.",
     "back": "Volver al inicio",
-    "label": "ERROR 404 · DROP NO ENCONTRADO",
-    "code": "404"
+    "label": "ERROR 404 · PÁGINA NO ENCONTRADA",
+    "code": "404",
+    "terminal": "El mismo error, como lo devuelve la API",
+    "quickLinks": "Enlaces rápidos",
+    "home": "Inicio",
+    "drops": "Drops",
+    "contact": "Contacto"
   },
   "error": {
     "label": "ERROR · ALGO SE ROMPIÓ",
@@ -92,12 +97,23 @@
     "years": "AÑOS"
   },
   "footer": {
-    "apiDocs": "Ver la API de este portafolio"
+    "apiDocs": "Ver la API de este portafolio",
+    "backToTop": "Volver arriba",
+    "links": "En otros sitios"
   },
   "caseStudy": {
     "repo": "Repositorio",
     "demo": "Demo en vivo",
-    "back": "Todos los drops"
+    "back": "Todos los drops",
+    "toc": "En esta página",
+    "details": "Ficha del drop",
+    "spec": {
+      "kind": "TIPO",
+      "metric": "MÉTRICA",
+      "stack": "STACK",
+      "repo": "REPO",
+      "demo": "DEMO"
+    }
   },
   "meta": {
     "title": "B. Muñoz · Desarrollador Backend",

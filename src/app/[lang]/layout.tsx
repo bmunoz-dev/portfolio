@@ -1,6 +1,9 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { Footer } from "@/components/layout/Footer";
+import { Nav } from "@/components/layout/Nav";
 import { StatusProvider } from "@/components/live/StatusProvider";
+import { getProfile } from "@/content/load";
 import { getDictionary } from "@/i18n/get-dictionary";
 import { Cursor } from "@/motion/cursor/Cursor";
 import { MotionProvider } from "@/motion/MotionProvider";
@@ -54,13 +57,19 @@ export default async function RootLayout({
 }) {
   const { lang } = await params;
   if (!isLocale(lang)) notFound();
+  const dict = getDictionary(lang);
+  // Nav and footer live here so every page under the locale (home, case studies, the 404) gets the same ones.
   return (
     <html lang={lang} className={fontVariables}>
       <body>
         <MotionProvider>
           <SmoothScroll />
-          <Cursor dict={getDictionary(lang).cursor} />
-          <StatusProvider>{children}</StatusProvider>
+          <Cursor dict={dict.cursor} />
+          <StatusProvider>
+            <Nav lang={lang} dict={dict} />
+            {children}
+            <Footer dict={dict} profile={getProfile(lang)} />
+          </StatusProvider>
         </MotionProvider>
       </body>
     </html>

@@ -64,10 +64,15 @@
   },
   "notFound": {
     "title": "Page not found",
-    "description": "This drop doesn't exist or isn't out yet.",
+    "description": "This page doesn't exist or isn't out yet.",
     "back": "Back to home",
-    "label": "ERROR 404 · DROP NOT FOUND",
-    "code": "404"
+    "label": "ERROR 404 · PAGE NOT FOUND",
+    "code": "404",
+    "terminal": "The same error, as the API returns it",
+    "quickLinks": "Quick links",
+    "home": "Home",
+    "drops": "Drops",
+    "contact": "Contact"
   },
   "error": {
     "label": "ERROR · SOMETHING BROKE",
@@ -92,12 +97,23 @@
     "years": "YRS"
   },
   "footer": {
-    "apiDocs": "See this portfolio's API"
+    "apiDocs": "See this portfolio's API",
+    "backToTop": "Back to top",
+    "links": "Elsewhere"
   },
   "caseStudy": {
     "repo": "Repository",
     "demo": "Live demo",
-    "back": "All drops"
+    "back": "All drops",
+    "toc": "On this page",
+    "details": "Drop details",
+    "spec": {
+      "kind": "KIND",
+      "metric": "METRIC",
+      "stack": "STACK",
+      "repo": "REPO",
+      "demo": "DEMO"
+    }
   },
   "meta": {
     "title": "B. Muñoz · Backend Developer",

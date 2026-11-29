@@ -3,6 +3,7 @@
 import { useLayoutEffect, useRef, type ComponentProps, type ReactNode } from "react";
 import { gsap, ScrollTrigger } from "../gsap";
 import { useMotion } from "../MotionProvider";
+import { scrollToY } from "../SmoothScroll";
 import { buildDropsTimeline } from "./dropsTimeline";
 import st from "./DropsStack.module.css";
 
@@ -64,9 +65,25 @@ export function DropsStack({ heading, count, labels, children, ...props }: Props
     };
     root.addEventListener("focusin", onFocus);
 
+    // A "#work" link must land on the start of the stack. Once the pin has played, the section's own top
+    // sits at the end of its pin-spacer, so a plain anchor scroll (native or Lenis) would land on the last
+    // card. Captured on the document so it runs before Lenis' anchor handler.
+    const onWorkLink = (e: MouseEvent) => {
+      if (!trigger || e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      const link = e.composedPath().find((n): n is HTMLAnchorElement => n instanceof HTMLAnchorElement && !!n.href);
+      if (!link) return;
+      const url = new URL(link.href);
+      if (url.hash !== `#${root.id}` || url.pathname !== window.location.pathname) return;
+      e.preventDefault();
+      e.stopPropagation();
+      scrollToY(trigger.start);
+    };
+    document.addEventListener("click", onWorkLink, true);
+
     return () => {
       cancelAnimationFrame(raf);
       root.removeEventListener("focusin", onFocus);
+      document.removeEventListener("click", onWorkLink, true);
       ctx.revert();
     };
   }, [full, count, labels]);

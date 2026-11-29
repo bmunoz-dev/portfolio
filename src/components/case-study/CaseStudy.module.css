@@ -1,7 +1,21 @@
+/* Phones: one column (intro, spec card, a plain contents list, the body). From 1024px: header 7/12 + 5/12 and
+   body 3/12 (sticky contents) + 9/12, gutter to gutter, sized on the --su scale. */
 .main {
-  max-width: 47.5rem;
-  margin: 0 auto;
   padding: 1.5rem 1rem 5rem;
+}
+
+/* ---------- Header ---------- */
+
+.head {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 2rem;
+  padding-bottom: 2.5rem;
+  border-bottom: 1px solid var(--rule);
+}
+
+.intro {
+  min-width: 0;
 }
 
 .back {
@@ -17,11 +31,6 @@
   color: var(--ink);
 }
 
-.head {
-  padding-bottom: 2rem;
-  border-bottom: 1px solid var(--rule);
-}
-
 .kind {
   margin: 0 0 0.75rem;
   font-family: var(--font-mono);
@@ -34,72 +43,149 @@
   margin: 0 0 1rem;
   font-family: var(--font-display);
   font-weight: 400;
-  font-size: clamp(2.75rem, 9vw, 5.5rem);
-  line-height: 0.95;
+  font-size: clamp(2.75rem, 13vw, 5.5rem);
+  line-height: 0.92;
   text-transform: uppercase;
+  overflow-wrap: anywhere;
   color: var(--ink);
 }
 
 .summary {
-  margin: 0 0 1.25rem;
+  margin: 0;
+  max-width: 52ch;
   font-size: 1rem;
   line-height: 1.6;
   color: var(--ink-2);
 }
 
-.metric {
-  margin: 0 0 1.25rem;
+/* Spec card: the garment tag of the hero's SPEC label, the CONTACT card and the Material cards. */
+.card {
+  align-self: start;
+  border: 2px solid var(--line);
+  background: var(--paper);
   font-family: var(--font-mono);
-  font-size: 0.875rem;
+  font-size: 0.75rem;
+}
+
+.cardHead {
+  margin: 0;
+  display: flex;
+  justify-content: space-between;
+  padding: 0.5rem 0.75rem;
+  background: var(--ink);
+  color: var(--bg);
+  letter-spacing: 0.14em;
+}
+
+.cardHead i {
+  color: var(--acc);
+  font-style: normal;
+}
+
+.rows {
+  margin: 0;
+}
+
+.row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 1rem;
+  padding: 0.625rem 0.75rem;
+  border-top: 2px solid var(--line);
+  color: #7d7d85;
+  letter-spacing: 0.1em;
+}
+
+.row dt {
+  flex: none;
+}
+
+.row dd {
+  margin: 0;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  text-align: right;
   color: var(--ink);
+}
+
+.row a:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 
 .metric b {
   color: var(--acc);
   font-weight: 500;
-  font-size: 1.25rem;
+  font-size: 1.4em;
 }
 
 .chips {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.5rem;
-  margin: 0 0 1.25rem;
+  justify-content: flex-end;
+  gap: 0.375rem;
+  margin: 0;
   padding: 0;
   list-style: none;
 }
 
 .chips li {
-  padding: 0.25rem 0.625rem;
+  padding: 0.125rem 0.5rem;
   border: 1px solid var(--line);
-  font-family: var(--font-mono);
-  font-size: 0.6875rem;
   letter-spacing: 0.06em;
   color: var(--ink-2);
 }
 
-.links {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.75rem;
-  margin: 0;
+/* ---------- Body ---------- */
+
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.5rem;
+  padding-top: 2rem;
 }
 
-.links a {
-  padding: 0.5rem 0.875rem;
-  border: 2px solid var(--line);
+.toc {
   font-family: var(--font-mono);
   font-size: 0.75rem;
   letter-spacing: 0.08em;
+}
+
+.tocTitle {
+  margin: 0 0 0.75rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ink-label);
+}
+
+.tocList {
+  display: grid;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tocList a {
+  color: var(--ink-2);
+  transition: color 0.15s ease;
+}
+
+.tocList a:hover,
+.tocList a[aria-current="location"] {
   color: var(--ink);
 }
 
-.links a:hover {
-  border-color: var(--acc-2);
+/* Same treatment as the nav's current section. */
+.tocList a[aria-current="location"] {
+  text-decoration: underline;
+  text-underline-offset: 4px;
 }
 
 .body {
-  padding-top: 1.5rem;
+  min-width: 0;
+  max-width: 68ch;
   color: var(--ink-2);
   font-size: 1rem;
   line-height: 1.7;
@@ -110,8 +196,15 @@
   font-family: var(--font-display);
   font-weight: 400;
   font-size: clamp(1.5rem, 4vw, 2.25rem);
+  line-height: 1;
   text-transform: uppercase;
   color: var(--ink);
+  /* Anchor jumps (the contents list) stop below the fixed nav. */
+  scroll-margin-top: calc(var(--nav-h) + 1.5rem);
+}
+
+.body > :first-child {
+  margin-top: 0;
 }
 
 .body h3 {
@@ -148,4 +241,101 @@
 .body pre code {
   padding: 0;
   background: none;
+}
+
+@media (min-width: 768px) {
+  .main {
+    padding: calc(var(--nav-h) + 48 * var(--su)) var(--gutter) calc(120 * var(--su));
+  }
+}
+
+@media (min-width: 1024px) {
+  /* The back link lines up with the top of the spec card; the title block sits at the bottom of the row. */
+  .head {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    gap: calc(64 * var(--su));
+    align-items: stretch;
+    padding-bottom: calc(56 * var(--su));
+  }
+
+  .intro {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .intro .kind {
+    margin-top: auto;
+  }
+
+  .back {
+    margin-bottom: calc(40 * var(--su));
+    font-size: calc(13 * var(--su));
+  }
+
+  .kind {
+    margin-bottom: calc(16 * var(--su));
+    font-size: calc(13 * var(--su));
+  }
+
+  .title {
+    margin-bottom: calc(24 * var(--su));
+    font-size: calc(128 * var(--su));
+  }
+
+  .summary {
+    font-size: calc(20 * var(--su));
+  }
+
+  .card {
+    font-size: calc(13 * var(--su));
+  }
+
+  .cardHead {
+    padding: calc(12 * var(--su)) calc(16 * var(--su));
+  }
+
+  .row {
+    gap: calc(16 * var(--su));
+    padding: calc(14 * var(--su)) calc(16 * var(--su));
+  }
+
+  .chips {
+    gap: calc(6 * var(--su));
+  }
+
+  .chips li {
+    padding: calc(2 * var(--su)) calc(8 * var(--su));
+  }
+
+  .layout {
+    grid-template-columns: minmax(0, 3fr) minmax(0, 9fr);
+    gap: calc(64 * var(--su));
+    align-items: start;
+    padding-top: calc(64 * var(--su));
+  }
+
+  .toc {
+    position: sticky;
+    top: calc(var(--nav-h) + 32 * var(--su));
+    font-size: calc(13 * var(--su));
+  }
+
+  .tocTitle {
+    margin-bottom: calc(16 * var(--su));
+  }
+
+  .tocList {
+    gap: calc(12 * var(--su));
+  }
+
+  .body {
+    font-size: calc(18 * var(--su));
+  }
+
+  .body h2 {
+    margin: calc(72 * var(--su)) 0 calc(16 * var(--su));
+    font-size: calc(48 * var(--su));
+    scroll-margin-top: calc(var(--nav-h) + 24 * var(--su));
+  }
 }
