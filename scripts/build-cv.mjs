@@ -1,5 +1,5 @@
-// Builds the one-page CV PDFs served at /cv/{es,en}.pdf from cv/{es,en}.json.
-// Usage: pnpm cv   (writes public/cv/*.pdf; pass --html to also keep the HTML next to them)
+// Builds the one-page CV PDFs served at /cv/BM_CV_{ES,EN}.pdf from cv/{es,en}.json.
+// Usage: pnpm cv   (writes public/cv/BM_CV_*.pdf; pass --html to also keep the HTML next to them)
 import { readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -64,13 +64,13 @@ const browser = await chromium.launch();
 for (const lang of ["es", "en"]) {
   const cv = JSON.parse(readFileSync(join(root, `cv/${lang}.json`), "utf8"));
   const html = render(cv);
-  if (keepHtml) writeFileSync(join(root, `public/cv/${lang}.html`), html);
+  if (keepHtml) writeFileSync(join(root, `public/cv/BM_CV_${lang.toUpperCase()}.html`), html);
   const page = await browser.newPage();
   await page.setContent(html, { waitUntil: "networkidle" });
   await page.evaluate(() => document.fonts.ready);
   const pages = await page.evaluate(() => Math.ceil(document.body.scrollHeight / ((297 - 2 * 12) * 96 / 25.4)));
-  await page.pdf({ path: join(root, `public/cv/${lang}.pdf`), format: "A4", printBackground: true, preferCSSPageSize: true });
-  console.log(`public/cv/${lang}.pdf${pages > 1 ? `  (warning: content runs to ~${pages} pages)` : ""}`);
+  await page.pdf({ path: join(root, `public/cv/BM_CV_${lang.toUpperCase()}.pdf`), format: "A4", printBackground: true, preferCSSPageSize: true });
+  console.log(`public/cv/BM_CV_${lang.toUpperCase()}.pdf${pages > 1 ? `  (warning: content runs to ~${pages} pages)` : ""}`);
   await page.close();
 }
 await browser.close();

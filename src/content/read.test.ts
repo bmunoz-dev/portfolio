@@ -87,8 +87,8 @@ describe("content loaders", () => {
   });
 
   it("points cvUrl at the per-locale CV", () => {
-    expect(getProfile("es").cvUrl).toBe("/cv/es.pdf");
-    expect(getProfile("en").cvUrl).toBe("/cv/en.pdf");
+    expect(getProfile("es").cvUrl).toBe("/cv/BM_CV_ES.pdf");
+    expect(getProfile("en").cvUrl).toBe("/cv/BM_CV_EN.pdf");
   });
 
   it("reads CONTENT_DIR at call time", () => {

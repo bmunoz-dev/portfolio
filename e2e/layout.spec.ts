@@ -82,7 +82,7 @@ test("the footer closes the page: END. wordmark, profile links, API docs and bac
   await expect(footer.locator("[data-footer-mark]")).toHaveText("END.");
   await expect(footer.locator("[data-footer-mark]")).toBeVisible();
   await expect(footer.locator('a[href^="mailto:"]')).toHaveCount(1);
-  await expect(footer.locator('a[href="/cv/en.pdf"]')).toHaveCount(1);
+  await expect(footer.locator('a[href="/cv/BM_CV_EN.pdf"]')).toHaveCount(1);
   await expect(footer.locator('a[href*="github.com"]')).toHaveCount(1);
   await expect(footer.locator('a[href*="linkedin.com"]')).toHaveCount(1);
   const api = footer.getByRole("link", { name: /See this portfolio's API/ });

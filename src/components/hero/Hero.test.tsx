@@ -9,7 +9,7 @@ const profileFixture: Profile = {
   tagline: "I design systems that stay up.",
   availability: "AVAILABLE · REMOTE / HÍBRIDO",
   spec: { model: "B. MUÑOZ", role: "BACKEND DEV", collection: "SS / 2026", material: "NODE · PY · SQL" },
-  cvUrl: "/cv/en.pdf",
+  cvUrl: "/cv/BM_CV_EN.pdf",
   email: "hola@example.com",
   links: { github: "https://github.com/example", linkedin: "https://www.linkedin.com/in/example" },
 };
