@@ -1,9 +1,17 @@
 {
   "displayName": "B. Muñoz",
   "tagline": "Diseño sistemas que no se caen. APIs, datos y arquitectura pensadas para escalar.",
-  "availability": "AVAILABLE · REMOTE / HÍBRIDO",
-  "spec": { "model": "B. MUÑOZ", "role": "BACKEND DEV", "collection": "SS / 2026", "material": "NODE · PY · SQL" },
+  "availability": "AVAILABLE · REMOTO / HÍBRIDO",
+  "spec": {
+    "model": "B. MUÑOZ",
+    "role": "BACKEND DEV",
+    "collection": "SS / 2026",
+    "material": "NODE · TS · SQL"
+  },
   "cvUrl": "/cv/es.pdf",
-  "email": "hola@example.com",
-  "links": { "github": "https://github.com/example", "linkedin": "https://www.linkedin.com/in/example" }
+  "email": "bayrol.dev@gmail.com",
+  "links": {
+    "github": "https://github.com/bmunoz-dev",
+    "linkedin": "https://www.linkedin.com/in/bayrol-mu%C3%B1oz-212a3638b/"
+  }
 }
