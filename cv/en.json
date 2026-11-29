@@ -1,0 +1,78 @@
+{
+  "lang": "en",
+  "title": "Bayrol Muñoz · Résumé",
+  "name": "Bayrol Andres Muñoz Garcia",
+  "role": "Backend Developer · Node.js · NestJS · TypeScript",
+  "contact": [
+    { "label": "Medellín, Colombia · on-site or hybrid" },
+    { "label": "+57 301 130 1713", "href": "tel:+573011301713" },
+    { "label": "bayrol.dev@gmail.com", "href": "mailto:bayrol.dev@gmail.com" },
+    { "label": "github.com/bmunoz-dev", "href": "https://github.com/bmunoz-dev" },
+    { "label": "linkedin.com/in/bayrol-muñoz", "href": "https://www.linkedin.com/in/bayrol-mu%C3%B1oz-212a3638b/" }
+  ],
+  "labels": {
+    "profile": "Profile",
+    "experience": "Experience",
+    "projects": "Projects",
+    "skills": "Skills",
+    "education": "Education",
+    "languages": "Languages"
+  },
+  "profile": "Backend developer focused on APIs and data. I build with Node.js, NestJS and TypeScript on PostgreSQL, with automated tests and OpenAPI docs from the first endpoint. I'm currently part of the development team at Home Power Colombia, where I fix bugs, build endpoints and run functional tests on a NestJS backend. I learn fast on my own, work well in teams and have led projects end to end.",
+  "experience": [
+    {
+      "role": "Software Development Apprentice",
+      "org": "Home Power Colombia SAS",
+      "meta": "Medellín · on-site",
+      "period": "Jul 2026 – present",
+      "bullets": [
+        "Fix bugs in a NestJS and TypeScript backend.",
+        "Build new endpoints and adjust existing features.",
+        "Run functional (QA) tests and report the issues I find.",
+        "Work with Git, branches and pull requests within the team's workflow."
+      ]
+    }
+  ],
+  "projects": [
+    {
+      "name": "Portfolio + API",
+      "summary": "Personal site backed by its own API, which powers the live status, the contact form and the GitHub activity.",
+      "bullets": [
+        "NestJS 11 API on PostgreSQL (TypeORM): dependency health on GET /status, contact with validation, honeypot and per-IP rate limit, and GitHub activity with a 6 h cache.",
+        "OpenAPI docs, unit and E2E tests against a real PostgreSQL, Docker and CI with GitHub Actions.",
+        "Bilingual Next.js 16 and TypeScript frontend, scoring 100 on Lighthouse accessibility."
+      ]
+    },
+    {
+      "name": "andERP",
+      "summary": "Management system for expenses, fees, service providers and credentials.",
+      "link": { "label": "github.com/bmunoz-dev/andERP", "href": "https://github.com/bmunoz-dev/andERP" },
+      "bullets": [
+        "Monorepo with a NestJS 11 API (JWT, Drizzle ORM, zod) and a React 19 web app with Vite and TanStack Query.",
+        "Encrypted credentials with key rotation and versioned migrations on PostgreSQL.",
+        "Spec-driven development and TDD; unit, integration and Playwright E2E tests."
+      ]
+    },
+    {
+      "name": "Moon Travel Co.",
+      "summary": "Responsive landing page with WhatsApp contact, built with React, Vite, TypeScript and Tailwind CSS.",
+      "link": { "label": "projectmoon-zeta.vercel.app", "href": "https://projectmoon-zeta.vercel.app/" }
+    }
+  ],
+  "skills": [
+    { "group": "Backend", "items": "Node.js, NestJS, Express, REST APIs, JWT, OpenAPI / Swagger" },
+    { "group": "Languages", "items": "TypeScript, JavaScript, SQL" },
+    { "group": "Data", "items": "PostgreSQL, SQL Server, MongoDB, TypeORM, Drizzle ORM, Prisma" },
+    { "group": "Quality & DevOps", "items": "Vitest, Playwright, functional QA, Docker, Git, GitHub Actions" },
+    { "group": "Frontend", "items": "React, Next.js, Tailwind CSS" }
+  ],
+  "education": [
+    { "title": "Software Analysis and Development Technologist (ADSO)", "org": "SENA", "period": "2024 – Jan 2027", "note": "Internship phase since Jul 2026" },
+    { "title": "Software Programming Technician", "org": "SENA" },
+    { "title": "High school diploma" }
+  ],
+  "languages": [
+    { "name": "Spanish", "level": "Native" },
+    { "name": "English", "level": "Basic (A2, in progress)" }
+  ]
+}
