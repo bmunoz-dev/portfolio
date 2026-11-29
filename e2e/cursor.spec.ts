@@ -1,9 +1,20 @@
 import { expect, test } from "@playwright/test";
 import en from "@/i18n/dictionaries/en.json";
 
-test("shows COMING SOON over a placeholder drop", async ({ page }) => {
+test("shows VIEW DROP over a published drop", async ({ page }) => {
   await page.goto("/en");
-  await page.locator("[data-drop]").first().hover();
+  await page.locator('[data-drop][data-status="published"]').first().hover();
+  await expect(page.getByTestId("cursor")).toHaveText(en.cursor.viewDrop);
+});
+
+test("shows COMING SOON over a coming-soon drop", async ({ page }) => {
+  // Below 768px the stack is a plain list (no pin), so the last card can be scrolled to and hovered directly;
+  // the custom cursor only needs a fine pointer, which this desktop profile keeps.
+  await page.setViewportSize({ width: 700, height: 900 });
+  await page.goto("/en");
+  const soon = page.locator('[data-drop][data-status="coming-soon"]');
+  await soon.scrollIntoViewIfNeeded();
+  await soon.hover();
   await expect(page.getByTestId("cursor")).toHaveText(en.cursor.comingSoon);
 });
 
@@ -26,7 +37,7 @@ test("the native pointer is never hidden while the custom cursor shows", async (
   for (const c of await native()) expect(c).not.toBe("none");
   const drop = page.locator("[data-drop]").first();
   await drop.hover();
-  await expect(cursor).toHaveText(en.cursor.comingSoon);
+  await expect(cursor).toHaveText(en.cursor.viewDrop);
   const hovered = await drop.evaluate((el) => [getComputedStyle(document.body).cursor, getComputedStyle(el).cursor]);
   for (const c of hovered) expect(c).not.toBe("none");
 });

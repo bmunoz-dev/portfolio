@@ -60,7 +60,7 @@ test("the language switch keeps the current case study @fixtures", async ({ page
 });
 
 test("coming-soon and unknown slugs are styled 404s", async ({ page }) => {
-  for (const s of ["drop-01", "does-not-exist"]) {
+  for (const s of ["drop-03", "does-not-exist"]) {
     const r = await page.goto(`/en/drops/${s}`);
     expect(r?.status()).toBe(404);
     // The big outlined 404 (the JSON body in the terminal card also prints the 404 status code).
@@ -70,6 +70,50 @@ test("coming-soon and unknown slugs are styled 404s", async ({ page }) => {
     await expect(page.getByRole("link", { name: "Back to home" })).toHaveAttribute("href", "/en");
   }
 });
+
+const REAL_CASES = [
+  {
+    path: "/en/drops/portfolio",
+    title: "Portfolio + API",
+    number: "DROP 01",
+    kind: "CASE STUDY",
+    facts: ["100", "Lighthouse accessibility", "Next.js", "NestJS"],
+    toc: ["Problem", "Architecture", "Decisions & trade-offs", "Results", "Stack", "Links"],
+    repo: null,
+  },
+  {
+    path: "/es/drops/anderp",
+    title: "andERP",
+    number: "DROP 02",
+    kind: "SIDE PROJECT",
+    facts: ["NestJS", "Drizzle ORM", "PostgreSQL"],
+    toc: ["Problema", "Arquitectura", "Decisiones y trade-offs", "Resultados", "Stack", "Links"],
+    repo: "https://github.com/bmunoz-dev/andERP",
+  },
+];
+
+for (const c of REAL_CASES) {
+  test(`real content: ${c.path} renders its title, spec card and table of contents`, async ({ page }) => {
+    const r = await page.goto(c.path);
+    expect(r?.status()).toBe(200);
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText(c.title);
+    const spec = page.locator("[data-spec-card]");
+    await expect(spec).toContainText(c.number);
+    await expect(spec).toContainText(c.kind);
+    for (const t of c.facts) await expect(spec).toContainText(t);
+    const repo = spec.locator('a[href^="https://github.com"]');
+    if (c.repo) {
+      await expect(repo).toHaveAttribute("href", c.repo);
+      await expect(repo).toHaveAttribute("target", "_blank");
+    } else {
+      await expect(repo).toHaveCount(0);
+    }
+    const lang = c.path.slice(1, 3);
+    const toc = page.getByRole("navigation", { name: lang === "es" ? "En esta página" : "On this page" });
+    expect(await toc.getByRole("link").allTextContents()).toEqual(c.toc);
+    for (const name of c.toc) await expect(page.getByRole("heading", { level: 2, name, exact: true })).toBeAttached();
+  });
+}
 
 test("an unknown path under a locale renders the styled 404", async ({ page }) => {
   const r = await page.goto("/en/nope");

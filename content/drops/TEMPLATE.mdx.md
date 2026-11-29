@@ -1,6 +1,6 @@
 # Guía para escribir un drop
 
-Este archivo es solo una guía: no se publica ni tiene ruta. Para crear un drop, copia uno de los `drop-0X.mdx` en `content/drops/es/` y en `content/drops/en/` con el mismo nombre de archivo en ambos idiomas (el nombre sin `.mdx` es el slug de la URL).
+Este archivo es solo una guía: no se publica ni tiene ruta. Para crear un drop, copia uno de los existentes (por ejemplo `anderp.mdx`) en `content/drops/es/` y en `content/drops/en/` con el mismo nombre de archivo en ambos idiomas (el nombre sin `.mdx` es el slug de la URL).
 
 ## Frontmatter
 

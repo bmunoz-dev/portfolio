@@ -97,8 +97,11 @@
     "frameworks": "Frameworks",
     "data": "Datos",
     "infra": "Infra",
-    "year": "AÑO",
-    "years": "AÑOS"
+    "usedIn": {
+      "work": "PRÁCTICAS",
+      "projects": "PROYECTOS",
+      "studies": "SENA"
+    }
   },
   "footer": {
     "apiDocs": "Ver la API de este portafolio",

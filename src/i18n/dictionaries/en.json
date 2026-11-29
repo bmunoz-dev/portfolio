@@ -97,8 +97,11 @@
     "frameworks": "Frameworks",
     "data": "Data",
     "infra": "Infra",
-    "year": "YR",
-    "years": "YRS"
+    "usedIn": {
+      "work": "INTERNSHIP",
+      "projects": "PROJECTS",
+      "studies": "SENA"
+    }
   },
   "footer": {
     "apiDocs": "See this portfolio's API",

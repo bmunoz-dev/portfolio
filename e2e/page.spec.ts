@@ -12,8 +12,10 @@ for (const lang of ["es", "en"]) {
     for (const id of SECTIONS) await expect(page.locator(`#${id}`)).toBeVisible();
     for (const name of HEADERS) await expect(page.getByRole("heading", { level: 2, name })).toBeVisible();
     await expect(page.locator("[data-drop]")).toHaveCount(3);
+    await expect(page.locator("[data-drop]").nth(0)).toContainText("DROP 01 · CASE STUDY");
+    await expect(page.locator("[data-drop]").nth(1)).toContainText("DROP 02 · SIDE PROJECT");
     await expect(page.locator('[data-drop][data-status="coming-soon"]').first()).toContainText(
-      "DROP 01 · COMING SOON",
+      "DROP 03 · COMING SOON",
     );
     await expect(page.locator("[data-changelog] [data-changelog-entry]").first()).toBeVisible();
     await expect(page.locator("#about #activity-slot")).toBeAttached();
@@ -41,9 +43,27 @@ for (const lang of ["es", "en"] as const) {
 test("coming-soon drops are not links", async ({ page }) => {
   await page.goto("/en");
   const soon = page.locator('[data-drop][data-status="coming-soon"]');
+  await expect(soon).toHaveCount(1);
   await expect(soon.first()).toBeVisible();
   await expect(soon.locator("a")).toHaveCount(0);
+  await expect(soon).toHaveAttribute("data-cursor", "comingSoon");
 });
+
+for (const lang of ["es", "en"] as const) {
+  test(`${lang}: published drop cards link to their case studies`, async ({ page }) => {
+    await page.goto(`/${lang}`);
+    const published = page.locator('[data-drop][data-status="published"]');
+    await expect(published).toHaveCount(2);
+    const links = published.locator("a");
+    expect(await links.evaluateAll((els) => els.map((a) => a.getAttribute("href")))).toEqual([
+      `/${lang}/drops/portfolio`,
+      `/${lang}/drops/anderp`,
+    ]);
+    for (const link of await links.all()) await expect(link).toHaveAttribute("data-cursor", "viewDrop");
+    // The card itself carries no cursor label: the link inside does.
+    for (const card of await published.all()) expect(await card.getAttribute("data-cursor")).toBeNull();
+  });
+}
 
 test("nav shows the checking status and the hero foot is present", async ({ page }) => {
   await page.route("**/status", () => {}); // never fulfil: stays in checking
@@ -130,19 +150,31 @@ test("@mobile: holds up at 375px", async ({ page }) => {
   expect(label!.y).toBeGreaterThanOrEqual(h1!.y + h1!.height);
 });
 
-test("material cards show years in their own column on wide screens", async ({ page }) => {
+test("material cards say where each item was used, in their own column on wide screens", async ({ page }) => {
   await page.setViewportSize({ width: 1920, height: 1080 });
   await page.goto("/en");
   const group = page.locator("[data-material-group]").first();
   await group.scrollIntoViewIfNeeded();
   const item = group.locator("li").first();
-  await expect(item.locator("[data-material-years]")).toHaveText("3 YRS");
+  await expect(item.locator("[data-material-usage]")).toHaveText("INTERNSHIP · PROJECTS");
+  // Every item says where it was used, never for how long.
+  const usages = await page.locator("[data-material-usage]").allTextContents();
+  expect(usages).toHaveLength(12);
+  for (const u of usages) expect(u).toMatch(/^(INTERNSHIP|PROJECTS|SENA)( · (INTERNSHIP|PROJECTS|SENA))*$/);
+  await expect(page.locator("#material")).not.toContainText(/\bYRS?\b|\d+\s*years?/i);
   const name = (await item.locator("span").first().boundingBox())!;
-  const years = (await item.locator("[data-material-years]").boundingBox())!;
+  const usage = (await item.locator("[data-material-usage]").boundingBox())!;
   const card = (await group.boundingBox())!;
-  // Years sit at the right edge of the card, clear of the name and context.
-  expect(years.x).toBeGreaterThan(name.x + name.width);
-  expect(card.x + card.width - (years.x + years.width)).toBeLessThan(40);
+  // The usage sits at the right edge of the card, clear of the name and context.
+  expect(usage.x).toBeGreaterThan(name.x + name.width);
+  expect(card.x + card.width - (usage.x + usage.width)).toBeLessThan(40);
+});
+
+test("material usage labels are localized", async ({ page }) => {
+  await page.goto("/es");
+  const first = page.locator("[data-material-group]").first().locator("[data-material-usage]");
+  await expect(first.nth(0)).toHaveText("PRÁCTICAS · PROYECTOS");
+  await expect(first.nth(1)).toHaveText("SENA · PROYECTOS");
 });
 
 test("contact card shows readable links and copies the email", async ({ page, context }) => {

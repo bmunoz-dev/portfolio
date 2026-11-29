@@ -1,3 +1,4 @@
+import { Fragment } from "react";
 import type { StackGroup } from "@/content/schemas";
 import type { Dictionary } from "@/i18n/get-dictionary";
 import s from "./Material.module.css";
@@ -21,13 +22,17 @@ export function Material({ groups, dict }: Props) {
             <ul className={s.items}>
               {g.items.map((i) => (
                 <li key={i.name} className={s.item}>
-                  <span className={s.text}>
-                    <span className={s.name}>{i.name}</span>
-                    <span className={s.context}>{i.context}</span>
+                  <span className={s.name}>{i.name}</span>
+                  <span className={s.usage} data-material-usage>
+                    {i.usedIn.map((u, n) => (
+                      <Fragment key={u}>
+                        {n > 0 && " "}
+                        {/* The separator travels with the next label, so a narrow card wraps as "A" / "· B". */}
+                        <span className={s.tag}>{n > 0 ? `· ${dict.material.usedIn[u]}` : dict.material.usedIn[u]}</span>
+                      </Fragment>
+                    ))}
                   </span>
-                  <span className={s.years} data-material-years>
-                    {i.years} {i.years === 1 ? dict.material.year : dict.material.years}
-                  </span>
+                  <span className={s.context}>{i.context}</span>
                 </li>
               ))}
             </ul>

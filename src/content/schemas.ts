@@ -29,9 +29,22 @@ export const changelogEntrySchema = z.object({
 export const changelogSchema = z.array(changelogEntrySchema);
 export type ChangelogEntry = z.infer<typeof changelogEntrySchema>;
 
+/** Where a technology was used: on the job (the internship), in personal projects, or at SENA. Never years. */
+export const stackUsageSchema = z.enum(["work", "projects", "studies"]);
+export type StackUsage = z.infer<typeof stackUsageSchema>;
+
 export const stackGroupSchema = z.object({
   category: z.enum(["languages", "frameworks", "data", "infra"]),
-  items: z.array(z.object({ name: z.string().min(1), context: z.string().min(1), years: z.number().int().min(0).max(60) })),
+  items: z.array(
+    z.object({
+      name: z.string().min(1),
+      context: z.string().min(1),
+      usedIn: z
+        .array(stackUsageSchema)
+        .min(1)
+        .refine((u) => new Set(u).size === u.length, "usedIn must not repeat a value"),
+    }),
+  ),
 });
 export const stackSchema = z.array(stackGroupSchema);
 export type StackGroup = z.infer<typeof stackGroupSchema>;

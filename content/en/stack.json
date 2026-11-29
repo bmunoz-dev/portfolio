@@ -1,22 +1,22 @@
 [
   { "category": "languages", "items": [
-    { "name": "TypeScript", "context": "REST APIs and queues", "years": 3 },
-    { "name": "Python", "context": "Data scripts and automation", "years": 2 },
-    { "name": "SQL", "context": "Queries and modeling", "years": 4 }
+    { "name": "TypeScript", "context": "NestJS APIs and React frontends", "usedIn": ["work", "projects"] },
+    { "name": "JavaScript", "context": "Web fundamentals", "usedIn": ["studies", "projects"] },
+    { "name": "SQL", "context": "Queries, views and constraints", "usedIn": ["studies", "projects"] }
   ] },
   { "category": "frameworks", "items": [
-    { "name": "NestJS", "context": "Services and modules", "years": 3 },
-    { "name": "Express", "context": "Lightweight APIs", "years": 2 },
-    { "name": "FastAPI", "context": "Python services", "years": 1 }
+    { "name": "NestJS", "context": "Endpoints, modules and bug fixes", "usedIn": ["work", "projects"] },
+    { "name": "React", "context": "Interfaces and forms", "usedIn": ["studies", "projects"] },
+    { "name": "Next.js", "context": "This portfolio, on the App Router", "usedIn": ["projects"] }
   ] },
   { "category": "data", "items": [
-    { "name": "PostgreSQL", "context": "Schemas, indexes and migrations", "years": 4 },
-    { "name": "Redis", "context": "Caching and queues", "years": 3 },
-    { "name": "MongoDB", "context": "Semi-structured data", "years": 1 }
+    { "name": "PostgreSQL", "context": "Schemas, migrations and triggers", "usedIn": ["projects"] },
+    { "name": "TypeORM", "context": "Entities and migrations", "usedIn": ["work", "projects"] },
+    { "name": "Drizzle ORM", "context": "Typed schema and hand-written SQL", "usedIn": ["projects"] }
   ] },
   { "category": "infra", "items": [
-    { "name": "Docker", "context": "Reproducible environments", "years": 4 },
-    { "name": "GitHub Actions", "context": "CI/CD", "years": 3 },
-    { "name": "AWS", "context": "Basic deployments", "years": 2 }
+    { "name": "Git", "context": "Branches and pull requests", "usedIn": ["work", "projects"] },
+    { "name": "Docker", "context": "Local Postgres and tests", "usedIn": ["projects"] },
+    { "name": "Testing", "context": "Functional QA, Vitest and Playwright", "usedIn": ["work", "projects"] }
   ] }
 ]
