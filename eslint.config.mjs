@@ -13,6 +13,10 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Local tooling, git-ignored: agent skills and throwaway probe builds.
+    ".agents/**",
+    ".claude/**",
+    ".next-probe/**",
   ]),
 ]);
 
