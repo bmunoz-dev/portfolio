@@ -23,6 +23,13 @@ describe("Hero", () => {
     expect(screen.getByRole("link", { name: /cv/i })).toHaveAttribute("href", profileFixture.cvUrl);
   });
 
+  it("translates the spec label keys with the locale", async () => {
+    const dictEs = (await import("@/i18n/dictionaries/es.json")).default;
+    render(<Hero profile={profileFixture} dict={dictEs} />);
+    for (const t of ["FICHA", "MODELO", "ROL", "COLECCIÓN", "MATERIAL"]) expect(screen.getByText(t)).toBeInTheDocument();
+    expect(screen.queryByText("COLLECTION")).not.toBeInTheDocument();
+  });
+
   it("exposes the headline as one accessible heading", () => {
     render(<Hero profile={profileFixture} dict={dictEn} />);
     expect(screen.getByRole("heading", { level: 1 })).toHaveAccessibleName(/back\s*end/i);

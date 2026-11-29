@@ -1,21 +1,22 @@
 import type { Profile } from "@/content/schemas";
+import type { Dictionary } from "@/i18n/get-dictionary";
 import { Barcode } from "./Barcode";
 import s from "./Hero.module.css";
 
-type Props = { spec: Profile["spec"]; displayName: string };
+type Props = { spec: Profile["spec"]; displayName: string; labels: Dictionary["spec"] };
 
-/** Garment-tag style spec sheet. Row keys are brand labels, identical in every locale. */
-export function SpecLabel({ spec, displayName }: Props) {
+/** Garment-tag style spec sheet. Row keys come from the dictionary, values from the profile. */
+export function SpecLabel({ spec, displayName, labels }: Props) {
   const rows: [string, string][] = [
-    ["MODEL", spec.model],
-    ["ROLE", spec.role],
-    ["COLLECTION", spec.collection],
-    ["MATERIAL", spec.material],
+    [labels.model, spec.model],
+    [labels.role, spec.role],
+    [labels.collection, spec.collection],
+    [labels.material, spec.material],
   ];
   return (
     <div className={s.label} data-spec-label>
       <p className={s.labelHead}>
-        <span>SPEC</span>
+        <span>{labels.title}</span>
         <i aria-hidden="true">●</i>
       </p>
       <dl className={s.labelRows}>
