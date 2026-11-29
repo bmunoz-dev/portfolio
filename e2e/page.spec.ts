@@ -77,7 +77,7 @@ test("CV links resolve to a PDF in both locales", async ({ page, request }) => {
   for (const lang of ["es", "en"]) {
     await page.goto(`/${lang}`);
     const href = await page.locator('[data-cursor="cv"]').first().getAttribute("href");
-    expect(href).toBe(`/cv/${lang}.pdf`);
+    expect(href).toBe(`/cv/BM_CV_${lang.toUpperCase()}.pdf`);
     const r = await request.get(href!);
     expect(r.status()).toBe(200);
     expect(r.headers()["content-type"]).toContain("application/pdf");
