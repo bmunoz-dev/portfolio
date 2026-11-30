@@ -85,6 +85,39 @@ describe("buildHeroTimeline", () => {
     expect(Number(gsap.getProperty(cta, "x"))).toBeGreaterThan(0);
   });
 
+  it("sends the SPEC label out with the letters: up and faded by the end of the scrub", () => {
+    const root = heroFixture();
+    let tl!: gsap.core.Timeline;
+    ctx = gsap.context(() => {
+      tl = buildHeroTimeline(root);
+    }, root);
+    const label = root.querySelector<HTMLElement>("[data-spec-label]")!;
+    tl.progress(0.5);
+    expect(Number(gsap.getProperty(label, "opacity"))).toBe(1);
+    tl.progress(1);
+    expect(Number(gsap.getProperty(label, "y"))).toBeLessThan(0);
+    expect(Number(gsap.getProperty(label, "opacity"))).toBe(0);
+  });
+
+  it("sends the availability pill and CV link out with the letters, hidden from focus at the end", () => {
+    const root = heroFixture();
+    let tl!: gsap.core.Timeline;
+    ctx = gsap.context(() => {
+      tl = buildHeroTimeline(root);
+    }, root);
+    const cta = root.querySelector<HTMLElement>("[data-hero-cta]")!;
+    tl.progress(0.5);
+    expect(Number(gsap.getProperty(cta, "opacity"))).toBe(1);
+    tl.progress(1);
+    expect(Number(gsap.getProperty(cta, "x"))).toBeLessThan(0);
+    expect(Number(gsap.getProperty(cta, "y"))).toBeLessThan(0);
+    expect(Number(gsap.getProperty(cta, "opacity"))).toBe(0);
+    // autoAlpha: an invisible CV link must not stay in the tab order.
+    expect(cta.style.visibility).toBe("hidden");
+    tl.progress(0);
+    expect(cta.style.visibility).not.toBe("hidden");
+  });
+
   it("restores the server DOM when the context reverts", () => {
     const root = heroFixture();
     const before = root.querySelector("[data-kinetic='END']")!.innerHTML;
