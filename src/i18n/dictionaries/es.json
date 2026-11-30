@@ -104,10 +104,17 @@
     "frameworks": "Frameworks",
     "data": "Datos",
     "infra": "Infra",
+    "technology": "Tecnología",
+    "notUsed": "No",
     "usedIn": {
-      "work": "PRÁCTICAS",
-      "projects": "PROYECTOS",
+      "work": "DESARROLLO REAL",
+      "projects": "PROYECTOS PROPIOS",
       "studies": "SENA"
+    },
+    "usedInNote": {
+      "work": "Prácticas y clientes",
+      "projects": "Diseño y construyo",
+      "studies": "Formación"
     }
   },
   "footer": {

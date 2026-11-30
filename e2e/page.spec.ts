@@ -150,31 +150,41 @@ test("@mobile: holds up at 375px", async ({ page }) => {
   expect(label!.y).toBeGreaterThanOrEqual(h1!.y + h1!.height);
 });
 
-test("material cards say where each item was used, in their own column on wide screens", async ({ page }) => {
+test("material is a matrix of where each technology was used, never for how long", async ({ page }) => {
   await page.setViewportSize({ width: 1920, height: 1080 });
   await page.goto("/en");
-  const group = page.locator("[data-material-group]").first();
-  await group.scrollIntoViewIfNeeded();
-  const item = group.locator("li").first();
-  await expect(item.locator("[data-material-usage]")).toHaveText("INTERNSHIP · PROJECTS");
-  // Every item says where it was used, never for how long.
-  const usages = await page.locator("[data-material-usage]").allTextContents();
-  expect(usages).toHaveLength(12);
-  for (const u of usages) expect(u).toMatch(/^(INTERNSHIP|PROJECTS|SENA)( · (INTERNSHIP|PROJECTS|SENA))*$/);
+  const tables = page.locator("#material table");
+  await expect(tables).toHaveCount(2);
+  // Two tables side by side, each with the same column headers.
+  const [a, b] = [(await tables.nth(0).boundingBox())!, (await tables.nth(1).boundingBox())!];
+  expect(b.x).toBeGreaterThan(a.x + a.width);
+  expect(Math.abs(a.y - b.y)).toBeLessThan(2);
+  await expect(tables.nth(0).locator("thead th")).toHaveText([
+    "Technology",
+    /REAL-WORLD DEV\s*Internship and clients/,
+    /OWN PROJECTS\s*Designed and built/,
+    /SENA\s*Training/,
+  ]);
+  await expect(page.locator("[data-material-item]")).toHaveCount(12);
+  const first = page.locator("[data-material-item]").first();
+  await expect(first.getByRole("rowheader")).toContainText("TypeScript");
+  await expect(first.locator("[data-material-usage]")).toHaveCount(2);
+  await expect(first.locator('[data-material-usage="work"]')).toBeVisible();
+  // The cell label only shows on phones; here the column header says it.
+  await expect(first.locator('[data-material-usage="work"]').getByText("REAL-WORLD DEV")).not.toBeInViewport();
   await expect(page.locator("#material")).not.toContainText(/\bYRS?\b|\d+\s*years?/i);
-  const name = (await item.locator("span").first().boundingBox())!;
-  const usage = (await item.locator("[data-material-usage]").boundingBox())!;
-  const card = (await group.boundingBox())!;
-  // The usage sits at the right edge of the card, clear of the name and context.
-  expect(usage.x).toBeGreaterThan(name.x + name.width);
-  expect(card.x + card.width - (usage.x + usage.width)).toBeLessThan(40);
 });
 
-test("material usage labels are localized", async ({ page }) => {
+test("material folds into labelled marks on phones", async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 812 });
   await page.goto("/es");
-  const first = page.locator("[data-material-group]").first().locator("[data-material-usage]");
-  await expect(first.nth(0)).toHaveText("PRÁCTICAS · PROYECTOS");
-  await expect(first.nth(1)).toHaveText("SENA · PROYECTOS");
+  const first = page.locator("[data-material-item]").first();
+  await first.scrollIntoViewIfNeeded();
+  await expect(page.locator("#material thead").first()).not.toBeInViewport();
+  await expect(first.locator('[data-material-usage="work"]')).toHaveText("DESARROLLO REAL");
+  await expect(first.locator('[data-material-usage="projects"]')).toHaveText("PROYECTOS PROPIOS");
+  const row = (await first.boundingBox())!;
+  expect(row.width).toBeLessThanOrEqual(375);
 });
 
 test("contact card shows readable links and copies the email", async ({ page, context }) => {

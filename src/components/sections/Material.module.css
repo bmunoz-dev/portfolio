@@ -1,109 +1,263 @@
+/*
+ * MATERIAL as a matrix: technologies in rows, the places they were used in columns (real-world development, own
+ * projects, SENA). Phones fold each row into the name, its context and labelled marks; from 600px it is a real
+ * table, and from 1440px the two tables sit side by side.
+ */
 .grid {
   display: grid;
   grid-template-columns: 1fr;
   gap: 1rem;
 }
 
-/* Each group is a garment-tag card, like the hero's SPEC label and the CONTACT card. */
-.group {
+.table {
+  width: 100%;
+  border-collapse: collapse;
   border: 2px solid var(--line);
   background: var(--paper);
 }
 
-.head {
-  margin: 0;
-  display: flex;
-  justify-content: space-between;
+/* ---------- Phones: no header row, each row is a card line ---------- */
+.table thead {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.table tbody,
+.table tr,
+.groupRow th {
+  display: block;
+}
+
+.groupRow th {
   padding: 0.625rem 0.875rem;
-  background: var(--ink);
-  color: var(--bg);
+  border-top: 2px solid var(--line);
+  background: var(--strip);
   font-family: var(--font-mono);
   font-size: 0.6875rem;
   font-weight: 400;
   letter-spacing: 0.14em;
+  text-align: left;
   text-transform: uppercase;
+  color: var(--ink-label);
 }
 
-.count {
-  /* Muted, but dark enough on the light header bar to pass WCAG AA. */
-  color: #56565e;
-}
-
-.items {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-/*
- * Name on the left and where it was used (internship, projects, SENA) in a mono column on the right, on the
- * same line; the context runs underneath across the whole card, so the usage column never squeezes it.
- */
-.item {
-  display: grid;
-  /* The name keeps its width; the usage takes the rest and wraps between labels on narrow cards. */
-  grid-template-columns: max-content minmax(0, 1fr);
-  grid-template-areas:
-    "name usage"
-    "context context";
-  align-items: baseline;
-  column-gap: 1rem;
-  row-gap: 0.1875rem;
-  padding: 0.75rem 0.875rem;
-  border-top: 2px solid var(--line);
-}
-
-.item:first-child {
+tbody:first-of-type .groupRow th {
   border-top: none;
 }
 
+.table .row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 0.875rem;
+  padding: 0.75rem 0.875rem;
+  border-top: 1px solid var(--rule);
+}
+
+.tech {
+  flex-basis: 100%;
+  font-weight: 400;
+  text-align: left;
+}
+
 .name {
-  grid-area: name;
+  display: block;
   font-weight: 500;
   font-size: 0.9375rem;
   color: var(--ink);
 }
 
 .context {
-  grid-area: context;
+  display: block;
+  margin-top: 0.125rem;
   font-size: 0.75rem;
   color: var(--ink-2);
 }
 
-.tag {
-  white-space: nowrap;
+.cell.off {
+  display: none;
 }
 
-.usage {
-  grid-area: usage;
-  justify-self: end;
-  text-align: right;
+.cell.on {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4375rem;
+}
+
+.cellLabel {
   font-family: var(--font-mono);
-  font-size: 0.75rem;
-  letter-spacing: 0.1em;
+  font-size: 0.6875rem;
+  letter-spacing: 0.08em;
   color: var(--ink);
 }
 
+.mark {
+  flex: none;
+  display: inline-block;
+  width: 0.625rem;
+  height: 0.625rem;
+}
+
+/* Real-world development glows in the accent; own projects are solid ink; training is an outline. */
+.markWork {
+  background: var(--acc);
+  box-shadow: 0 0 0.75rem #9b6bff66;
+}
+
+.markProjects {
+  background: var(--ink);
+}
+
+.markStudies {
+  border: 2px solid var(--ink-2);
+}
+
+.dash {
+  display: inline-block;
+  width: 0.75rem;
+  height: 2px;
+  vertical-align: middle;
+  background: var(--line);
+}
+
+/* ---------- From 600px: a real table ---------- */
 @media (min-width: 600px) {
-  .grid {
-    grid-template-columns: repeat(2, 1fr);
+  .table thead {
+    position: static;
+    width: auto;
+    height: auto;
+    overflow: visible;
+    clip-path: none;
+  }
+
+  .table thead {
+    display: table-header-group;
+  }
+
+  .table tbody {
+    display: table-row-group;
+  }
+
+  .table tr,
+  .table .row {
+    display: table-row;
+  }
+
+  .groupRow th {
+    display: table-cell;
+  }
+
+  .table thead th {
+    padding: 0.75rem 0.5rem;
+    background: var(--ink);
+    color: var(--bg);
+    font-family: var(--font-mono);
+    font-weight: 400;
+    font-size: 0.6875rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    vertical-align: middle;
+  }
+
+  .techHead {
+    text-align: left;
+    padding-left: 0.875rem !important;
+  }
+
+  .colHead {
+    width: 8.5rem;
+    text-align: center;
+  }
+
+  .colWork {
+    background: var(--acc) !important;
+  }
+
+  .colTitle,
+  .colNote {
+    display: block;
+  }
+
+  .colNote {
+    margin-top: 0.1875rem;
+    font-family: var(--font-text);
+    font-size: 0.6875rem;
+    letter-spacing: 0;
+    text-transform: none;
+    /* Solid colours, not opacity, so the notes keep AA contrast on both header fills. */
+    color: #4a4a52;
+  }
+
+  .colWork .colNote {
+    color: #1d1030;
+  }
+
+  .row {
+    padding: 0;
+  }
+
+  .row > * {
+    padding: 0.75rem 0.875rem;
+    border-top: 1px solid var(--rule);
+  }
+
+  .cell {
+    text-align: center;
+    vertical-align: middle;
+    border-left: 1px solid var(--rule);
+  }
+
+  .cell.off,
+  .cell.on {
+    display: table-cell;
+  }
+
+  .cellWork {
+    background: #9b6bff0d;
+  }
+
+  .cellLabel {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
   }
 }
 
 @media (min-width: 1024px) {
   .grid {
-    gap: calc(20 * var(--su));
+    gap: calc(28 * var(--su));
   }
 
-  .head {
-    padding: calc(12 * var(--su)) calc(18 * var(--su));
+  .table thead th {
+    padding: calc(12 * var(--su)) calc(6 * var(--su));
     font-size: calc(12 * var(--su));
   }
 
-  .item {
-    column-gap: calc(16 * var(--su));
-    row-gap: calc(4 * var(--su));
-    padding: calc(18 * var(--su));
+  .techHead {
+    padding-left: calc(18 * var(--su)) !important;
+  }
+
+  .colHead {
+    width: calc(146 * var(--su));
+  }
+
+  .colNote {
+    margin-top: calc(3 * var(--su));
+    font-size: calc(11.5 * var(--su));
+  }
+
+  .groupRow th {
+    padding: calc(10 * var(--su)) calc(18 * var(--su));
+    font-size: calc(12 * var(--su));
+  }
+
+  .row > * {
+    padding: calc(14 * var(--su)) calc(18 * var(--su));
   }
 
   .name {
@@ -111,17 +265,28 @@
   }
 
   .context {
+    margin-top: calc(3 * var(--su));
     font-size: calc(13 * var(--su));
   }
 
-  .usage {
-    font-size: calc(14 * var(--su));
+  .mark {
+    width: calc(14 * var(--su));
+    height: calc(14 * var(--su));
+  }
+
+  .markWork {
+    box-shadow: 0 0 calc(12 * var(--su)) #9b6bff66;
+  }
+
+  .dash {
+    width: calc(12 * var(--su));
   }
 }
 
-/* Four cards side by side only once each card is wide enough to keep names on one line. */
-@media (min-width: 1280px) {
+/* Two tables side by side only once each one keeps its technology column readable. */
+@media (min-width: 1440px) {
   .grid {
-    grid-template-columns: repeat(4, 1fr);
+    grid-template-columns: repeat(2, 1fr);
+    align-items: start;
   }
 }
