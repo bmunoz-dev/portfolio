@@ -1,6 +1,7 @@
 .layout {
   display: grid;
-  grid-template-columns: 1fr;
+  /* minmax(0, …): the terminal's inputs must not push the column wider than a phone. */
+  grid-template-columns: minmax(0, 1fr);
   gap: 2rem;
 }
 
