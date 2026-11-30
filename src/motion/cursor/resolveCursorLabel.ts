@@ -4,12 +4,22 @@ type CursorDict = Dictionary["cursor"];
 
 const FIELDS = "input, textarea, select, [contenteditable='true']";
 
-export function resolveCursorLabel(target: Element | null, dict: CursorDict, inHero: boolean): string | null {
+/**
+ * Where scrolling is what moves the page on: the pinned hero, and the drops section while it is a pinned story
+ * stack (`data-stack` is only set in full motion mode). Outside these the cursor idles as a small square.
+ */
+const SCROLL_ZONES = "[data-hero], [data-stack]";
+
+export function isScrollZone(target: Element | null): boolean {
+  return !!target?.closest(SCROLL_ZONES);
+}
+
+export function resolveCursorLabel(target: Element | null, dict: CursorDict, inScrollZone: boolean): string | null {
   if (!target) return null;
   if (target.closest(FIELDS)) return null;
   const key = target.closest("[data-cursor]")?.getAttribute("data-cursor");
   if (key && Object.prototype.hasOwnProperty.call(dict, key)) return dict[key as keyof CursorDict];
-  return inHero ? dict.scroll : null;
+  return inScrollZone ? dict.scroll : null;
 }
 
 export function isFormField(target: Element | null): boolean {
