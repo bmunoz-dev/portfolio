@@ -5,6 +5,7 @@ import type { Dictionary } from "@/i18n/get-dictionary";
 import { ApiError, postContact } from "@/lib/api";
 import { type ContactErrors, type ContactField, validateContact } from "@/lib/contact-validation";
 import s from "./ContactForm.module.css";
+import { ContactReceipt, type Receipt } from "./ContactReceipt";
 import { useSystemStatus } from "./StatusProvider";
 
 type FormState = "idle" | "sending" | "sent" | "error" | "rate-limited" | "unavailable";
@@ -36,6 +37,10 @@ export function ContactForm({ dict, email }: { dict: Dictionary; email: string }
     if ((status === "online" || status === "degraded") && state === "unavailable") setState("idle");
   }
   const [focused, setFocused] = useState(false);
+  // What was sent, kept for the receipt after the fields are cleared.
+  const [receipt, setReceipt] = useState<Receipt | null>(null);
+  const againRef = useRef<HTMLButtonElement>(null);
+  const focusNameNext = useRef(false);
   const sending = useRef(false);
   const formRef = useRef<HTMLFormElement>(null);
 
@@ -45,6 +50,21 @@ export function ContactForm({ dict, email }: { dict: Dictionary; email: string }
   useEffect(() => {
     if (Object.keys(errors).length) formRef.current?.querySelector<HTMLElement>(`#cf-${FIELDS.find((f) => errors[f])}`)?.focus();
   }, [errors]);
+
+  // The fields go away when the receipt prints: focus moves to "write another", and back to the name after it.
+  useEffect(() => {
+    if (state === "sent") againRef.current?.focus();
+    else if (state === "idle" && focusNameNext.current) {
+      focusNameNext.current = false;
+      formRef.current?.querySelector<HTMLElement>("#cf-name")?.focus();
+    }
+  }, [state]);
+
+  const writeAnother = () => {
+    focusNameNext.current = true;
+    setReceipt(null);
+    setState("idle");
+  };
 
   const set = (field: keyof typeof values) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) =>
     setValues((v) => ({ ...v, [field]: e.target.value }));
@@ -62,6 +82,7 @@ export function ContactForm({ dict, email }: { dict: Dictionary; email: string }
     setState("sending");
     try {
       await postContact({ name: values.name.trim(), email: values.email.trim(), message: values.message.trim(), website: values.website });
+      setReceipt({ name: values.name.trim(), email: values.email.trim(), at: new Date() });
       setValues({ name: "", email: "", message: "", website: "" });
       setState("sent");
     } catch (err) {
@@ -143,37 +164,58 @@ export function ContactForm({ dict, email }: { dict: Dictionary; email: string }
         <p className={s.line} aria-hidden="true">
           <span className={s.prompt}>{c.prompt}</span> {c.command}
         </p>
-        <p className={`${s.line} ${s.comment}`}># {c.hint}</p>
-        <p className={s.line} aria-hidden="true" />
-        {field("name", c.name, <input type="text" autoComplete="name" {...aria("name")} />)}
-        {field("email", c.email, <input type="email" autoComplete="email" {...aria("email")} />)}
-        {field(
-          "message",
-          c.message,
+        {state === "sent" && receipt ? (
           <>
-            <span className={s.heredoc} aria-hidden="true">
-              &lt;&lt;EOF
+            <p className={`${s.line} ${s.comment}`}># {c.receipt.hint}</p>
+            <ContactReceipt receipt={receipt} labels={c.receipt} />
+            <div className={s.actions}>
+              <button ref={againRef} type="button" className={s.again} onClick={writeAnother} data-cursor="open">
+                <span aria-hidden="true">↺ </span>
+                {c.receipt.again}
+              </button>
+            </div>
+          </>
+        ) : (
+          <>
+          <p className={`${s.line} ${s.comment}`}># {c.hint}</p>
+          <p className={s.line} aria-hidden="true" />
+          {field("name", c.name, <input type="text" autoComplete="name" {...aria("name")} />)}
+          {field("email", c.email, <input type="email" autoComplete="email" {...aria("email")} />)}
+          {field(
+            "message",
+            c.message,
+            <>
+              <span className={s.heredoc} aria-hidden="true">
+                &lt;&lt;EOF
+              </span>
+              <textarea rows={5} placeholder={c.placeholder} {...aria("message")} />
+            </>,
+          )}
+          <p className={`${s.line} ${s.eof}`} aria-hidden="true">
+            EOF
+          </p>
+          <div className={s.hp} aria-hidden="true">
+            <label htmlFor="cf-website">{c.honeypot}</label>
+            <input id="cf-website" name="website" type="text" tabIndex={-1} autoComplete="off" value={values.website} onChange={set("website")} />
+          </div>
+          <div className={s.actions}>
+            <button type="submit" className={s.send} disabled={disabled} data-cursor="open">
+              <span aria-hidden="true">⏎ </span>
+              {state === "sending" ? c.sending : c.send}
+            </button>
+            <span className={s.keys} aria-hidden="true">
+              <kbd>Ctrl</kbd> + <kbd>Enter</kbd> {c.shortcut}
             </span>
-            <textarea rows={5} placeholder={c.placeholder} {...aria("message")} />
-          </>,
+          </div>
+          </>
         )}
-        <p className={`${s.line} ${s.eof}`} aria-hidden="true">
-          EOF
-        </p>
-        <div className={s.hp} aria-hidden="true">
-          <label htmlFor="cf-website">{c.honeypot}</label>
-          <input id="cf-website" name="website" type="text" tabIndex={-1} autoComplete="off" value={values.website} onChange={set("website")} />
-        </div>
-        <div className={s.actions}>
-          <button type="submit" className={s.send} disabled={disabled} data-cursor="open">
-            <span aria-hidden="true">⏎ </span>
-            {state === "sending" ? c.sending : c.send}
-          </button>
-          <span className={s.keys} aria-hidden="true">
-            <kbd>Ctrl</kbd> + <kbd>Enter</kbd> {c.shortcut}
-          </span>
-        </div>
-        <p className={s.outcome} role="status" aria-live="polite" data-outcome={state}>
+        {/* On success the receipt says it visually; the live region still announces it. */}
+        <p
+          className={state === "sent" ? "visually-hidden" : s.outcome}
+          role="status"
+          aria-live="polite"
+          data-outcome={state}
+        >
           {outcome}
         </p>
         {unavailable && (
@@ -187,7 +229,7 @@ export function ContactForm({ dict, email }: { dict: Dictionary; email: string }
           <span className={s.mode} data-mode={focused ? "insert" : "normal"}>
             {focused ? "INSERT" : "NORMAL"}
           </span>
-          <span className={s.endpoint}>POST /contact</span>
+          <span className={s.endpoint}>POST /contact{state === "sent" ? " · 202" : ""}</span>
         </span>
         <span className={s.count}>
           {values.message.length} / {MESSAGE_MAX} {c.chars}

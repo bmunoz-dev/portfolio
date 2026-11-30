@@ -60,7 +60,11 @@ describe("ContactForm", () => {
       message: "Hola, me interesa tu perfil",
       website: "",
     });
+    // The fields give way to the receipt; "write another" brings them back, empty, with focus on the name.
+    expect(screen.queryByLabelText(dict.contact.name)).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: dict.contact.receipt.again }));
     expect(screen.getByLabelText(dict.contact.name)).toHaveValue("");
+    expect(screen.getByLabelText(dict.contact.name)).toHaveFocus();
   });
 
   it("maps server 400 messages to fields", async () => {
@@ -161,5 +165,24 @@ describe("ContactForm", () => {
     status = "offline";
     const { container } = renderForm();
     expect(container.querySelector("[data-api-state]")).toHaveTextContent(`API · ${dict.status.offline}`);
+  });
+  it("prints a sealed receipt with what was sent and moves focus to write another", async () => {
+    postContact.mockResolvedValue(undefined);
+    const { container } = renderForm();
+    fillValid();
+    submit();
+    const receipt = await waitFor(() => {
+      const r = container.querySelector("[data-contact-receipt]");
+      expect(r).not.toBeNull();
+      return r!;
+    });
+    expect(receipt).toHaveTextContent(dict.contact.receipt.title);
+    expect(receipt).toHaveTextContent("Ada Lovelace");
+    expect(receipt).toHaveTextContent("ada@example.com");
+    expect(receipt).toHaveTextContent("202 ACCEPTED");
+    expect(receipt).toHaveTextContent(dict.contact.receipt.stamp);
+    expect(screen.getByRole("button", { name: dict.contact.receipt.again })).toHaveFocus();
+    // Screen readers still hear the success sentence through the live region.
+    expect(screen.getByRole("status")).toHaveTextContent(dict.contact.success);
   });
 });

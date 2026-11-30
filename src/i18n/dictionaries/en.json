@@ -66,6 +66,17 @@
     "placeholder": "Tell me about the project or the role…",
     "shortcut": "sends too",
     "chars": "characters",
+    "receipt": {
+      "hint": "Received. Here's what reached me:",
+      "title": "DELIVERY RECEIPT",
+      "from": "FROM",
+      "replyTo": "REPLY TO",
+      "date": "DATE",
+      "status": "STATUS",
+      "stamp": "SENT",
+      "footer": "I'LL REPLY SOON",
+      "again": "Write another message"
+    },
     "copy": "COPY",
     "copied": "COPIED",
     "copyLabel": "Copy email address",
