@@ -1,22 +1,22 @@
 [
   { "category": "languages", "items": [
     { "name": "TypeScript", "context": "APIs en NestJS y frontends React", "usedIn": ["work", "projects"] },
-    { "name": "JavaScript", "context": "Fundamentos de la web", "usedIn": ["studies", "projects"] },
-    { "name": "SQL", "context": "Consultas, vistas y restricciones", "usedIn": ["studies", "projects"] }
+    { "name": "JavaScript", "context": "Fundamentos de la web", "usedIn": ["work", "studies", "projects"] },
+    { "name": "SQL", "context": "Consultas, vistas y restricciones", "usedIn": ["work", "studies", "projects"] }
   ] },
   { "category": "frameworks", "items": [
     { "name": "NestJS", "context": "Endpoints, módulos y corrección de bugs", "usedIn": ["work", "projects"] },
-    { "name": "React", "context": "Interfaces y formularios", "usedIn": ["studies", "projects"] },
+    { "name": "React", "context": "Interfaces y formularios", "usedIn": ["work", "studies", "projects"] },
     { "name": "Next.js", "context": "Este portafolio, con App Router", "usedIn": ["projects"] }
   ] },
   { "category": "data", "items": [
-    { "name": "PostgreSQL", "context": "Esquemas, migraciones y triggers", "usedIn": ["projects"] },
+    { "name": "PostgreSQL", "context": "Esquemas, migraciones y triggers", "usedIn": ["work", "projects"] },
     { "name": "TypeORM", "context": "Entidades y migraciones", "usedIn": ["work", "projects"] },
     { "name": "Drizzle ORM", "context": "Esquema tipado y SQL a mano", "usedIn": ["projects"] }
   ] },
   { "category": "infra", "items": [
     { "name": "Git", "context": "Ramas y pull requests", "usedIn": ["work", "projects"] },
-    { "name": "Docker", "context": "Postgres local y pruebas", "usedIn": ["projects"] },
+    { "name": "Docker", "context": "Postgres local y pruebas", "usedIn": ["work", "projects"] },
     { "name": "Pruebas", "context": "QA funcional, Vitest y Playwright", "usedIn": ["work", "projects"] }
   ] }
 ]
