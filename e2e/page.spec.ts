@@ -201,3 +201,12 @@ test("contact card shows readable links and copies the email", async ({ page, co
   await expect(card.getByRole("button", { name: /copy/i })).toContainText("COPIED");
   expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(profile.email);
 });
+
+test("the contact terminal fits a phone without horizontal scroll", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 800 });
+  await page.goto("/es");
+  const form = page.locator("#contact-form-slot form");
+  await form.scrollIntoViewIfNeeded();
+  expect((await form.boundingBox())!.width).toBeLessThanOrEqual(320);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
+});

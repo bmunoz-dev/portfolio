@@ -135,4 +135,31 @@ describe("ContactForm", () => {
     expect(postContact).toHaveBeenCalledTimes(1);
     await act(async () => resolve());
   });
+  it("sends with Ctrl + Enter from the message, like a terminal editor", async () => {
+    postContact.mockResolvedValue(undefined);
+    renderForm();
+    fillValid();
+    fireEvent.keyDown(screen.getByLabelText(dict.contact.message), { key: "Enter", ctrlKey: true });
+    expect(await screen.findByText(dict.contact.success)).toBeInTheDocument();
+    expect(postContact).toHaveBeenCalledTimes(1);
+  });
+
+  it("counts message characters and switches to INSERT while a field has focus", () => {
+    const { container } = renderForm();
+    const message = screen.getByLabelText(dict.contact.message);
+    fireEvent.change(message, { target: { value: "Hola" } });
+    expect(container).toHaveTextContent(`4 / 2000 ${dict.contact.chars}`);
+    const mode = container.querySelector("[data-mode]")!;
+    expect(mode).toHaveTextContent("NORMAL");
+    fireEvent.focus(message);
+    expect(mode).toHaveTextContent("INSERT");
+    fireEvent.blur(message);
+    expect(mode).toHaveTextContent("NORMAL");
+  });
+
+  it("shows the live API state in the window bar", () => {
+    status = "offline";
+    const { container } = renderForm();
+    expect(container.querySelector("[data-api-state]")).toHaveTextContent(`API · ${dict.status.offline}`);
+  });
 });
