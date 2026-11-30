@@ -8,7 +8,8 @@ import { gsap, SplitText } from "@/motion/gsap";
  * One timeline, 1 unit long, scrubbed by the pin (HeroKinetic):
  *   0.00–0.48  scatter: the letters drift apart, rotate and change scale; label + pill counter-move.
  *   0.48–0.52  hold: the scattered composition reads for a beat.
- *   0.52–1.00  resolve: the letters stream out up-left (left-most first) while label + pill settle back home.
+ *   0.52–1.00  resolve: the letters and then the pill + CV link stream out up-left (left-most first), the label
+ *              lifts out up-right, and all of them fade at the end.
  */
 
 // Scattered composition for B A C K E N D and the dot: where each glyph's centre lands on the stage
@@ -94,21 +95,20 @@ export function buildHeroTimeline(root: HTMLElement): gsap.core.Timeline {
     0.52,
   ).to(glyphs, { opacity: 0, duration: 0.1, stagger: 0.012 }, 0.84);
 
-  // Counter-movement: the tag sways down like a hanging label and the pill slides right while the letters
-  // fly; both settle home as the letters leave, so the resolved hero is the mockup minus its headline.
+  // Counter-movement: the tag sways down like a hanging label while the letters scatter, then leaves with them:
+  // it lifts out through the top right (its own corner) and fades on the letters' beat. The resolved hero keeps
+  // only the tagline and the foot.
   if (label) {
-    tl.to(label, { x: () => 0.025 * vw(), y: () => 0.14 * vh(), rotation: 5, duration: 0.46, ease: "sine.inOut" }, 0).to(
-      label,
-      { x: 0, y: 0, rotation: 0, duration: 0.4, ease: "power2.out" },
-      0.56,
-    );
+    tl.to(label, { x: () => 0.025 * vw(), y: () => 0.14 * vh(), rotation: 5, duration: 0.46, ease: "sine.inOut" }, 0)
+      .to(label, { x: () => 0.1 * vw(), y: () => -0.6 * vh(), rotation: 14, duration: 0.4, ease: "power1.in" }, 0.52)
+      .to(label, { opacity: 0, duration: 0.1 }, 0.84);
   }
+  // The pill and the CV link slide right while the letters scatter, then follow them out up-left. autoAlpha (not
+  // opacity) so the faded CV link also leaves the tab order; scrolling back brings both in again.
   if (cta) {
-    tl.to(cta, { x: () => 0.06 * vw(), duration: 0.46, ease: "sine.inOut" }, 0).to(
-      cta,
-      { x: 0, duration: 0.4, ease: "power2.out" },
-      0.56,
-    );
+    tl.to(cta, { x: () => 0.06 * vw(), duration: 0.46, ease: "sine.inOut" }, 0)
+      .to(cta, { x: () => -0.45 * vw(), y: () => -0.35 * vh(), rotation: -8, duration: 0.4, ease: "power1.in" }, 0.56)
+      .to(cta, { autoAlpha: 0, duration: 0.1 }, 0.86);
   }
 
   return tl;
