@@ -11,7 +11,13 @@
     "viewDrop": "VIEW DROP",
     "comingSoon": "COMING SOON",
     "cv": "DOWNLOAD CV",
-    "open": "OPEN"
+    "open": "OPEN",
+    "read": "READ",
+    "explore": "EXPLORE",
+    "meet": "MEET ME",
+    "write": "SAY HELLO",
+    "connect": "CONNECT",
+    "thanks": "THANKS"
   },
   "status": {
     "online": "ONLINE",

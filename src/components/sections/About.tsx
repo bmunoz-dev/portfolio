@@ -7,7 +7,7 @@ import { SectionHeader, sectionClass } from "./SectionHeader";
 
 export function About({ about, dict }: { about: AboutContent; dict: Dictionary }) {
   return (
-    <section id="about" className={sectionClass} aria-labelledby="about-title">
+    <section id="about" className={sectionClass} aria-labelledby="about-title" data-cursor="meet">
       <SectionHeader id="about-title" num="04" title="ABOUT" />
       <div className={s.layout}>
         <div className={about.photo ? `${s.text} ${s.withPhoto}` : s.text}>

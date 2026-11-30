@@ -19,8 +19,8 @@ export function Footer({ dict, profile }: Props) {
     { href: profile.cvUrl, label: "CV", cursor: "cv" },
   ];
   return (
-    <footer className={s.footer}>
-      <p className={s.mark} data-footer-mark aria-hidden="true">
+    <footer className={s.footer} data-cursor="connect">
+      <p className={s.mark} data-footer-mark data-cursor="thanks" aria-hidden="true">
         <span className={s.outline}>END</span>
         <span className={s.dot}>.</span>
       </p>

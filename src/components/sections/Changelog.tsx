@@ -8,7 +8,7 @@ type Props = { entries: ChangelogEntry[]; dict: Dictionary };
 
 export function Changelog({ entries, dict }: Props) {
   return (
-    <section id="changelog" className={sectionClass} aria-labelledby="changelog-title">
+    <section id="changelog" className={sectionClass} aria-labelledby="changelog-title" data-cursor="read">
       <SectionHeader id="changelog-title" num="02" title="CHANGELOG" />
       <ChangelogType className={s.list} data-changelog>
         {entries.map((e) => (
