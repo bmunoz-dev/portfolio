@@ -23,6 +23,11 @@ describe("resolveCursorLabel", () => {
     document.body.innerHTML = '<input id="i" />';
     expect(resolveCursorLabel(document.getElementById("i"), en.cursor, true)).toBeNull();
   });
+  it("uses the section's verb, but a link inside keeps its own label", () => {
+    document.body.innerHTML = '<section data-cursor="write"><p id="p">x</p><button data-cursor="open" id="b">y</button></section>';
+    expect(resolveCursorLabel(document.getElementById("p"), en.cursor, false)).toBe(en.cursor.write);
+    expect(resolveCursorLabel(document.getElementById("b"), en.cursor, false)).toBe(en.cursor.open);
+  });
   it("ignores unknown keys", () => {
     document.body.innerHTML = '<a data-cursor="nope" id="t">x</a>';
     expect(resolveCursorLabel(document.getElementById("t"), en.cursor, false)).toBeNull();

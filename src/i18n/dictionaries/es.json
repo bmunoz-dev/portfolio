@@ -11,7 +11,13 @@
     "viewDrop": "VER DROP",
     "comingSoon": "PRÓXIMAMENTE",
     "cv": "DESCARGAR CV",
-    "open": "ABRIR"
+    "open": "ABRIR",
+    "read": "LEER",
+    "explore": "EXPLORAR",
+    "meet": "CONÓCEME",
+    "write": "ESCRÍBEME",
+    "connect": "CONECTA",
+    "thanks": "GRACIAS"
   },
   "status": {
     "online": "EN LÍNEA",

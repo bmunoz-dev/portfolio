@@ -20,7 +20,7 @@ export function Material({ groups, dict }: Props) {
   const tables = [groups.slice(0, half), groups.slice(half)].filter((g) => g.length > 0);
 
   return (
-    <section id="material" className={sectionClass} aria-labelledby="material-title">
+    <section id="material" className={sectionClass} aria-labelledby="material-title" data-cursor="explore">
       <SectionHeader id="material-title" num="03" title="MATERIAL" />
       <div className={s.grid}>
         {tables.map((part, n) => (

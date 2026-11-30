@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test";
 import en from "@/i18n/dictionaries/en.json";
+import es from "@/i18n/dictionaries/es.json";
 
 test("shows VIEW DROP over a published drop", async ({ page }) => {
   await page.goto("/en");
@@ -32,6 +33,43 @@ test("keeps SCROLL over the pinned drops stack, outside the cards", async ({ pag
   await heading.scrollIntoViewIfNeeded();
   await heading.hover();
   await expect(page.getByTestId("cursor")).toHaveText(en.cursor.scroll);
+});
+
+const SECTION_VERBS = [
+  ["changelog", "02 CHANGELOG", "read"],
+  ["material", "03 MATERIAL", "explore"],
+  ["about", "04 ABOUT", "meet"],
+  ["contact", "05 CONTACT", "write"],
+] as const;
+
+for (const [id, heading, key] of SECTION_VERBS) {
+  test(`shows a verb instead of the idle square over #${id}`, async ({ page }) => {
+    await page.goto("/en");
+    const h = page.locator(`#${id}`).getByRole("heading", { level: 2, name: heading });
+    await h.scrollIntoViewIfNeeded();
+    await h.hover();
+    await expect(page.getByTestId("cursor")).toHaveText(en.cursor[key]);
+  });
+}
+
+test("the footer and its END. mark have their own words", async ({ page }) => {
+  await page.goto("/en");
+  const mark = page.locator("[data-footer-mark]");
+  await mark.scrollIntoViewIfNeeded();
+  await mark.hover();
+  await expect(page.getByTestId("cursor")).toHaveText(en.cursor.thanks);
+  await page.locator("footer").getByText(/BM® STUDIO/).hover();
+  await expect(page.getByTestId("cursor")).toHaveText(en.cursor.connect);
+  await page.locator("footer").getByRole("link", { name: "GITHUB" }).hover();
+  await expect(page.getByTestId("cursor")).toHaveText(en.cursor.open);
+});
+
+test("section verbs are localized", async ({ page }) => {
+  await page.goto("/es");
+  const h = page.locator("#contact").getByRole("heading", { level: 2 });
+  await h.scrollIntoViewIfNeeded();
+  await h.hover();
+  await expect(page.getByTestId("cursor")).toHaveText(es.cursor.write);
 });
 
 test("the native pointer is never hidden while the custom cursor shows", async ({ page }) => {

@@ -18,7 +18,7 @@ export function Contact({ profile, dict }: Props) {
     { key: "CV", tile: "CV", href: profile.cvUrl, text: c.downloadCv, cursor: "cv", mark: "↓", download: true },
   ];
   return (
-    <section id="contact" className={sectionClass} aria-labelledby="contact-title">
+    <section id="contact" className={sectionClass} aria-labelledby="contact-title" data-cursor="write">
       <SectionHeader id="contact-title" num="05" title="CONTACT" />
       <div className={s.layout}>
         <div>
