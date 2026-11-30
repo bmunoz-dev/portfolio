@@ -25,6 +25,15 @@ test("shows SCROLL over the hero", async ({ page }) => {
   await expect(page.getByTestId("cursor")).toHaveText(en.cursor.scroll);
 });
 
+test("keeps SCROLL over the pinned drops stack, outside the cards", async ({ page }) => {
+  await page.goto("/en");
+  await expect(page.locator("[data-drops][data-stack]")).toHaveCount(1);
+  const heading = page.getByRole("heading", { level: 2, name: "01 DROPS" });
+  await heading.scrollIntoViewIfNeeded();
+  await heading.hover();
+  await expect(page.getByTestId("cursor")).toHaveText(en.cursor.scroll);
+});
+
 test("the native pointer is never hidden while the custom cursor shows", async ({ page }) => {
   await page.goto("/en");
   const cursor = page.getByTestId("cursor");
@@ -55,7 +64,7 @@ test("the label re-resolves on wheel scroll without moving the mouse", async ({ 
     .toBe(true);
   await expect
     .poll(() => cursor.textContent(), { timeout: 1000 })
-    .toMatch(new RegExp(`^(${en.cursor.comingSoon}|${en.cursor.viewDrop}|)$`));
+    .toMatch(new RegExp(`^(${en.cursor.comingSoon}|${en.cursor.viewDrop}|${en.cursor.scroll})$`));
 });
 
 test("native cursor stays over form fields", async ({ page }) => {

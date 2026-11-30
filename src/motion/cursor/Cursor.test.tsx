@@ -29,9 +29,12 @@ const Page = () => (
     <section data-hero>
       <p>hero</p>
     </section>
-    <article data-cursor="viewDrop">
-      <span>drop</span>
-    </article>
+    <section data-stack="">
+      <h2>drops heading</h2>
+      <article data-cursor="viewDrop">
+        <span>drop</span>
+      </article>
+    </section>
     <Cursor dict={en.cursor} />
   </>
 );
@@ -56,6 +59,14 @@ describe("Cursor", () => {
     fireEvent.scroll(window); // throttled: one frame
     expect(frames).toHaveLength(1);
     flushFrames();
+    expect(screen.getByTestId("cursor")).toHaveTextContent(en.cursor.viewDrop);
+  });
+
+  it("says SCROLL over the pinned drops stack, outside its cards", () => {
+    setup();
+    fireEvent.mouseMove(screen.getByText("drops heading"), { clientX: 40, clientY: 400 });
+    expect(screen.getByTestId("cursor")).toHaveTextContent(en.cursor.scroll);
+    fireEvent.mouseMove(screen.getByText("drop"), { clientX: 400, clientY: 400 });
     expect(screen.getByTestId("cursor")).toHaveTextContent(en.cursor.viewDrop);
   });
 

@@ -6,7 +6,7 @@ import type { Dictionary } from "@/i18n/get-dictionary";
 import { gsap } from "../gsap";
 import { useMotion } from "../MotionProvider";
 import s from "./Cursor.module.css";
-import { isFormField, resolveCursorLabel } from "./resolveCursorLabel";
+import { isFormField, isScrollZone, resolveCursorLabel } from "./resolveCursorLabel";
 
 const LERP = 0.18;
 const OFFSET = 14;
@@ -62,7 +62,7 @@ export function Cursor({ dict }: { dict: Dictionary["cursor"] }) {
     };
     const apply = (el: Element | null) => {
       show(!isFormField(el));
-      const next = resolveCursorLabel(el, dict, !!el?.closest("[data-hero]"));
+      const next = resolveCursorLabel(el, dict, isScrollZone(el));
       if (next !== current) {
         current = next;
         setLabel(next);
