@@ -1,0 +1,66 @@
+---
+order: 3
+status: published
+kind: case-study
+title: Nexus Soft
+summary: "Multi-tenant software for travel agencies: sales, receivables, quotes and vouchers, with every agency isolated by RLS in PostgreSQL."
+metric:
+  value: "66"
+  label: specs shipped
+stack: [Express 5, Prisma, PostgreSQL, Supabase, React 19, Vite]
+links:
+  repo: https://github.com/dbnexus69/nexus_soft
+---
+
+## Problem
+
+A travel agency sells services from several suppliers in a single sale: flights, lodging, packages and cruises. Every sale carries partial payments, commissions for advisors and freelancers, VAT on the administrative fee and a voucher that reaches the end customer.
+
+Nexus Soft runs all of that, and not for a single agency: every agency is a customer of the same software, with its own users, roles, suppliers and brand. The one mistake it can't afford is an agency seeing another agency's data.
+
+I've been building it with a team since May 2026, and I'm the main contributor: 287 of the repository's 460 commits.
+
+## Architecture
+
+```text
+frontend/      React 19 + Vite + TypeScript + Tailwind
+    │ /api/v1  (Vercel rewrite, httpOnly cookie)
+    ▼
+backend/       Express 5: auth → authorize → validate (Zod)
+               → controller → service → Prisma
+    │ SET LOCAL app.empresa_id
+    ▼
+PostgreSQL     Supabase: RLS per agency,
+               private Storage with one folder per agency
+```
+
+The frontend runs on Vercel and calls `/api` on its own domain; a rewrite forwards it to the backend on Render, so the session cookie stays same-site. The database and the files live on Supabase.
+
+Locally, everyone runs Postgres and the Storage API in Docker. The setup scripts and the test suites refuse to run unless the database points at the local machine.
+
+## Decisions & trade-offs
+
+- **RLS is the real barrier.** Every agency table carries `empresa_id`, and Postgres policies filter by the agency in the token. The backend sets it with `SET LOCAL` inside one transaction per operation, because the pooler hands connections around between requests and a session-level `SET` could leak into another one. The app connects with a role without `BYPASSRLS`, and the server refuses to start if that role can bypass RLS.
+- **Composite foreign keys.** Relations use `(id, empresa_id)`, so the database refuses to hang a row off another agency's record even if the code has a bug. An id from another agency is treated as missing: it returns 404.
+- **Permissions in the database.** Role permissions live in PostgreSQL with an `all`, `own` or `none` scope, and the UI reads the same ones the server enforces. The superadmin only gets into another agency by impersonating it, with a 60-minute token and a record of the reason, time and IP.
+- **The server decides the money.** VAT and totals are always recomputed on the server from the services; a total that doesn't add up returns 422. The trade-off: amounts are still `Float` rounded to cents, and moving them to `Decimal` is a pending migration.
+- **Nothing on the server's disk.** Vouchers are generated as PDFs with pdfmake and each agency's brand, and stored in private buckets. The browser only gets signed URLs that expire within minutes.
+- **Specs before code.** Every change goes through a numbered spec with its plan and tasks. Each area's living documents cite the spec every rule comes from.
+
+## Results
+
+- In production on Vercel, Render and Supabase.
+- 66 specs shipped and 52 versioned Prisma migrations.
+- Test suites against the real API for isolation between agencies, permissions, sales, vouchers and filters.
+- A user limit per plan, vouchers branded per agency and transactional email to the customer.
+
+## Stack
+
+- **API:** Express 5, Prisma 6, Zod, JWT in an `httpOnly` cookie, pdfmake and Resend.
+- **Data:** PostgreSQL on Supabase, with RLS and Supabase Storage.
+- **Web:** React 19, Vite, TypeScript, Tailwind and React Router.
+- **Infrastructure:** Docker locally, Vercel, Render and GitHub Actions.
+
+## Links
+
+The code is on GitHub: [dbnexus69/nexus_soft](https://github.com/dbnexus69/nexus_soft). The README explains how to run it locally with Docker, and the specs are in `docs/specs/`.

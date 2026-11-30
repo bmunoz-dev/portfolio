@@ -17,13 +17,13 @@ afterEach(() => {
 });
 
 describe("content loaders", () => {
-  it("loads the drops in order: two published drops, then a coming-soon slot", () => {
+  it("loads the three published drops in order", () => {
     for (const lang of ["es", "en"] as const) {
       const d = getDrops(lang);
-      expect(d.map((x) => x.slug)).toEqual(["portfolio", "anderp", "drop-03"]);
+      expect(d.map((x) => x.slug)).toEqual(["portfolio", "anderp", "nexus-soft"]);
       expect(d.map((x) => x.order)).toEqual([1, 2, 3]);
-      expect(d.map((x) => x.status)).toEqual(["published", "published", "coming-soon"]);
-      expect(d.map((x) => x.kind)).toEqual(["case-study", "side-project", "side-project"]);
+      expect(d.map((x) => x.status)).toEqual(["published", "published", "published"]);
+      expect(d.map((x) => x.kind)).toEqual(["case-study", "side-project", "case-study"]);
     }
   });
 
@@ -32,7 +32,8 @@ describe("content loaders", () => {
     expect(drop?.meta.title).toBe("andERP");
     expect(drop?.meta.links?.repo).toBe("https://github.com/bmunoz-dev/andERP");
     expect(drop?.body).toMatch(/^## Problem$/m);
-    expect(getDrop("en", "drop-03")?.meta.status).toBe("coming-soon");
+    expect(getDrop("en", "nexus-soft")?.meta.links?.repo).toBe("https://github.com/dbnexus69/nexus_soft");
+    expect(getDrop("en", "drop-03")).toBeNull();
     expect(getDrop("en", "drop-01")).toBeNull();
     expect(getDrop("en", "nope")).toBeNull();
   });
