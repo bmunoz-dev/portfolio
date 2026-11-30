@@ -66,6 +66,17 @@
     "placeholder": "Cuéntame del proyecto o la vacante…",
     "shortcut": "también envía",
     "chars": "caracteres",
+    "receipt": {
+      "hint": "Recibido. Esto es lo que me llegó:",
+      "title": "COMPROBANTE DE ENVÍO",
+      "from": "DE",
+      "replyTo": "RESPONDER A",
+      "date": "FECHA",
+      "status": "ESTADO",
+      "stamp": "ENVIADO",
+      "footer": "TE RESPONDO PRONTO",
+      "again": "Escribir otro mensaje"
+    },
     "copy": "COPIAR",
     "copied": "COPIADO",
     "copyLabel": "Copiar dirección de correo",
