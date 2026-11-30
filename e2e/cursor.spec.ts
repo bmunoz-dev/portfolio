@@ -8,12 +8,12 @@ test("shows VIEW DROP over a published drop", async ({ page }) => {
   await expect(page.getByTestId("cursor")).toHaveText(en.cursor.viewDrop);
 });
 
-test("shows COMING SOON over a coming-soon drop", async ({ page }) => {
+test("shows COMING SOON over a coming-soon drop @fixtures", async ({ page }) => {
   // Below 768px the stack is a plain list (no pin), so the last card can be scrolled to and hovered directly;
   // the custom cursor only needs a fine pointer, which this desktop profile keeps.
   await page.setViewportSize({ width: 700, height: 900 });
   await page.goto("/en");
-  const soon = page.locator('[data-drop][data-status="coming-soon"]');
+  const soon = page.locator('[data-drop][data-status="coming-soon"]').first();
   await soon.scrollIntoViewIfNeeded();
   await soon.hover();
   await expect(page.getByTestId("cursor")).toHaveText(en.cursor.comingSoon);

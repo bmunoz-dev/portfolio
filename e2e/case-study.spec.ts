@@ -59,7 +59,7 @@ test("the language switch keeps the current case study @fixtures", async ({ page
   await expect(page.getByRole("list", { name: "Idioma" }).getByRole("link", { name: "EN" })).toHaveAttribute("href", "/en/drops/fixture-drop");
 });
 
-test("coming-soon and unknown slugs are styled 404s", async ({ page }) => {
+test("coming-soon and unknown slugs are styled 404s @fixtures", async ({ page }) => {
   for (const s of ["drop-03", "does-not-exist"]) {
     const r = await page.goto(`/en/drops/${s}`);
     expect(r?.status()).toBe(404);

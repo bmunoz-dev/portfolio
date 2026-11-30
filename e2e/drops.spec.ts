@@ -71,7 +71,7 @@ test("cards stack like stories: each new card covers the previous one", async ({
   await expect(page.locator("[data-drop]").nth(2)).toBeInViewport({ ratio: 1 });
   await expect(page.getByRole("heading", { level: 2, name: "01 DROPS" })).toBeInViewport({ ratio: 1 });
   await expect(page.locator("[data-drops-current]")).toHaveText("03");
-  await expect(page.locator("[data-drops-kind]")).toHaveText("COMING SOON");
+  await expect(page.locator("[data-drops-kind]")).toHaveText("CASE STUDY");
 });
 
 test("the pinned stack is a two-column composition: heading and counter left, cards right", async ({ page }) => {

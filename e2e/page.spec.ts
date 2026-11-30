@@ -14,9 +14,7 @@ for (const lang of ["es", "en"]) {
     await expect(page.locator("[data-drop]")).toHaveCount(3);
     await expect(page.locator("[data-drop]").nth(0)).toContainText("DROP 01 · CASE STUDY");
     await expect(page.locator("[data-drop]").nth(1)).toContainText("DROP 02 · SIDE PROJECT");
-    await expect(page.locator('[data-drop][data-status="coming-soon"]').first()).toContainText(
-      "DROP 03 · COMING SOON",
-    );
+    await expect(page.locator("[data-drop]").nth(2)).toContainText("DROP 03 · CASE STUDY");
     await expect(page.locator("[data-changelog] [data-changelog-entry]").first()).toBeVisible();
     await expect(page.locator("#about #activity-slot")).toBeAttached();
     await expect(page.locator("#contact #contact-form-slot")).toBeAttached();
@@ -40,24 +38,25 @@ for (const lang of ["es", "en"] as const) {
   });
 }
 
-test("coming-soon drops are not links", async ({ page }) => {
+test("coming-soon drops are not links @fixtures", async ({ page }) => {
   await page.goto("/en");
+  // The fixture content has three coming-soon slots (drops 01–03) next to one published drop.
   const soon = page.locator('[data-drop][data-status="coming-soon"]');
-  await expect(soon).toHaveCount(1);
-  await expect(soon.first()).toBeVisible();
+  await expect(soon).toHaveCount(3);
   await expect(soon.locator("a")).toHaveCount(0);
-  await expect(soon).toHaveAttribute("data-cursor", "comingSoon");
+  for (const card of await soon.all()) await expect(card).toHaveAttribute("data-cursor", "comingSoon");
 });
 
 for (const lang of ["es", "en"] as const) {
   test(`${lang}: published drop cards link to their case studies`, async ({ page }) => {
     await page.goto(`/${lang}`);
     const published = page.locator('[data-drop][data-status="published"]');
-    await expect(published).toHaveCount(2);
+    await expect(published).toHaveCount(3);
     const links = published.locator("a");
     expect(await links.evaluateAll((els) => els.map((a) => a.getAttribute("href")))).toEqual([
       `/${lang}/drops/portfolio`,
       `/${lang}/drops/anderp`,
+      `/${lang}/drops/nexus-soft`,
     ]);
     for (const link of await links.all()) await expect(link).toHaveAttribute("data-cursor", "viewDrop");
     // The card itself carries no cursor label: the link inside does.
