@@ -65,7 +65,8 @@ for (const lang of ["es", "en"]) {
   const cv = JSON.parse(readFileSync(join(root, `cv/${lang}.json`), "utf8"));
   const html = render(cv);
   if (keepHtml) writeFileSync(join(root, `public/cv/BM_CV_${lang.toUpperCase()}.html`), html);
-  const page = await browser.newPage();
+  // Lay out at the A4 content width (210 mm minus the 14 mm side margins), so the height check below matches the PDF.
+  const page = await browser.newPage({ viewport: { width: Math.round(((210 - 2 * 14) * 96) / 25.4), height: 1123 } });
   await page.setContent(html, { waitUntil: "networkidle" });
   await page.evaluate(() => document.fonts.ready);
   const pages = await page.evaluate(() => Math.ceil(document.body.scrollHeight / ((297 - 2 * 12) * 96 / 25.4)));

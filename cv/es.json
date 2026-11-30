@@ -18,7 +18,7 @@
     "education": "Formación",
     "languages": "Idiomas"
   },
-  "profile": "Desarrollador backend enfocado en APIs y datos. Construyo con Node.js, NestJS y TypeScript sobre PostgreSQL, con pruebas automatizadas y documentación OpenAPI desde el primer endpoint. Hoy hago parte del equipo de desarrollo de Home Power Colombia, donde corrijo bugs, implemento endpoints y hago pruebas funcionales en un backend NestJS. Aprendo rápido por mi cuenta, trabajo bien en equipo y he liderado proyectos de principio a fin.",
+  "profile": "Desarrollador backend enfocado en APIs y datos. Construyo con Node.js, NestJS y TypeScript sobre PostgreSQL, con pruebas automatizadas y documentación OpenAPI desde el primer endpoint. Hoy corrijo bugs, implemento endpoints y hago pruebas funcionales en el backend NestJS de Home Power Colombia. Aprendo rápido por mi cuenta, trabajo bien en equipo y he liderado proyectos de principio a fin.",
   "experience": [
     {
       "role": "Aprendiz de Desarrollo de Software",
@@ -35,12 +35,21 @@
   ],
   "projects": [
     {
-      "name": "Portafolio + API",
-      "summary": "Sitio personal con una API propia que alimenta el estado en vivo, el contacto y la actividad de GitHub.",
+      "name": "Nexus Soft",
+      "summary": "SaaS multiempresa para agencias de viajes, en producción. Autor de 287 de sus 460 commits.",
+      "link": { "label": "github.com/dbnexus69/nexus_soft", "href": "https://github.com/dbnexus69/nexus_soft" },
       "bullets": [
-        "API en NestJS 11 y PostgreSQL (TypeORM): salud de dependencias en GET /status, contacto con validación, honeypot y límite por IP, y actividad de GitHub con caché de 6 h.",
-        "Documentación OpenAPI, pruebas unitarias y E2E contra PostgreSQL real, Docker y CI con GitHub Actions.",
-        "Frontend en Next.js 16 y TypeScript, bilingüe, con 100 en accesibilidad en Lighthouse."
+        "API en Express 5 y Prisma sobre PostgreSQL (Supabase); web en React 19 y TypeScript.",
+        "Aislamiento por agencia con RLS, claves foráneas compuestas y permisos por rol en la base.",
+        "Vouchers PDF por agencia en Storage privado con URLs firmadas; 66 specs y 52 migraciones."
+      ]
+    },
+    {
+      "name": "Portafolio + API",
+      "summary": "Sitio personal con API propia: estado en vivo, contacto y actividad de GitHub.",
+      "bullets": [
+        "API NestJS 11 + PostgreSQL (TypeORM): health checks, contacto con rate limit y caché de GitHub.",
+        "OpenAPI, pruebas E2E contra PostgreSQL real, Docker y CI; frontend bilingüe en Next.js 16."
       ]
     },
     {
@@ -48,9 +57,8 @@
       "summary": "Sistema de gestión de egresos, honorarios, prestadores y credenciales.",
       "link": { "label": "github.com/bmunoz-dev/andERP", "href": "https://github.com/bmunoz-dev/andERP" },
       "bullets": [
-        "Monorepo con API en NestJS 11 (JWT, Drizzle ORM, zod) y web en React 19 con Vite y TanStack Query.",
-        "Credenciales cifradas con rotación de llaves y migraciones versionadas sobre PostgreSQL.",
-        "Desarrollo guiado por especificaciones y TDD; pruebas unitarias, de integración y E2E con Playwright."
+        "Monorepo: API en NestJS 11 (JWT, Drizzle ORM, zod) y web en React 19 con TanStack Query.",
+        "Credenciales cifradas con rotación de llaves; specs y TDD con pruebas de integración y E2E."
       ]
     },
     {
