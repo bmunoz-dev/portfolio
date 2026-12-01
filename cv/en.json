@@ -18,18 +18,18 @@
     "education": "Education",
     "languages": "Languages"
   },
-  "profile": "Backend developer focused on APIs and data. I build with Node.js, NestJS and TypeScript on PostgreSQL, with automated tests and OpenAPI docs from the first endpoint. Today I fix bugs, build endpoints and run functional tests on Home Power Colombia's NestJS backend. I learn fast on my own, work well in teams and have led projects end to end.",
+  "profile": "Backend developer focused on APIs and data. I build with Node.js, NestJS and TypeScript on PostgreSQL, with automated tests and OpenAPI docs from the first endpoint. Today I maintain and extend Home Power Colombia's NestJS backend. I learn fast on my own, work well in teams and have led projects end to end.",
   "experience": [
     {
-      "role": "Software Development Apprentice",
+      "role": "Software Developer",
       "org": "Home Power Colombia SAS",
       "meta": "Medellín · on-site",
       "period": "Jul 2026 – present",
       "bullets": [
-        "Fix bugs in a NestJS and TypeScript backend.",
-        "Build new endpoints and adjust existing features.",
-        "Run functional (QA) tests and report the issues I find.",
-        "Work with Git, branches and pull requests within the team's workflow."
+        "Maintain and extend a NestJS and TypeScript backend.",
+        "Trace each bug to its root cause before fixing it.",
+        "Design and build new endpoints and adjust existing ones.",
+        "Test every change before shipping it through a pull request, with branches in the team's Git flow."
       ]
     }
   ],
@@ -75,7 +75,7 @@
     { "group": "Frontend", "items": "React, Next.js, Tailwind CSS" }
   ],
   "education": [
-    { "title": "Software Analysis and Development Technologist (ADSO)", "org": "SENA", "period": "2024 – Jan 2027", "note": "Internship phase since Jul 2026" },
+    { "title": "Software Analysis and Development Technologist (ADSO)", "org": "SENA", "period": "2024 – Jan 2027", "note": "Internship at Home Power Colombia, Jul 2026 – Jan 2027" },
     { "title": "Software Programming Technician", "org": "SENA" },
     { "title": "High school diploma" }
   ],

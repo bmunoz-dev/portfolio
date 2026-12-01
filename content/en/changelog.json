@@ -1,4 +1,4 @@
 [
-  { "version": "v1.0", "company": "Home Power Colombia SAS", "period": "Jul 2026–now", "summary": "Software development apprentice. I fix backend bugs in NestJS, build new endpoints and adjust existing features. I also run functional tests and report issues.", "impact": "New endpoints and fixes in the company's backend, shipped through pull requests." },
+  { "version": "v1.0", "company": "Home Power Colombia SAS", "period": "Jul 2026–now", "summary": "I maintain and extend a NestJS backend: I trace each bug to its cause, design the endpoints that are missing and test changes before shipping them.", "impact": "New endpoints and fixes in the company's backend, shipped through pull requests." },
   { "version": "v0.9", "company": "SENA", "period": "In progress", "summary": "Software Analysis and Development technology program (ADSO): requirements analysis, databases and software development. Now in the internship phase." }
 ]
