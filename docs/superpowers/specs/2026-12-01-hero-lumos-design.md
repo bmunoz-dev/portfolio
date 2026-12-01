@@ -122,7 +122,8 @@ Sigue la estructura de módulos de feature del repo (controller, service, dto, s
 - `200`: `{ section, lang, headline: [string, string], data: <objeto por sección>, updatedAt }`.
 - `400` si `lang` no es válido; `404` si la sección no existe; `429` con el límite global ya existente.
 - `Cache-Control: public, max-age=300`.
-- **Fuente de los datos:** archivos JSON de contenido dentro de `portfolio-api` (uno por idioma), validados al arrancar; si no validan, la app no arranca. Se sirven desde memoria. *(Decisión de Claude: no hace falta tabla ni migración para datos que cambian pocas veces, y así se editan como archivos, igual que el contenido del frontend.)*
+- **Fuente de los datos:** módulos TypeScript de contenido dentro de `portfolio-api` (`src/profile/content/es.ts` y `en.ts`), validados al arrancar (forma, largo de titulares y paridad entre idiomas); si no validan, la app no arranca. Se sirven desde memoria. *(Decisión de Claude: no hace falta tabla ni migración para datos que cambian pocas veces. Son TypeScript y no JSON porque así compilan a `dist` sin configurar copia de assets y quedan tipados.)*
+- Los errores salen con `Cache-Control: no-store`, y la ruta envía `Timing-Allow-Origin: *` para que el navegador pueda medir la latencia real desde otro origen.
 - Documentado en Swagger (`/docs`) como el resto, con tests unitarios del servicio y e2e del endpoint (incluidos 400 y 404).
 - Las rutas son en inglés, como `/status`, `/contact` y `/activity`; se muestran iguales en los dos idiomas. *(Decisión de Claude.)*
 
