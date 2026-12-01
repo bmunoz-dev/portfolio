@@ -1,8 +1,8 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it } from "vitest";
 import { gsap } from "@/motion/gsap";
-import { getDive } from "./diveStore";
-import { buildHeroDive, buildHeroEntrance, getHeroGlyphs } from "./heroTimeline";
+import { buildHeroEntrance, buildHeroScatter, getHeroGlyphs } from "./heroTimeline";
+import { getScatter } from "./scatterStore";
 
 const glyph = (c: string) =>
   c === " " ? '<span aria-hidden="true">\u00a0</span>' : `<span class="char">${c}</span>`;
@@ -41,97 +41,58 @@ afterEach(() => {
   document.body.innerHTML = "";
 });
 
-describe("buildHeroDive", () => {
-  const parts = (root: HTMLElement) => ({
-    code: root.querySelector<HTMLElement>("[data-xray-code]")!,
-    head: root.querySelector<HTMLElement>("[data-xray-head]")!,
-    surface: [...root.querySelectorAll<HTMLElement>("[data-hero-surface]")],
-    foot: root.querySelector<HTMLElement>("[data-hero-foot]")!,
-  });
-
+describe("buildHeroScatter", () => {
+  function stage(): HTMLElement {
+    const root = document.createElement("section");
+    root.innerHTML = `
+      <div data-hero-fade>prompt</div>
+      <div data-hero-fade>tabs</div>
+      <div data-hero-title><h1>BAYROL MUÑOZ</h1></div>
+      <div data-hero-fade>brief</div>`;
+    document.body.appendChild(root);
+    return root;
+  }
   function build(root: HTMLElement): gsap.core.Timeline {
     let tl!: gsap.core.Timeline;
     ctx = gsap.context(() => {
-      tl = buildHeroDive(root);
+      tl = buildHeroScatter(root);
     }, root);
     return tl;
   }
+  const opacity = (el: Element | null) => Number(gsap.getProperty(el, "opacity"));
 
-  it("publishes the dive from 0 to 1 across the whole timeline", () => {
-    const root = heroFixture();
-    const tl = build(root);
-    expect(tl.duration()).toBe(1);
-    tl.progress(0);
-    expect(getDive(root)).toBe(0);
-    tl.progress(0.5);
-    expect(getDive(root)).toBeCloseTo(0.5);
-    tl.progress(1);
-    expect(getDive(root)).toBe(1);
-    tl.progress(0);
-    expect(getDive(root)).toBe(0);
-  });
-
-  it("publishes the dive even when the timeline is moved without callbacks (a ScrollTrigger refresh)", () => {
-    const root = heroFixture();
+  it("publishes the scatter from 0 to 1 across the whole timeline, even when moved without callbacks", () => {
+    const root = stage();
     const tl = build(root);
     tl.progress(0.5, true);
-    expect(getDive(root)).toBeCloseTo(0.5);
-    tl.progress(0, true);
-    expect(getDive(root)).toBe(0);
+    expect(getScatter(root)).toBeCloseTo(0.5, 2);
+    tl.progress(1, true);
+    expect(getScatter(root)).toBe(1);
   });
 
-  it("at the end the code has drifted up 38vh, the outlined headline is gone and the surface is dimmed", () => {
-    const root = heroFixture();
-    const tl = build(root);
-    const { code, head, surface } = parts(root);
-    expect(surface.length).toBe(4);
-    tl.progress(1);
-    expect(Number(gsap.getProperty(code, "y"))).toBeCloseTo(-0.38 * window.innerHeight);
-    expect(Number(gsap.getProperty(head, "scale"))).toBeCloseTo(1.05);
-    expect(Number(gsap.getProperty(head, "y"))).toBeCloseTo(-36);
-    expect(Number(gsap.getProperty(head, "opacity"))).toBe(0);
-    for (const el of surface) expect(Number(gsap.getProperty(el, "opacity"))).toBeCloseTo(0.1);
+  it("at the end the headline has risen and faded, and the rest is gone", () => {
+    const root = stage();
+    build(root).progress(1);
+    const title = root.querySelector("[data-hero-title]");
+    expect(opacity(title)).toBe(0);
+    expect(Number(gsap.getProperty(title, "y"))).toBe(-80);
+    for (const el of root.querySelectorAll("[data-hero-fade]")) expect(opacity(el)).toBe(0);
   });
 
-  it("keeps each piece in its own stretch of the timeline", () => {
-    const root = heroFixture();
-    const tl = build(root);
-    const { head, surface } = parts(root);
-    tl.progress(0.2);
-    expect(Number(gsap.getProperty(head, "scale"))).toBe(1);
-    tl.progress(0.4);
-    expect(Number(gsap.getProperty(surface[0], "opacity"))).toBe(1);
-    tl.progress(0.55);
-    expect(Number(gsap.getProperty(head, "y"))).toBe(0);
-    tl.progress(0.72);
-    expect(Number(gsap.getProperty(head, "opacity"))).toBe(1);
-    expect(Number(gsap.getProperty(surface[0], "opacity"))).toBeCloseTo(0.1);
+  it("keeps the headline readable while the rest fades", () => {
+    const root = stage();
+    build(root).progress(0.45);
+    expect(opacity(root.querySelector("[data-hero-title]"))).toBe(1);
+    for (const el of root.querySelectorAll("[data-hero-fade]")) expect(opacity(el)).toBe(0);
   });
 
-  it("never touches the foot, whatever the scrub point", () => {
-    const root = heroFixture();
-    const tl = build(root);
-    const { foot } = parts(root);
-    for (let p = 0; p <= 1.0001; p += 0.05) {
-      tl.progress(Math.min(p, 1));
-      expect(foot.style.transform).toBe("");
-      expect(foot.style.opacity).toBe("");
-    }
-  });
-
-  it("leaves the dive at 0 and the styles clean when the context reverts", () => {
-    const root = heroFixture();
-    build(root).progress(0.6);
-    expect(getDive(root)).toBeGreaterThan(0);
+  it("gathers the cloud and clears the styles when the context reverts", () => {
+    const root = stage();
+    build(root).progress(0.8);
     ctx!.revert();
     ctx = undefined;
-    expect(getDive(root)).toBe(0);
-    const { code, head, surface } = parts(root);
-    for (const el of [code, head, ...surface]) {
-      expect(el.style.transform).toBe("");
-      expect(el.style.opacity).toBe("");
-    }
-    expect(getHeroGlyphs(root).length).toBe(19);
+    expect(getScatter(root)).toBe(0);
+    expect(root.querySelector<HTMLElement>("[data-hero-title]")!.style.opacity).toBe("");
   });
 });
 

@@ -64,12 +64,12 @@ for (const lang of ["es", "en"] as const) {
   });
 }
 
-test("nav shows the checking status and the hero foot is present", async ({ page }) => {
+test("the header shows the checking status, in full from 1100px up", async ({ page }) => {
   await page.route("**/status", () => {}); // never fulfil: stays in checking
   await page.goto("/es");
   await expect(page.locator("nav [data-status-dot]")).toBeAttached();
   await expect(page.locator("header")).toContainText("VERIFICANDO");
-  await expect(page.locator("[data-hero-foot] [data-status-foot]")).toHaveText("VERIFICANDO SISTEMAS…");
+  await expect(page.locator("header [data-status-foot]")).toHaveText("VERIFICANDO SISTEMAS…");
 });
 
 test("CV links resolve to a PDF in both locales", async ({ page, request }) => {
@@ -143,15 +143,13 @@ test("@mobile: holds up at 375px", async ({ page }) => {
     () => document.documentElement.scrollWidth - window.innerWidth,
   );
   expect(overflow).toBeLessThanOrEqual(0);
-  // The request bar, then the status line, then the headline; the route tabs scroll inside the bar, never the page.
-  const bar = (await page.locator("[data-wand-skip]").boundingBox())!;
+  // The route tabs, then the status line, then the headline; the tabs scroll inside their pill, never the page.
+  const tabs = (await page.getByRole("tablist").boundingBox())!;
   const status = (await page.locator("[data-hero-status]").boundingBox())!;
   const h1 = (await page.locator("h1").boundingBox())!;
-  const tabs = (await page.getByRole("tablist").boundingBox())!;
-  expect(status.y).toBeGreaterThanOrEqual(bar.y + bar.height);
+  expect(status.y).toBeGreaterThanOrEqual(tabs.y + tabs.height);
   expect(h1.y).toBeGreaterThanOrEqual(status.y + status.height);
-  expect(tabs.x + tabs.width).toBeLessThanOrEqual(bar.x + bar.width);
-  expect(bar.x + bar.width).toBeLessThanOrEqual(375);
+  expect(tabs.x + tabs.width).toBeLessThanOrEqual(375);
 });
 
 test("material is a matrix of where each technology was used, never for how long", async ({ page }) => {

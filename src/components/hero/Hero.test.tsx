@@ -9,6 +9,9 @@ import type { Dictionary } from "@/i18n/get-dictionary";
 import { PROFILE_SECTIONS, type HeroSectionView, type ProfileSection } from "@/lib/profile-sections";
 import { Hero } from "./Hero";
 
+// jsdom has no canvas: the point cloud is decorative, so it is left out of these tests (e2e covers it).
+vi.mock("@/motion/signal/SignalField", () => ({ SignalField: () => null }));
+
 const profileFixture: Profile = {
   fullName: "Bayrol Muñoz",
   displayName: "B. Muñoz",
@@ -29,10 +32,9 @@ const headlines: Record<ProfileSection, [string, string]> = {
 const fallback = Object.fromEntries(
   PROFILE_SECTIONS.map((s): [ProfileSection, HeroSectionView] => [s, { headline: headlines[s], data: { section: s } }]),
 ) as Record<ProfileSection, HeroSectionView>;
-const xray = Object.fromEntries(PROFILE_SECTIONS.map((s) => [s, `// ${s}`])) as Record<ProfileSection, string>;
 
 const hero = (dict: Dictionary = dictEn, lang: Locale = "en") => (
-  <Hero profile={profileFixture} dict={dict} lang={lang} fallback={fallback} xray={xray} />
+  <Hero profile={profileFixture} dict={dict} lang={lang} fallback={fallback} />
 );
 
 // The hero asks the API on mount; keep that request pending so every test sees the local view.
@@ -165,10 +167,11 @@ describe("Hero", () => {
     expect(whoami).toHaveFocus();
   });
 
-  it("points every tab at the headline it changes", () => {
+  it("points every tab at the headline and brief it changes", () => {
     const { container } = render(hero());
     const view = container.querySelector("#hero-route-view");
     expect(view?.querySelector("h1")).not.toBeNull();
+    expect(view?.querySelector("[data-hero-brief]")).not.toBeNull();
     for (const t of screen.getAllByRole("tab")) expect(t).toHaveAttribute("aria-controls", "hero-route-view");
   });
 
@@ -195,24 +198,57 @@ describe("Hero", () => {
     expect(noscript?.innerHTML).toContain("[data-hero-status]{display:none}");
   });
 
-  it("no longer renders the SPEC label", () => {
-    render(hero());
+  it("no longer renders the SPEC label, the wand or the hero foot", () => {
+    const { container } = render(hero());
     expect(screen.queryByText("MODEL")).toBeNull();
+    expect(container.querySelector("[data-wand]")).toBeNull();
+    expect(container.querySelector("[data-hero-foot]")).toBeNull();
   });
 
-  it("renders the availability pill and the CV link", () => {
-    render(hero());
-    expect(screen.getByText("AVAILABLE · REMOTE / HÍBRIDO")).toBeInTheDocument();
+  it("shows whoami's prompt, facts from its response, the tagline and both buttons", () => {
+    const data = { role: "Backend developer", city: "Medellín, CO", experience: "Home Power, since Jul 2026" };
+    const local = { ...fallback, whoami: { headline: headlines.whoami, data } };
+    const { container } = render(<Hero profile={profileFixture} dict={dictEn} lang="en" fallback={local} />);
+    expect(container.querySelector("[data-hero-prompt]")).toHaveTextContent(
+      `${dictEn.hero.copy.whoami.qStrong} ${dictEn.hero.copy.whoami.q}`,
+    );
+    const facts = container.querySelector("[data-hero-facts]");
+    expect(facts).toHaveTextContent("RoleBackend developer");
+    expect(facts).toHaveTextContent("Based inMedellín, CO");
+    expect(screen.getByText(profileFixture.tagline)).toBeInTheDocument();
+    const cta = screen.getByRole("link", { name: dictEn.hero.copy.whoami.cta });
+    expect(cta).toHaveAttribute("href", "#work");
     const cv = screen.getByRole("link", { name: /cv/i });
     expect(cv).toHaveAttribute("href", profileFixture.cvUrl);
     expect(cv).toHaveAttribute("data-cursor", "cv");
   });
 
-  it("renders the tagline and the hero foot with the checking status", () => {
+  it("changes the prompt, text, button and facts with the route", () => {
+    const local = {
+      ...fallback,
+      availability: { headline: headlines.availability, data: { available: true, modes: ["on-site", "hybrid"], city: "Medellín" } },
+    };
+    const { container } = render(<Hero profile={profileFixture} dict={dictEn} lang="en" fallback={local} />);
+    fireEvent.click(screen.getByRole("tab", { name: "/availability" }));
+    const copy = dictEn.hero.copy.availability;
+    expect(container.querySelector("[data-hero-prompt]")).toHaveTextContent(copy.qStrong);
+    expect(screen.getByText(copy.leadEm)).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: copy.cta })).toHaveAttribute("href", "#contact");
+    expect(container.querySelector("[data-hero-facts]")).toHaveTextContent("StatusAvailable");
+    expect(screen.queryByText(profileFixture.tagline)).toBeNull();
+    // The CV stays on every route.
+    expect(screen.getByRole("link", { name: /cv/i })).toHaveAttribute("href", profileFixture.cvUrl);
+  });
+
+  it("leaves the facts out when the response doesn't carry them", () => {
     const { container } = render(hero());
-    expect(screen.getByText(profileFixture.tagline)).toBeInTheDocument();
-    const foot = container.querySelector("[data-hero-foot]");
-    expect(foot).toHaveTextContent(/SYS\.TIME \d{4}\.\d{2}\.\d{2}/);
-    expect(container.querySelector("[data-status-foot]")).toHaveTextContent(dictEn.statusFoot.checking);
+    expect(container.querySelector("[data-hero-facts]")).toBeNull();
+  });
+
+  it("only fades a route in once the user picked it", () => {
+    const { container } = render(hero());
+    expect(container.querySelector("[data-swap]")).toBeNull();
+    fireEvent.click(screen.getByRole("tab", { name: "/stack" }));
+    expect(container.querySelectorAll("[data-swap]")).toHaveLength(2);
   });
 });

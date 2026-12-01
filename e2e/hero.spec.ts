@@ -1,23 +1,25 @@
 import { expect, test, type Page, type Route } from "@playwright/test";
 import hero from "../content/en/hero.json";
+import en from "../src/i18n/dictionaries/en.json";
 
 const HEADERS = { "access-control-allow-origin": "*", "content-type": "application/json" };
 
 /** The local copy of every route the mock answers with, unless a test says otherwise. */
-const LOCAL: Record<string, string[]> = {
-  whoami: hero.whoami.headline,
-  stack: hero.stack.headline,
-  availability: hero.availability.headline,
-  drops: ["Drops", "Shipped."],
+const LOCAL: Record<string, { headline: string[]; data: Record<string, unknown> }> = {
+  whoami: hero.whoami,
+  stack: hero.stack,
+  availability: hero.availability,
+  drops: { headline: ["Drops", "Shipped."], data: hero.drops.data },
 };
 
 function fulfil(route: Route, status: number, headline?: [string, string]) {
   const url = new URL(route.request().url());
   const section = url.pathname.split("/").at(-1)!;
   const lang = url.searchParams.get("lang") ?? "en";
+  const local = LOCAL[section];
   const body =
     status === 200
-      ? JSON.stringify({ section, lang, headline: headline ?? LOCAL[section], data: { section }, updatedAt: "2026-12-01T00:00:00.000Z" })
+      ? JSON.stringify({ section, lang, headline: headline ?? local.headline, data: local.data, updatedAt: "2026-12-01T00:00:00.000Z" })
       : "";
   return route.fulfill({ status, headers: HEADERS, body });
 }
@@ -33,20 +35,24 @@ const liveHeadline = (page: Page) => page.locator("[data-hero-headline-live]");
 /** The polite live region that announces a settled answer to a route the user picked. */
 const announcer = (page: Page) => page.locator("[data-hero-announce]");
 const tab = (page: Page, name: string) => page.getByRole("tab", { name: `/${name}` });
-const wand = (page: Page) => page.locator("[data-wand] svg");
-/** The wand itself, inside its SVG: in the pinned hero it fades as the hero descends, while the light's ring stays. */
-const wandBody = (page: Page) => page.locator("[data-wand] [data-wand-body]");
-/** The revealed layer: the element the wand writes its light into. */
-const xray = (page: Page) => page.locator('[data-hero] [style*="--lumos-r"]');
-const lumosRadius = (page: Page) =>
-  xray(page).evaluate((el) => parseFloat((el as HTMLElement).style.getPropertyValue("--lumos-r")));
-/** How far the light reaches past the stage's farthest corner from its origin (> 0: it covers the whole stage). */
-const lightPastFarthestCorner = (page: Page) =>
-  xray(page).evaluate((el) => {
-    const style = (el as HTMLElement).style;
-    const [x, y, r] = ["--lumos-x", "--lumos-y", "--lumos-r"].map((p) => parseFloat(style.getPropertyValue(p)));
-    const stage = el.closest("[data-hero]")!.getBoundingClientRect();
-    return r - Math.hypot(Math.max(x, stage.width - x), Math.max(y, stage.height - y));
+const signal = (page: Page) => page.locator("[data-hero] canvas[data-signal]");
+/** How many pixels of the point cloud are lit (a cheap fingerprint of the frame). */
+const litPixels = (page: Page) =>
+  signal(page).evaluate((c) => {
+    const canvas = c as HTMLCanvasElement;
+    const d = canvas.getContext("2d")!.getImageData(0, 0, canvas.width, canvas.height).data;
+    let n = 0;
+    for (let i = 3; i < d.length; i += 4) if (d[i] > 0) n++;
+    return n;
+  });
+/** A hash of the point cloud's pixels: two equal frames give the same number. */
+const frameHash = (page: Page) =>
+  signal(page).evaluate((c) => {
+    const canvas = c as HTMLCanvasElement;
+    const d = canvas.getContext("2d")!.getImageData(0, 0, canvas.width, canvas.height).data;
+    let h = 0;
+    for (let i = 0; i < d.length; i += 97) h = (h * 31 + d[i]) | 0;
+    return h;
   });
 
 // Every hero test runs against a mocked API: a real one on NEXT_PUBLIC_API_URL may or may not be up.
@@ -54,48 +60,64 @@ test.beforeEach(async ({ page }) => {
   await mockProfile(page);
 });
 
-test("desktop pins the hero for ~1.2 viewports then releases", async ({ page }) => {
+const opacityOf = (page: Page, selector: string) =>
+  page.locator(selector).first().evaluate((el) => Number(getComputedStyle(el).opacity));
+
+test("desktop pins the hero for one viewport, then releases into the drops", async ({ page }) => {
   await page.goto("/en");
   await expect(page.locator(".pin-spacer:has([data-hero])")).toHaveCount(1);
   const vh = page.viewportSize()!.height;
   await page.mouse.move(640, 300);
-  await page.mouse.wheel(0, vh * 1.4);
-  await page.waitForTimeout(800);
+  await page.mouse.wheel(0, vh * 1.3);
   await expect(page.locator("#work")).toBeInViewport();
 });
 
-test("mid-pin the light covers the hero with the foot readable above it, and closes on scroll back", async ({ page }) => {
+test("mid-pin the cloud scatters and the text fades, and it all comes back on scroll up", async ({ page }) => {
   await page.goto("/en");
   await expect(page.locator(".pin-spacer:has([data-hero])")).toHaveCount(1);
-  await expect(status(page)).toContainText("200 OK");
-  await expect(wandBody(page)).toHaveCSS("opacity", "1");
+  await expect.poll(() => litPixels(page), { timeout: 5000 }).toBeGreaterThan(500);
+  const gathered = await litPixels(page);
+  const vh = page.viewportSize()!.height;
+  await page.mouse.move(640, 300);
+  await page.mouse.wheel(0, vh * 0.7);
+  await expect.poll(() => opacityOf(page, "[data-hero-brief]"), { timeout: 5000 }).toBeLessThan(0.05);
+  await expect.poll(() => opacityOf(page, "[data-hero-title]"), { timeout: 5000 }).toBeLessThan(0.9);
+  // Still pinned: the hero fills the viewport while it scatters.
+  await expect(page.locator("[data-hero]")).toBeInViewport({ ratio: 0.9 });
+  // The points flew out past the frame's edges and faded: fewer of them are drawn.
+  await expect.poll(() => litPixels(page), { timeout: 5000 }).toBeLessThan(gathered);
+  await expect(page.getByRole("heading", { level: 1 })).toHaveAccessibleName(/Bayrol Muñoz/);
+
+  await page.mouse.wheel(0, -vh * 3);
+  await expect.poll(() => page.evaluate(() => window.scrollY), { timeout: 5000 }).toBe(0);
+  await expect.poll(() => opacityOf(page, "[data-hero-brief]"), { timeout: 5000 }).toBeGreaterThan(0.99);
+  await expect.poll(() => opacityOf(page, "[data-hero-title]"), { timeout: 5000 }).toBeGreaterThan(0.99);
+});
+
+test("narrowing to a phone layout half way down undoes the pin and the scatter", async ({ page }) => {
+  await page.goto("/en");
+  await expect(page.locator(".pin-spacer:has([data-hero])")).toHaveCount(1);
   const vh = page.viewportSize()!.height;
   await page.mouse.move(640, 300);
   await page.mouse.wheel(0, vh * 0.6);
-  // Half way down the pin the light has opened past the stage's farthest corner and the wand has faded.
-  await expect.poll(() => lightPastFarthestCorner(page), { timeout: 5000 }).toBeGreaterThan(0);
-  await expect(wandBody(page)).toHaveCSS("opacity", "0");
-  await expect(page.locator("[data-wand]")).toHaveAttribute("data-wand-hidden", "");
-  await expect(page.getByRole("heading", { level: 1 })).toHaveAccessibleName(/Bayrol Muñoz/);
-  await expect(page.locator("[data-hero-foot]")).toBeInViewport({ ratio: 1 });
-  await expect(page.locator("[data-status-foot]")).toBeVisible();
-  await expect(page.locator("[data-hero-foot]")).toHaveCSS("opacity", "1");
-
-  await page.mouse.wheel(0, -vh * 3);
-  await expect
-    .poll(() => page.evaluate(() => window.scrollY), { timeout: 5000 })
-    .toBe(0);
-  await expect.poll(() => lumosRadius(page), { timeout: 5000 }).toBeLessThan(300);
-  await expect(wandBody(page)).toHaveCSS("opacity", "1");
-  await expect(page.locator("[data-wand]")).not.toHaveAttribute("data-wand-hidden");
-  const surface = await page
-    .locator("[data-hero-surface]")
-    .evaluateAll((els) => els.map((el) => Number(getComputedStyle(el).opacity)));
-  expect(surface).toHaveLength(4);
-  for (const o of surface) expect(o).toBeGreaterThan(0.99);
+  await expect.poll(() => opacityOf(page, "[data-hero-brief]"), { timeout: 5000 }).toBeLessThan(0.5);
+  await page.setViewportSize({ width: 700, height: 720 });
+  await expect(page.locator(".pin-spacer:has([data-hero])")).toHaveCount(0);
+  expect(await opacityOf(page, "[data-hero-brief]")).toBe(1);
+  expect(await opacityOf(page, "[data-hero-title]")).toBe(1);
 });
 
-test("switching to /stack paints the API headline and a real 200", async ({ page }) => {
+test("the point cloud draws the route and spins once the reader moves", async ({ page }) => {
+  await page.goto("/en");
+  await expect(signal(page)).toHaveCount(1);
+  await expect.poll(() => litPixels(page), { timeout: 5000 }).toBeGreaterThan(500);
+  const first = await frameHash(page);
+  await page.mouse.move(400, 400);
+  await page.mouse.move(420, 380);
+  await expect.poll(() => frameHash(page), { timeout: 2000 }).not.toBe(first);
+});
+
+test("switching to /stack paints the API headline, a real 200 and the stack's brief", async ({ page }) => {
   await mockProfile(page, { section: "stack", headline: ["Mock", "Stack."] });
   await page.goto("/en");
   await tab(page, "stack").click();
@@ -103,7 +125,24 @@ test("switching to /stack paints the API headline and a real 200", async ({ page
   await expect(liveHeadline(page)).toHaveText("Mock Stack.");
   await expect(status(page)).toContainText("200 OK");
   await expect(status(page)).toContainText("ms");
-  await expect(announcer(page)).toHaveText(/^200 OK · (\d+ ms|cached) · application\/json$/);
+  await expect(announcer(page)).toHaveText(/^200 OK · (\d+ ms|cache) · application\/json$/);
+  await expect(page.locator("[data-hero-prompt]")).toContainText(en.hero.copy.stack.qStrong);
+  await expect(page.locator("[data-hero-facts]")).toContainText("TypeScript, SQL");
+  await expect(page.locator("[data-hero-cta]")).toHaveText(en.hero.copy.stack.cta);
+  await expect(page.locator("[data-hero-cta]")).toHaveAttribute("href", "#material");
+});
+
+test("every route has its own prompt, button and facts", async ({ page }) => {
+  await page.goto("/en");
+  const seen = new Set<string>();
+  for (const r of ["whoami", "stack", "availability", "drops"] as const) {
+    await tab(page, r).click();
+    await expect(page.locator("[data-hero-cta]")).toHaveText(en.hero.copy[r].cta);
+    await expect(page.locator("[data-hero-prompt]")).toContainText(en.hero.copy[r].qStrong);
+    await expect(page.locator("[data-hero-facts] dd")).toHaveCount(3);
+    seen.add((await page.locator("[data-hero-brief]").textContent()) ?? "");
+  }
+  expect(seen.size).toBe(4);
 });
 
 test("nothing is announced on page load, even once the first request settles", async ({ page }) => {
@@ -122,6 +161,8 @@ test("a 500 falls back to local data and says so", async ({ page }) => {
   await expect(status(page)).toContainText("local data");
   await expect(liveHeadline(page)).toHaveText(hero.stack.headline.join(" "));
   await expect(announcer(page)).toHaveText("500 · local data");
+  // The local copy still has the stack's facts.
+  await expect(page.locator("[data-hero-facts]")).toContainText("PostgreSQL");
 });
 
 test("a hanging API shows waking, then offline local data", async ({ page }) => {
@@ -139,80 +180,51 @@ test("a hanging API shows waking, then offline local data", async ({ page }) => 
 test.describe("without JavaScript", () => {
   test.use({ javaScriptEnabled: false });
 
-  test("the status line says offline local data instead of checking forever", async ({ page }) => {
+  test("the hero is complete and the status line says offline local data", async ({ page }) => {
     await page.goto("/en");
     await expect(page.locator("[data-hero-status-nojs]")).toBeVisible();
     await expect(page.locator("[data-hero-status-nojs]")).toHaveText("offline · local data");
     await expect(status(page)).toBeHidden();
+    await expect(page.locator("h1")).toHaveAccessibleName(/Bayrol Muñoz/);
+    await expect(page.locator("[data-hero-cta]")).toHaveText(en.hero.copy.whoami.cta);
+    await expect(page.locator("[data-hero-facts] dd")).toHaveCount(3);
   });
 });
 
-test("the largest contentful paint is never inside the revealed layer", async ({ page }) => {
+test("the largest contentful paint is text, never the point cloud", async ({ page }) => {
   await page.goto("/en");
-  // Let the wand mount and fade the layer in: a late LCP candidate would show up by then.
-  await expect(xray(page)).toHaveCSS("opacity", "1");
+  await expect.poll(() => litPixels(page), { timeout: 5000 }).toBeGreaterThan(500);
   await page.waitForTimeout(500);
   const lcp = await page.evaluate(
     () =>
-      new Promise<{ found: boolean; inXray: boolean; html: string }>((resolve) => {
+      new Promise<{ found: boolean; tag: string; html: string }>((resolve) => {
         new PerformanceObserver((list) => {
           const entry = list.getEntries().at(-1) as (PerformanceEntry & { element: Element | null }) | undefined;
           const el = entry?.element ?? null;
-          const layer = document.querySelector('[data-hero] [style*="--lumos-r"]');
-          resolve({ found: !!el, inXray: !!el && !!layer?.contains(el), html: el?.outerHTML.slice(0, 120) ?? "" });
+          resolve({ found: !!el, tag: el?.tagName ?? "", html: el?.outerHTML.slice(0, 120) ?? "" });
         }).observe({ type: "largest-contentful-paint", buffered: true });
       }),
   );
   expect(lcp.found, "an LCP entry with its element").toBe(true);
-  expect(lcp.inXray, `LCP element: ${lcp.html}`).toBe(false);
+  expect(lcp.tag, `LCP element: ${lcp.html}`).not.toBe("CANVAS");
 });
 
-test("after a route switch there is still one pin and the hero descends under the light", async ({ page }) => {
+test("the header shows Medellín's local time", async ({ page }) => {
   await page.goto("/en");
-  await expect(page.locator(".pin-spacer:has([data-hero])")).toHaveCount(1);
-  await tab(page, "stack").click();
-  await expect(status(page)).toContainText("200 OK");
-  await expect(liveHeadline(page)).toHaveText(hero.stack.headline.join(" "));
-  await expect(wandBody(page)).toHaveCSS("opacity", "1");
-  await expect(page.locator(".pin-spacer:has([data-hero])")).toHaveCount(1);
-
-  const vh = page.viewportSize()!.height;
-  await page.mouse.move(640, 400);
-  await page.mouse.wheel(0, vh * 0.6);
-  await expect.poll(() => lightPastFarthestCorner(page), { timeout: 5000 }).toBeGreaterThan(0);
-  await expect(wandBody(page)).toHaveCSS("opacity", "0");
-
-  await page.mouse.wheel(0, -vh * 3);
-  await expect
-    .poll(() => page.evaluate(() => window.scrollY), { timeout: 5000 })
-    .toBe(0);
-  await expect(wandBody(page)).toHaveCSS("opacity", "1", { timeout: 5000 });
-  await expect(page.locator(".pin-spacer:has([data-hero])")).toHaveCount(1);
+  await expect(page.locator("header [data-clock]")).toHaveText(/^\d{2}:\d{2}$/);
 });
 
-test("clicking the stage casts lumos maxima", async ({ page }) => {
-  await page.goto("/en");
-  await expect(wand(page)).toHaveCount(1);
-  // The layer starts transparent (so it is never the LCP element) and the wand fades it in.
-  await expect(xray(page)).toHaveCSS("opacity", "1");
-  const rest = await lumosRadius(page);
-  expect(rest).toBeLessThan(1000);
-  await page.locator("h1").click();
-  await expect.poll(() => lumosRadius(page), { timeout: 1200, intervals: [50] }).toBeGreaterThan(1000);
-});
-
-test("no pin and a still wand under reduced motion @reduced", async ({ page }) => {
+test("the point cloud holds still under reduced motion @reduced", async ({ page }) => {
   await page.goto("/en");
   await expect(page.locator("h1")).toBeVisible();
-  await expect(wand(page)).toHaveCount(1);
   await expect(page.locator(".pin-spacer")).toHaveCount(0);
-  const pose = () =>
-    wand(page).evaluate((svg) => [...svg.querySelectorAll("[transform]")].map((el) => el.getAttribute("transform")).join("|"));
-  // The first frame has been drawn once the wand is posed somewhere.
-  await expect.poll(pose).toMatch(/translate\(/);
-  const first = await pose();
+  await expect.poll(() => litPixels(page), { timeout: 5000 }).toBeGreaterThan(500);
+  const first = await frameHash(page);
   await page.waitForTimeout(500);
-  expect(await pose()).toBe(first);
+  expect(await frameHash(page)).toBe(first);
+  // A new route is one new still frame.
+  await tab(page, "stack").click();
+  await expect.poll(() => frameHash(page)).not.toBe(first);
 });
 
 test("no pin on phones, letters settle in place @mobile", async ({ page }) => {
@@ -224,58 +236,6 @@ test("no pin on phones, letters settle in place @mobile", async ({ page }) => {
     .locator("[data-kinetic] .char")
     .evaluateAll((els) => els.map((el) => Number(getComputedStyle(el).opacity)));
   for (const o of opacities) expect(o).toBeGreaterThan(0.99);
-});
-
-test("reverts the pin when the viewport narrows to the simplified mode, and pins again when it widens", async ({ page }) => {
-  await page.goto("/en");
-  await expect(page.locator(".pin-spacer:has([data-hero])")).toHaveCount(1);
-  await page.setViewportSize({ width: 700, height: 720 });
-  await expect(page.locator(".pin-spacer:has([data-hero])")).toHaveCount(0);
-  await expect(page.locator("[data-kinetic] .char")).toHaveCount(19);
-  await page.setViewportSize({ width: 1280, height: 720 });
-  await expect(page.locator(".pin-spacer:has([data-hero])")).toHaveCount(1);
-  await expect(page.locator("[data-kinetic] .char")).toHaveCount(19);
-});
-
-test("narrowing to the simplified mode half way down undoes the descent", async ({ page }) => {
-  await page.goto("/en");
-  await expect(page.locator(".pin-spacer:has([data-hero])")).toHaveCount(1);
-  const vh = page.viewportSize()!.height;
-  await page.mouse.move(640, 300);
-  await page.mouse.wheel(0, vh * 0.6);
-  await expect(wandBody(page)).toHaveCSS("opacity", "0", { timeout: 5000 });
-  await page.setViewportSize({ width: 700, height: 720 });
-  await expect(page.locator(".pin-spacer:has([data-hero])")).toHaveCount(0);
-  await expect(wandBody(page)).toHaveCSS("opacity", "1");
-  await expect(page.locator("[data-lumos-ring]")).toHaveAttribute("opacity", "0");
-  const surface = await page
-    .locator("[data-hero-surface]")
-    .evaluateAll((els) => els.map((el) => getComputedStyle(el).opacity));
-  expect(surface).toEqual(["1", "1", "1", "1"]);
-});
-
-test("resizing the window deep in the descent keeps the light over the whole hero", async ({ page }) => {
-  await page.goto("/en");
-  await expect(page.locator(".pin-spacer:has([data-hero])")).toHaveCount(1);
-  const vh = page.viewportSize()!.height;
-  await page.mouse.move(640, 300);
-  await page.mouse.wheel(0, vh * 0.9);
-  await expect.poll(() => lightPastFarthestCorner(page), { timeout: 5000 }).toBeGreaterThan(0);
-  await page.setViewportSize({ width: 1600, height: 1000 });
-  await expect.poll(() => lightPastFarthestCorner(page), { timeout: 5000 }).toBeGreaterThan(0);
-});
-
-test("reloading half way down the pin restores the descent to match the scroll", async ({ page }) => {
-  await page.goto("/en");
-  await expect(page.locator(".pin-spacer:has([data-hero])")).toHaveCount(1);
-  const vh = page.viewportSize()!.height;
-  await page.mouse.move(640, 300);
-  await page.mouse.wheel(0, vh * 0.75);
-  await expect(wandBody(page)).toHaveCSS("opacity", "0", { timeout: 5000 });
-  await page.waitForTimeout(800);
-  await page.reload();
-  await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(vh * 0.5);
-  await expect.poll(() => lightPastFarthestCorner(page), { timeout: 5000 }).toBeGreaterThan(0);
-  await expect(wandBody(page)).toHaveCSS("opacity", "0");
-  await expect(page.locator("[data-wand]")).toHaveAttribute("data-wand-hidden", "");
+  const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+  expect(overflow).toBeLessThanOrEqual(0);
 });

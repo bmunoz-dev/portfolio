@@ -4,7 +4,15 @@
     "experience": "Experiencia",
     "about": "Sobre mí",
     "contact": "Contacto",
-    "label": "Principal"
+    "label": "Principal",
+    "meta": {
+      "currently": "Ahora",
+      "currentlyValue": "Desarrollador backend, Home Power",
+      "basedIn": "Desde",
+      "basedInValue": "Medellín, CO",
+      "status": "Estado",
+      "navigation": "Navegación"
+    }
   },
   "cursor": {
     "scroll": "DESLIZA",
@@ -30,11 +38,6 @@
     "role": "desarrollador backend",
     "dropsMore": "+{n} drops.",
     "routes": "Rutas de la API",
-    "lumos": {
-      "hint": "lumos · clic para ver todo",
-      "hintTouch": "lumos · toca para ver todo",
-      "maxima": "lumos maxima"
-    },
     "status": {
       "checking": "verificando",
       "sending": "enviando",
@@ -43,6 +46,49 @@
       "tooMany": "demasiadas peticiones",
       "local": "datos locales",
       "offline": "sin conexión"
+    },
+    "cv": "Descargar CV",
+    "index": "/{n} de {total} · {route}",
+    "copy": {
+      "whoami": {
+        "qStrong": "Quién responde.",
+        "q": "Un desarrollador backend que empieza por los datos.",
+        "cta": "Ver el trabajo"
+      },
+      "stack": {
+        "qStrong": "Sobre qué corre.",
+        "q": "Mi base de hoy, no mi límite.",
+        "lead": "Si el modelo está bien, la API casi se diseña sola.",
+        "leadEm": "Endpoints y módulos en NestJS; esquemas, migraciones y triggers en PostgreSQL.",
+        "cta": "Ver el stack completo"
+      },
+      "availability": {
+        "qStrong": "Dónde y cómo.",
+        "q": "Disponible ya, desde Medellín.",
+        "lead": "Abierto a roles backend presenciales e híbridos.",
+        "leadEm": "Tu mensaje pasa por POST /contact, la misma API que sirve esta página.",
+        "cta": "Escríbeme"
+      },
+      "drops": {
+        "qStrong": "Lo que salió.",
+        "q": "Tres proyectos, cada uno con su problema y sus números.",
+        "lead": "Nexus Soft aísla los datos de cada agencia de viajes con RLS en PostgreSQL.",
+        "leadEm": "andERP lleva egresos y honorarios; este sitio corre sobre su propia API en NestJS.",
+        "cta": "Leer los casos"
+      }
+    },
+    "facts": {
+      "role": "Rol",
+      "city": "Desde",
+      "experience": "Ahora",
+      "languages": "Lenguajes",
+      "data": "Datos",
+      "testing": "Pruebas",
+      "available": "Estado",
+      "availableYes": "Disponible",
+      "availableNo": "No disponible",
+      "modes": "Modalidad",
+      "place": "Ciudad"
     }
   },
   "statusFoot": {

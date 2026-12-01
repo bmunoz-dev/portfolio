@@ -1,140 +1,91 @@
-/* Mobile-first stacked layout; from 768px up the hero follows variant D of
-   docs/superpowers/specs/assets/hero-proposals.html: the request bar across the top, the status line under it,
-   the headline centred in the space left over, tagline and CTA below, the foot last. Small text is sized in --su,
-   so it follows the page's type scale (1.2× at 1920, see tokens.css). The rows are named so the revealed layer
-   (XrayLayer) can span them all as a subgrid and put its headline copy exactly over the real one. */
+/* The "Señal" hero (docs/superpowers/specs/2026-12-01-hero-signal-design.md, preview assets/hero-directions.html#d4).
+   A frame with two diagonal cuts holds the point cloud; over it a grid puts the prompt and status top left, the
+   route tabs top right, the headline bottom left and the brief bottom right. Phones stack it all in one column.
+   Small text is sized in --su from 768px up, so it follows the page's type scale (1.2× at 1920, see tokens.css). */
 
 .hero {
-  --hero-pt: 12px;
-  --hero-pb: 18px;
   position: relative;
-  overflow: hidden;
+  padding: 12px var(--gutter) var(--gutter);
+}
+
+.frame {
+  --cut: 22px;
+  --pad: 20px;
+  position: relative;
+  isolation: isolate;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  grid-template-areas: "req" "status" "title" "bottom" "foot";
-  gap: 18px;
-  padding: var(--hero-pt) var(--gutter) var(--hero-pb);
+  grid-template-areas: "tabs" "top" "space" "view";
+  grid-template-rows: auto auto minmax(300px, 42svh) auto;
+  gap: 16px;
+  padding: calc(var(--cut) + 14px) var(--pad) var(--pad);
 }
 
-/* With a fine pointer the wand is the cursor; controls keep their own. */
-@media (hover: hover) and (pointer: fine) {
-  .hero {
-    cursor: crosshair;
-  }
+/* The 1px frame with its two cuts: a light shape with a dark copy 1px inside it. */
+.frame::before,
+.frame::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  clip-path: polygon(
+    0 0,
+    38% 0,
+    calc(38% + var(--cut)) var(--cut),
+    100% var(--cut),
+    100% calc(100% - var(--cut)),
+    calc(62% + var(--cut)) calc(100% - var(--cut)),
+    62% 100%,
+    0 100%
+  );
 }
 
-/* ---------- Request bar ---------- */
-
-.req {
-  grid-area: req;
-  display: flex;
-  align-items: stretch;
-  min-width: 0;
-  min-height: 46px;
-  border: 1px solid var(--line);
-  background: #0e0e11;
-  font-family: var(--font-mono);
-  font-size: 13px;
-  position: relative;
-  z-index: 2;
+.frame::before {
+  background: #26262c;
 }
 
-.verb {
-  display: flex;
-  align-items: center;
-  padding: 0 14px;
-  color: var(--bg);
-  background: var(--ink);
+.frame::after {
+  inset: 1px;
+  background: #050506;
+}
+
+.signal {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+/* ---------- Top: prompt and status ---------- */
+
+.top {
+  grid-area: top;
+  display: grid;
+  gap: 10px;
+  align-content: start;
+  max-width: 420px;
+}
+
+.prompt {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.55;
+  color: var(--ink-2);
+}
+
+.prompt b {
   font-weight: 500;
-  letter-spacing: 0.08em;
-}
-
-/* Phones keep only GET and the routes; the URL comes back from 768px up. */
-.url {
-  display: none;
-}
-
-/* Dimmed against the host, but still 4.5:1 on the bar (--ink-3 is only 3.8:1 there). */
-.scheme {
-  color: var(--ink-2);
-}
-
-.route {
-  font-weight: 400;
-  color: var(--acc-2);
-}
-
-.caret {
-  display: inline-block;
-  width: 0.55em;
-  height: 1.25em;
-  margin-left: 2px;
-  vertical-align: -0.25em;
-  background: var(--acc);
-  animation: blink 1s steps(1) infinite;
-}
-
-@keyframes blink {
-  50% {
-    opacity: 0;
-  }
-}
-
-/* The tabs scroll sideways on narrow screens, without a visible bar. */
-.routes {
-  display: flex;
-  flex: 1;
-  min-width: 0;
-  overflow-x: auto;
-  scrollbar-width: none;
-  border-left: 1px solid var(--line);
-}
-
-.routes::-webkit-scrollbar {
-  display: none;
-}
-
-.routes button {
-  flex: none;
-  padding: 0 12px;
-  border: 0;
-  border-right: 1px solid var(--rule);
-  background: none;
-  color: var(--ink-2);
-  font: inherit;
-  cursor: pointer;
-  transition:
-    color 0.15s ease,
-    background 0.15s ease;
-}
-
-.routes button:hover {
   color: var(--ink);
-  background: #16161b;
 }
-
-.routes button[aria-selected="true"] {
-  color: var(--ink);
-  background: #1a1624;
-  box-shadow: inset 0 -2px 0 var(--acc);
-}
-
-/* Inside the scrolling strip an outside ring would be clipped. */
-.routes button:focus-visible {
-  outline-offset: -3px;
-}
-
-/* ---------- Status line ---------- */
 
 .status {
-  grid-area: status;
   margin: 0;
   min-height: 18px;
   font-family: var(--font-mono);
   font-size: 12px;
   color: var(--ink-2);
-  position: relative;
-  z-index: 2;
 }
 
 .code {
@@ -164,18 +115,77 @@
   box-shadow: inset 0 0 0 1.5px var(--ink-2);
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .caret,
-  .status[data-tone="wait"] .code::before {
-    animation: none;
+@keyframes blink {
+  50% {
+    opacity: 0;
   }
 }
 
-/* ---------- Headline ---------- */
+/* ---------- Route tabs ---------- */
+
+.tabs {
+  grid-area: tabs;
+  justify-self: start;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.routes {
+  display: flex;
+  gap: 2px;
+  max-width: 100%;
+  padding: 3px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: #0b0b0d;
+}
+
+.routes::-webkit-scrollbar {
+  display: none;
+}
+
+.routes button {
+  flex: none;
+  min-height: 38px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  color: var(--ink-2);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  cursor: pointer;
+  transition:
+    color 0.2s ease,
+    background 0.2s ease;
+}
+
+.routes button:hover {
+  color: var(--ink);
+}
+
+.routes button[aria-selected="true"] {
+  background: var(--ink);
+  color: #0a0a0c;
+}
+
+/* Inside the scrolling strip an outside ring would be clipped. */
+.routes button:focus-visible {
+  outline-offset: -3px;
+}
+
+/* ---------- Headline and brief ---------- */
+
+.view {
+  grid-area: view;
+  display: grid;
+  gap: 22px;
+  align-items: end;
+}
 
 .title {
-  grid-area: title;
-  position: relative;
   min-width: 0;
 }
 
@@ -183,13 +193,11 @@
   margin: 0;
   font-family: var(--font-display);
   font-weight: 400;
-  font-size: 14vw;
+  font-size: 15vw;
   line-height: 0.86;
   letter-spacing: -0.005em;
   text-transform: uppercase;
   color: var(--ink);
-  position: relative;
-  z-index: 1;
 }
 
 .line {
@@ -198,8 +206,7 @@
   white-space: nowrap;
 }
 
-/* Outline only; the glow sits on the stroke via drop-shadow, never text-shadow. The glow lives on each letter
-   so it moves with the glyph in the entrance stagger. */
+/* Outline only; the glow sits on each letter via drop-shadow, so it moves with the glyph in the entrance. */
 .outline {
   color: transparent;
   -webkit-text-stroke: max(1.5px, 0.01em) var(--acc);
@@ -209,7 +216,7 @@
   filter: drop-shadow(0 0 10px #9b6bff66);
 }
 
-/* Letter boxes: transforms need one (the entrance stagger nudges and tilts every letter). */
+/* Letter boxes: transforms need one (the entrance nudges and tilts every letter). */
 .headline :global(.char) {
   display: inline-block;
 }
@@ -227,321 +234,218 @@
   filter: none;
 }
 
-.scan {
-  position: absolute;
-  left: calc(-1 * var(--gutter));
-  right: calc(-1 * var(--gutter));
-  bottom: 4%;
-  height: 1px;
-  background: linear-gradient(90deg, transparent 0%, transparent 35%, #b28cff 75%, transparent 100%);
-  box-shadow: 0 0 8px var(--acc);
-  pointer-events: none;
-}
-
-/* ---------- Revealed layer (under the wand's light) ---------- */
-
-/* Registered and not inherited: the wand writes them every frame on .xray, and only .xray restyles. */
-@property --lumos-x {
-  syntax: "<length>";
-  inherits: false;
-  initial-value: 0px;
-}
-
-@property --lumos-y {
-  syntax: "<length>";
-  inherits: false;
-  initial-value: 0px;
-}
-
-@property --lumos-r {
-  syntax: "<length>";
-  inherits: false;
-  initial-value: 0px;
-}
-
-/* Where the light's mask is still solid and where it is half way out, as a share of the radius. The wand moves them
-   out to a narrow soft edge (the ring's) while the pinned hero descends, so the open light covers the whole stage. */
-@property --lumos-core {
-  syntax: "<percentage>";
-  inherits: false;
-  initial-value: 30%;
-}
-
-@property --lumos-mid {
-  syntax: "<percentage>";
-  inherits: false;
-  initial-value: 62%;
-}
-
-/* Covers the whole stage (the negative margins undo the hero's padding, the padding puts it back for the subgrid's
-   items), above the headline and below the bar, tagline and foot. Its mask is the wand's light; with no light yet
-   (no JS, or before the wand loads) the circle has no radius and nothing shows. It also starts transparent, and the
-   wand fades it in: a masked layer still counts for Largest Contentful Paint, and its code block would outrank the
-   headline; an element first painted at opacity 0 does not. */
-.xray {
-  --lumos-x: -9999px;
-  --lumos-y: -9999px;
-  --lumos-r: 0px;
-  --lumos-core: 30%;
-  --lumos-mid: 62%;
-  grid-row: req-start / foot-end;
-  grid-column: 1;
-  display: grid;
-  grid-template-rows: subgrid;
-  grid-template-columns: subgrid;
-  margin: calc(-1 * var(--hero-pt)) calc(-1 * var(--gutter)) calc(-1 * var(--hero-pb));
-  padding: var(--hero-pt) var(--gutter) var(--hero-pb);
+.brief {
   position: relative;
-  z-index: 1;
-  overflow: hidden;
-  pointer-events: none;
-  background-color: #0d0b14;
-  background-image:
-    linear-gradient(#9b6bff12 1px, transparent 1px), linear-gradient(90deg, #9b6bff12 1px, transparent 1px);
-  background-size: 20px 20px;
-  -webkit-mask-image: radial-gradient(
-    circle var(--lumos-r) at var(--lumos-x) var(--lumos-y),
-    #000 var(--lumos-core),
-    rgba(0, 0, 0, 0.55) var(--lumos-mid),
-    transparent 100%
-  );
-  mask-image: radial-gradient(
-    circle var(--lumos-r) at var(--lumos-x) var(--lumos-y),
-    #000 var(--lumos-core),
-    rgba(0, 0, 0, 0.55) var(--lumos-mid),
-    transparent 100%
-  );
-  opacity: 0;
-  transition: opacity 0.2s ease;
-}
-
-/* The code and the response body, centred on the stage behind the headline copy. Centred with auto margins, not a
-   transform: the pinned hero's descent moves it with one (buildHeroDive). */
-.xcode {
-  position: absolute;
-  inset: 0;
-  height: fit-content;
-  max-height: 100%;
-  margin: auto 0;
-  padding: 22px var(--gutter);
-  overflow: hidden;
-  font-family: var(--font-mono);
-  font-size: 12px;
-  line-height: 1.7;
-  color: #76679e;
-  /* Long lines wrap inside their column instead of running into the next one. */
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
-  columns: 3 360px;
-  column-gap: 40px;
-}
-
-.xkey {
-  color: var(--acc-2);
-  font-weight: 500;
-}
-
-.xval {
-  color: #a593d6;
-}
-
-.xtitle {
-  grid-area: title;
   min-width: 0;
-  position: relative;
 }
 
-/* The headline as a wireframe: every letter outlined in lavender, the dot too. */
-.xhead {
-  color: transparent;
-  -webkit-text-stroke: 1px var(--acc-2);
-}
-
-.xline {
-  position: relative;
-}
-
-.xline::before,
-.xline::after {
+/* A soft dark pool under the brief, so the point cloud never runs through its text. */
+.brief::before {
   content: "";
   position: absolute;
-  left: -0.2em;
-  right: -0.2em;
+  inset: -32px -24px;
+  z-index: -1;
+  background: radial-gradient(closest-side, rgba(5, 5, 6, 0.92), rgba(5, 5, 6, 0.7) 60%, rgba(5, 5, 6, 0));
+  pointer-events: none;
 }
 
-.xline::before {
-  top: 0.07em;
-  border-top: 1px dashed #9b6bff55;
-}
-
-.xline::after {
-  bottom: 0.07em;
-  border-bottom: 1px dashed #9b6bff99;
-}
-
-/* Letter boxes like the real headline's, so both get the same (unkerned) spacing. */
-.xchar {
-  display: inline-block;
-}
-
-/* ---------- Tagline, availability pill + CV button ---------- */
-
-.bottom {
-  grid-area: bottom;
-  display: flex;
-  flex-direction: column;
-  gap: 18px;
-  position: relative;
-  z-index: 2;
-}
-
-.sub {
-  margin: 0;
-  font-size: 15px;
-  color: var(--ink-2);
-  max-width: 460px;
-  line-height: 1.55;
-}
-
-.cta {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
+.facts {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin: 0 0 16px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--rule);
   font-family: var(--font-mono);
+  font-size: 11px;
+  line-height: 1.5;
 }
 
-.pill,
-.cv {
-  padding: 9px 16px;
-  font-size: 12px;
-  letter-spacing: 0.14em;
+.facts dt {
+  color: var(--ink-label);
 }
 
-.pill {
-  background: transparent;
-  border: 1.5px solid var(--acc);
-  color: var(--acc-2);
-  font-weight: 500;
-  box-shadow:
-    0 0 8px #9b6bff40,
-    inset 0 0 6px #9b6bff26;
-  text-shadow: 0 0 6px #9b6bff59;
+.facts dd {
+  margin: 0;
+  color: var(--ink);
+  overflow-wrap: anywhere;
 }
 
-.cv {
-  border: 1px solid var(--line);
-  color: #c8c8cc;
-  transition:
-    border-color 0.15s ease,
-    color 0.15s ease;
+.lead {
+  margin: 0 0 16px;
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--ink-2);
 }
 
-.cv:hover {
-  border-color: var(--ink-2);
+.lead em {
+  font-style: normal;
   color: var(--ink);
 }
 
-.foot {
-  grid-area: foot;
-  position: relative;
-  z-index: 4; /* above the revealed layer and the wand's ring (Lumos.module.css): the live status stays readable */
+.actions {
   display: flex;
-  justify-content: space-between;
-  gap: 16px;
-  font-family: var(--font-mono);
-  font-size: 10px;
-  color: var(--ink-foot);
-  letter-spacing: 0.15em;
+  flex-wrap: wrap;
+  gap: 10px;
 }
 
-/* From 768px up: a viewport-tall grid under the fixed nav. The headline row takes the spare height. */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 18px;
+  border: 1px solid var(--line);
+  background: #0c0c0e;
+  color: #c8c8cc;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  transition:
+    transform 0.15s ease,
+    border-color 0.2s ease,
+    color 0.2s ease;
+}
+
+.btn:hover {
+  transform: translateY(-2px);
+  border-color: var(--ink-3);
+  color: var(--ink);
+}
+
+.btn:active {
+  transform: translateY(0) scale(0.98);
+}
+
+.primary {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: #0a0a0c;
+}
+
+.primary:hover {
+  color: #0a0a0c;
+  border-color: var(--ink);
+}
+
+.index {
+  display: none;
+  margin: 18px 0 0;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--ink-label);
+}
+
+/* A route the user picked fades in (never the first paint, which is the LCP). */
+.prompt[data-swap],
+.briefBody[data-swap] {
+  animation: swap-in 0.32s ease both;
+}
+
+@keyframes swap-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .prompt[data-swap],
+  .briefBody[data-swap],
+  .status[data-tone="wait"] .code::before {
+    animation: none;
+  }
+
+  .btn {
+    transition: none;
+  }
+}
+
+/* ---------- From 768px up: one viewport-tall frame under the fixed nav ---------- */
+
+/* Same conditions as the `full` motion mode: the hero is pinned, so it is exactly one viewport tall. Decided in CSS,
+   not after hydration, so the pin-spacer that follows lands below the fold with no visible shift. */
+@media (min-width: 768px) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .hero {
+    height: 100svh;
+  }
+
+  .frame {
+    height: 100%;
+    min-height: 0;
+  }
+}
+
 @media (min-width: 768px) {
   .hero {
-    --hero-pt: calc(var(--nav-h) + 24 * var(--su));
-    --hero-pb: calc(18 * var(--su));
-    grid-template-rows: auto auto 1fr auto auto;
+    padding: calc(var(--nav-h) + 14 * var(--su)) var(--gutter) var(--gutter);
+  }
+
+  .frame {
+    --cut: calc(22 * var(--su));
+    --pad: calc(28 * var(--su));
+    min-height: calc(100svh - var(--nav-h) - 14 * var(--su) - var(--gutter));
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      "top tabs"
+      "space space"
+      "view view";
+    grid-template-rows: auto 1fr auto;
     gap: calc(16 * var(--su));
-    min-height: 100svh;
+    padding: calc(var(--cut) + 8 * var(--su)) var(--pad) calc(var(--cut) + 8 * var(--su));
   }
 
-  .req {
-    min-height: calc(54 * var(--su));
-    font-size: calc(14 * var(--su));
+  .top {
+    max-width: calc(440 * var(--su));
   }
 
-  .verb {
-    padding: 0 calc(18 * var(--su));
-  }
-
-  .url {
-    display: flex;
-    align-items: center;
-    flex: 1;
-    min-width: 0;
-    padding: 0 calc(16 * var(--su));
-    overflow: hidden;
-    white-space: nowrap;
-    color: var(--ink);
-  }
-
-  .routes {
-    flex: none;
-  }
-
-  .routes button {
-    padding: 0 calc(16 * var(--su));
-    font-size: calc(13 * var(--su));
+  .prompt {
+    font-size: calc(15 * var(--su));
   }
 
   .status {
     font-size: calc(12 * var(--su));
   }
 
-  .title,
-  .xtitle {
-    align-self: center;
+  .tabs {
+    justify-self: end;
+    align-self: start;
   }
 
-  .xcode {
+  .routes button {
+    min-height: calc(36 * var(--su));
+    padding: 0 calc(14 * var(--su));
     font-size: calc(12 * var(--su));
+  }
+
+  .view {
+    grid-template-columns: minmax(0, 1fr) min(calc(440 * var(--su)), 36%);
+    gap: calc(32 * var(--su));
   }
 
   .headline {
-    font-size: min(15vw, 30svh);
+    font-size: min(9.4vw, 17svh);
   }
 
-  .bottom {
-    flex-direction: row;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    align-items: flex-end;
-    gap: calc(24 * var(--su));
+  .facts {
+    gap: calc(18 * var(--su));
+    font-size: calc(11 * var(--su));
+    margin-bottom: calc(20 * var(--su));
   }
 
-  .sub {
-    max-width: calc(460 * var(--su));
-    font-size: calc(15 * var(--su));
+  .lead {
+    font-size: calc(17 * var(--su));
+    margin-bottom: calc(18 * var(--su));
   }
 
-  .cta {
-    gap: calc(10 * var(--su));
-  }
-
-  .pill,
-  .cv {
-    padding: calc(9 * var(--su)) calc(16 * var(--su));
+  .btn {
+    padding: 0 calc(18 * var(--su));
     font-size: calc(12 * var(--su));
   }
 
-  .foot {
-    font-size: calc(10 * var(--su));
-  }
-}
-
-/* Same conditions as the `full` motion mode: the hero is pinned, so it is exactly one viewport tall. Decided in
-   CSS, not after hydration, so the pin-spacer that follows lands below the fold with no visible shift. */
-@media (min-width: 768px) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
-  .hero {
-    height: 100svh;
+  .index {
+    display: block;
+    font-size: calc(11 * var(--su));
   }
 }
