@@ -1,153 +1,251 @@
-/* Mobile-first flow layout; from 768px up the hero reproduces the absolute
-   composition of docs/superpowers/specs/assets/hero-mockup.html. */
+/* Mobile-first flow layout; from 768px up the hero follows variant D of
+   docs/superpowers/specs/assets/hero-proposals.html: the request bar across the top, the status line under it,
+   the headline centred in the space left over, tagline and CTA below, the foot last. Small text is sized in --su,
+   so it follows the page's type scale (1.2× at 1920, see tokens.css). */
 
 .hero {
   position: relative;
   overflow: hidden;
   display: flex;
   flex-direction: column;
-  gap: 22px;
-  padding: 12px 16px 18px;
+  gap: 18px;
+  padding: 12px var(--gutter) 18px;
 }
+
+/* ---------- Request bar ---------- */
+
+.req {
+  display: flex;
+  align-items: stretch;
+  min-width: 0;
+  min-height: 46px;
+  border: 1px solid var(--line);
+  background: #0e0e11;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  position: relative;
+  z-index: 2;
+}
+
+.verb {
+  display: flex;
+  align-items: center;
+  padding: 0 14px;
+  color: var(--bg);
+  background: var(--ink);
+  font-weight: 500;
+  letter-spacing: 0.08em;
+}
+
+/* Phones keep only GET and the routes; the URL comes back from 768px up. */
+.url {
+  display: none;
+}
+
+.scheme {
+  color: var(--ink-3);
+}
+
+.route {
+  font-weight: 400;
+  color: var(--acc-2);
+}
+
+.caret {
+  display: inline-block;
+  width: 0.55em;
+  height: 1.25em;
+  margin-left: 2px;
+  vertical-align: -0.25em;
+  background: var(--acc);
+  animation: blink 1s steps(1) infinite;
+}
+
+@keyframes blink {
+  50% {
+    opacity: 0;
+  }
+}
+
+/* The tabs scroll sideways on narrow screens, without a visible bar. */
+.routes {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+  border-left: 1px solid var(--line);
+}
+
+.routes::-webkit-scrollbar {
+  display: none;
+}
+
+.routes button {
+  flex: none;
+  padding: 0 12px;
+  border: 0;
+  border-right: 1px solid var(--rule);
+  background: none;
+  color: var(--ink-2);
+  font: inherit;
+  cursor: pointer;
+  transition:
+    color 0.15s ease,
+    background 0.15s ease;
+}
+
+.routes button:hover {
+  color: var(--ink);
+  background: #16161b;
+}
+
+.routes button[aria-selected="true"] {
+  color: var(--ink);
+  background: #1a1624;
+  box-shadow: inset 0 -2px 0 var(--acc);
+}
+
+/* Inside the scrolling strip an outside ring would be clipped. */
+.routes button:focus-visible {
+  outline-offset: -3px;
+}
+
+/* ---------- Status line ---------- */
+
+.status {
+  margin: 0;
+  min-height: 18px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--ink-2);
+  position: relative;
+  z-index: 2;
+}
+
+.code {
+  color: var(--ink);
+}
+
+.code::before {
+  content: "";
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  margin-right: 8px;
+  border-radius: 50%;
+  background: var(--acc);
+  box-shadow: 0 0 8px var(--acc);
+}
+
+.status[data-tone="wait"] .code::before {
+  background: var(--ink-3);
+  box-shadow: none;
+  animation: blink 0.5s steps(1) infinite;
+}
+
+/* Local data: a hollow dot, so it never reads as the live one. */
+.status[data-tone="local"] .code::before {
+  background: transparent;
+  box-shadow: inset 0 0 0 1.5px var(--ink-2);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .caret,
+  .status[data-tone="wait"] .code::before {
+    animation: none;
+  }
+}
+
+/* ---------- Headline ---------- */
 
 .title {
   position: relative;
+  min-width: 0;
 }
 
 .headline {
   margin: 0;
   font-family: var(--font-display);
   font-weight: 400;
-  font-size: clamp(96px, 30vw, 150px);
+  font-size: 14vw;
   line-height: 0.86;
-  letter-spacing: -0.01em;
+  letter-spacing: -0.005em;
   text-transform: uppercase;
   color: var(--ink);
   position: relative;
   z-index: 1;
 }
 
-/* Outline only; the glow sits on the stroke via drop-shadow, never text-shadow. */
-.outline {
-  color: transparent;
-  -webkit-text-stroke: 1.5px var(--acc);
-  filter: drop-shadow(0 0 10px #9b6bff66);
+.line {
+  display: block;
+  width: max-content;
+  white-space: nowrap;
 }
 
-/* Once SplitText has split END (Task 8), the glow moves onto each char so it travels,
-   rotates and scales with the glyph instead of being painted once around the whole word. */
-.outline:has(:global(.char)) {
-  filter: none;
+/* Outline only; the glow sits on the stroke via drop-shadow, never text-shadow. The glow lives on each letter
+   so it travels, rotates and scales with the glyph when the pin scatters them. */
+.outline {
+  color: transparent;
+  -webkit-text-stroke: max(1.5px, 0.01em) var(--acc);
 }
 
 .outline :global(.char) {
   filter: drop-shadow(0 0 10px #9b6bff66);
 }
 
-/* inline-block: transforms need a box (the dot is animated too). */
-.dot {
-  display: inline-block;
-  color: var(--acc);
-}
-
-/* SplitText's span chars are inline; give them boxes so they can move, rotate and scale. */
+/* Letter boxes: transforms need one (the pin moves, rotates and scales every letter). */
 .headline :global(.char) {
   display: inline-block;
 }
 
+/* The closing dot is solid accent, not outlined. */
+.outline .dot {
+  color: var(--acc);
+  -webkit-text-stroke: 0;
+}
+
+/* A letter still flapping: solid lavender, so the random glyphs read as noise settling into the word. */
+.headline [data-scrambling] {
+  color: var(--acc-2);
+  -webkit-text-stroke: 0;
+  filter: none;
+}
+
 .scan {
   position: absolute;
-  left: -16px;
-  right: -16px;
-  bottom: 6%;
+  left: calc(-1 * var(--gutter));
+  right: calc(-1 * var(--gutter));
+  bottom: 4%;
   height: 1px;
   background: linear-gradient(90deg, transparent 0%, transparent 35%, #b28cff 75%, transparent 100%);
   box-shadow: 0 0 8px var(--acc);
   pointer-events: none;
 }
 
-/* SPEC label (garment tag) */
-.label {
-  width: 100%;
-  max-width: 340px;
-  border: 2px solid var(--line);
-  background: var(--paper);
-  font-size: 12px;
+/* ---------- Tagline, availability pill + CV button ---------- */
+
+.bottom {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
   position: relative;
   z-index: 2;
 }
 
-.labelHead {
+.sub {
   margin: 0;
-  display: flex;
-  justify-content: space-between;
-  padding: 8px 12px;
-  border-bottom: 2px solid var(--line);
-  background: var(--ink);
-  color: var(--bg);
-  font-family: var(--font-mono);
-  letter-spacing: 0.14em;
+  font-size: 15px;
+  color: var(--ink-2);
+  max-width: 460px;
+  line-height: 1.55;
 }
 
-.labelHead i {
-  color: var(--acc);
-  font-style: normal;
-}
-
-.labelRows {
-  margin: 0;
-}
-
-.labelRow {
-  display: flex;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 8px 12px;
-  border-bottom: 2px solid var(--line);
-  color: #7d7d85;
-}
-
-.labelRow dd {
-  margin: 0;
-  color: var(--ink);
-  font-weight: 500;
-  text-align: right;
-}
-
-.barcode {
-  height: 38px;
-  margin: 10px 12px 4px;
-  background: repeating-linear-gradient(
-    90deg,
-    var(--ink) 0 2px,
-    transparent 2px 4px,
-    var(--ink) 4px 5px,
-    transparent 5px 8px,
-    var(--ink) 8px 11px,
-    transparent 11px 12px
-  );
-  opacity: 0.85;
-}
-
-.serial {
-  margin: 0 12px 6px;
-  display: flex;
-  justify-content: space-between;
-  font-family: var(--font-mono);
-  font-size: 9px;
-  line-height: 1;
-  letter-spacing: 0.14em;
-  color: #7d7d85;
-}
-
-/* Availability pill + CV button */
 .cta {
   display: flex;
   flex-wrap: wrap;
   gap: 10px;
   font-family: var(--font-mono);
-  position: relative;
-  z-index: 2;
 }
 
 .pill,
@@ -171,20 +269,14 @@
 .cv {
   border: 1px solid var(--line);
   color: #c8c8cc;
-  transition: border-color 0.15s ease, color 0.15s ease;
+  transition:
+    border-color 0.15s ease,
+    color 0.15s ease;
 }
 
 .cv:hover {
   border-color: var(--ink-2);
   color: var(--ink);
-}
-
-.sub {
-  margin: 0;
-  font-size: 15px;
-  color: var(--ink-2);
-  max-width: 460px;
-  line-height: 1.55;
 }
 
 .foot {
@@ -199,122 +291,90 @@
   letter-spacing: 0.15em;
 }
 
-/* From 768px up the hero is the mockup's 1100×500 composition, scaled as one piece.
-   --u is one mockup pixel: the composition fills the viewport width, but never grows
-   taller than the viewport. When the stage is taller than the composition (4:3, 16:9),
-   the spare height (--ex) is not left as empty bands: the headline grows with it
-   (--grow) and everything below the headline moves down by the same amount, so the
-   composition keeps the mockup's proportions and fills the screen. */
+/* From 768px up: a viewport-tall grid under the fixed nav. The headline row takes the spare height. */
 @media (min-width: 768px) {
   .hero {
-    --u: min(calc(100vw / 1100), calc(100svh / 500));
-    /* Small text and the SPEC label follow the page's type scale (1.2× at 1920, see
-       tokens.css) instead of the headline's, so they never balloon on large screens. */
-    --t: min(var(--u), calc(1.1 * var(--su)));
-    /* evaluated on the children, relative to this container */
-    --ex: calc(100cqh - 500 * var(--u));
-    --grow: calc(0.3 * var(--ex));
-    --top: calc(0.1 * var(--ex));
-    /* headline height grows by 2 lines × 0.86 line-height × --grow */
-    --below: calc(var(--top) + 1.72 * var(--grow));
-    container-type: size;
-    display: block;
-    height: calc(500 * var(--u));
-    padding: 0;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto auto 1fr auto auto;
+    gap: calc(16 * var(--su));
+    min-height: 100svh;
+    padding: calc(var(--nav-h) + 24 * var(--su)) var(--gutter) calc(18 * var(--su));
+  }
+
+  .req {
+    min-height: calc(54 * var(--su));
+    font-size: calc(14 * var(--su));
+  }
+
+  .verb {
+    padding: 0 calc(18 * var(--su));
+  }
+
+  .url {
+    display: flex;
+    align-items: center;
+    flex: 1;
+    min-width: 0;
+    padding: 0 calc(16 * var(--su));
+    overflow: hidden;
+    white-space: nowrap;
+    color: var(--ink);
+  }
+
+  .routes {
+    flex: none;
+  }
+
+  .routes button {
+    padding: 0 calc(16 * var(--su));
+    font-size: calc(13 * var(--su));
+  }
+
+  .status {
+    font-size: calc(12 * var(--su));
   }
 
   .title {
-    position: static;
+    align-self: center;
   }
 
   .headline {
-    position: absolute;
-    left: calc(22 * var(--u));
-    top: calc(58 * var(--u) + var(--top));
-    font-size: calc(150 * var(--u) + var(--grow));
+    font-size: min(15vw, 30svh);
   }
 
-  .outline {
-    -webkit-text-stroke-width: max(1.5px, calc(1.5 * var(--u)));
+  .bottom {
+    flex-direction: row;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: calc(24 * var(--su));
   }
 
-  .scan {
-    left: 0;
-    right: 0;
-    top: calc(308 * var(--u) + var(--below));
-    bottom: auto;
-  }
-
-  /* The SPEC label grows a bit more than the small text (--t) so it holds the right column on
-     wide screens, but less than the headline (--u): about 390px wide at 1920. */
-  .label {
-    --lu: min(var(--u), calc(1.3 * var(--su)));
-    position: absolute;
-    right: calc(28 * var(--u));
-    top: calc(70 * var(--u) + var(--top));
-    width: calc(250 * var(--lu));
-    max-width: none;
-    font-size: calc(11 * var(--lu));
-  }
-
-  .labelHead,
-  .labelRow {
-    padding: calc(9 * var(--lu)) calc(13 * var(--lu));
-  }
-
-  .labelHead {
-    font-size: calc(10.5 * var(--lu));
-  }
-
-  .labelRow {
-    gap: calc(13 * var(--lu));
-  }
-
-  .barcode {
-    height: calc(40 * var(--lu));
-    margin: calc(10 * var(--lu)) calc(13 * var(--lu)) calc(5 * var(--lu));
-  }
-
-  .serial {
-    margin: 0 calc(13 * var(--lu)) calc(7 * var(--lu));
-    font-size: calc(8.5 * var(--lu));
+  .sub {
+    max-width: calc(460 * var(--su));
+    font-size: calc(15 * var(--su));
   }
 
   .cta {
-    position: absolute;
-    left: calc(28 * var(--u));
-    top: calc(338 * var(--u) + var(--below));
-    gap: calc(10 * var(--t));
+    gap: calc(10 * var(--su));
   }
 
   .pill,
   .cv {
-    padding: calc(9 * var(--t)) calc(16 * var(--t));
-    font-size: calc(12 * var(--t));
-  }
-
-  .sub {
-    position: absolute;
-    left: calc(28 * var(--u));
-    top: calc(392 * var(--u) + var(--below));
-    max-width: calc(460 * var(--t));
-    font-size: calc(15 * var(--t));
+    padding: calc(9 * var(--su)) calc(16 * var(--su));
+    font-size: calc(12 * var(--su));
   }
 
   .foot {
-    position: absolute;
-    bottom: calc(14 * var(--u));
-    left: calc(28 * var(--u));
-    right: calc(28 * var(--u));
-    font-size: calc(10 * var(--t));
+    font-size: calc(10 * var(--su));
   }
 }
 
-/* Same conditions as the `full` motion mode: the hero is pinned, so it becomes a
-   viewport-tall stage and the scaled composition is centred in it. Decided in CSS, not
-   after hydration, so the pin-spacer that follows lands below the fold with no visible shift. */
+/* Same conditions as the `full` motion mode: the hero is pinned, so it is exactly one viewport tall. Decided in
+   CSS, not after hydration, so the pin-spacer that follows lands below the fold with no visible shift. */
 @media (min-width: 768px) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
   .hero {
-    height: max(calc(500 * var(--u)), 100svh);
+    height: 100svh;
   }
 }

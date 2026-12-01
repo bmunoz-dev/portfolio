@@ -1,48 +1,41 @@
 import { UtcDate } from "@/components/layout/UtcDate";
 import { StatusFoot } from "@/components/live/StatusFoot";
 import type { Profile } from "@/content/schemas";
+import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/get-dictionary";
-import { HeroKinetic } from "@/motion/hero/HeroKinetic";
+import type { HeroSectionView, ProfileSection } from "@/lib/profile-sections";
 import { AvailabilityPill } from "./AvailabilityPill";
 import s from "./Hero.module.css";
-import { ScanLine } from "./ScanLine";
-import { SpecLabel } from "./SpecLabel";
+import { HeroStage } from "./HeroStage";
 
-type Props = { profile: Profile; dict: Dictionary };
+type Props = {
+  profile: Profile;
+  dict: Dictionary;
+  lang: Locale;
+  /** Local copy of every route, so the first paint (and a dead API) never waits on the network. */
+  fallback: Record<ProfileSection, HeroSectionView>;
+  xray: Record<ProfileSection, string>;
+};
 
-export function Hero({ profile, dict }: Props) {
+/** Server half of the hero: the static parts render here and ride into the client stage as children. */
+export function Hero({ profile, dict, lang, fallback, xray }: Props) {
   return (
-    <HeroKinetic className={s.hero} aria-labelledby="hero-title" data-hero>
-      <div className={s.title}>
-        <h1 id="hero-title" className={s.headline}>
-          <span className="visually-hidden">{`${profile.displayName} — ${dict.hero.role}`}</span>
-          <span aria-hidden="true">
-            <span data-kinetic="BACK">Back</span>
-            <br />
-            <span data-kinetic="END" className={s.outline}>
-              End
-            </span>
-            <span data-kinetic-dot className={s.dot}>
-              .
-            </span>
-          </span>
-        </h1>
-        <ScanLine />
+    <HeroStage lang={lang} dict={dict} fullName={profile.fullName} fallback={fallback} xray={xray}>
+      <div className={s.bottom}>
+        <p className={s.sub}>{profile.tagline}</p>
+        <div className={s.cta} data-hero-cta>
+          <AvailabilityPill text={profile.availability} />
+          <a className={s.cv} href={profile.cvUrl} data-cursor="cv" download>
+            CV.PDF <span aria-hidden="true">↓</span>
+          </a>
+        </div>
       </div>
-      <SpecLabel spec={profile.spec} displayName={profile.displayName} labels={dict.spec} />
-      <div className={s.cta} data-hero-cta>
-        <AvailabilityPill text={profile.availability} />
-        <a className={s.cv} href={profile.cvUrl} data-cursor="cv" download>
-          CV.PDF <span aria-hidden="true">↓</span>
-        </a>
-      </div>
-      <p className={s.sub}>{profile.tagline}</p>
       <div className={s.foot} data-hero-foot>
         <span>
           SYS.TIME <UtcDate part="date" built={new Date().toISOString()} />
         </span>
         <StatusFoot labels={dict.statusFoot} />
       </div>
-    </HeroKinetic>
+    </HeroStage>
   );
 }
