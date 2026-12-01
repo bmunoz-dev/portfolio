@@ -24,6 +24,28 @@ describe("es/en content parity", () => {
     },
   );
 
+  it("the e2e fixture hero.json is a copy of the real one", () => {
+    for (const lang of ["es", "en"]) {
+      const fixture = JSON.parse(
+        fs.readFileSync(path.join(process.cwd(), "e2e/fixtures/content", lang, "hero.json"), "utf8"),
+      );
+      expect(fixture).toEqual(read(lang, "hero"));
+    }
+  });
+
+  it("hero.json mirrors the API's sections: the same data keys in es and en", () => {
+    for (const lang of ["es", "en"]) {
+      const hero = read(lang, "hero") as Record<string, { headline?: string[]; data: Record<string, unknown> }>;
+      expect(Object.keys(hero)).toEqual(["whoami", "stack", "availability", "drops"]);
+      expect(Object.keys(hero.whoami.data)).toEqual(["name", "role", "city", "startsWith", "experience"]);
+      expect(Object.keys(hero.stack.data)).toEqual(["languages", "frameworks", "data", "testing"]);
+      expect(Object.keys(hero.availability.data)).toEqual(["available", "modes", "city", "contact"]);
+      expect(Object.keys(hero.drops.data)).toEqual(["items"]);
+      // The drops headline is computed from the published drops, never copied.
+      expect(hero.drops.headline).toBeUndefined();
+    }
+  });
+
   it("drops have the same slugs in es and en", () => {
     expect(getDrops("es").map((d) => d.slug)).toEqual(getDrops("en").map((d) => d.slug));
   });

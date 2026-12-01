@@ -233,6 +233,8 @@ export function LumosWand({ stageRef, xrayRef, dict }: Props) {
 
     const applyHidden = () => {
       const o = hidden ? "0" : "1";
+      // While the wand is hidden it is not the cursor: the site cursor label comes back (isWandZone).
+      stage.toggleAttribute("data-wand-hidden", hidden);
       svg.style.opacity = o;
       bloom.style.opacity = o;
       xray.style.opacity = o;
@@ -320,6 +322,7 @@ export function LumosWand({ stageRef, xrayRef, dict }: Props) {
       cancelAnimationFrame(loop);
       cancelAnimationFrame(pending);
       window.clearTimeout(boostTimer);
+      stage.removeAttribute("data-wand-hidden");
       // A mode change keeps the same SVG: leave no motes frozen on it.
       for (let i = 0; i < motesShown; i++) circles[i].setAttribute("opacity", "0");
     };
@@ -426,7 +429,8 @@ export function LumosWand({ stageRef, xrayRef, dict }: Props) {
 
         <g ref={labelRef} className={s.label}>
           <text ref={hintRef} opacity="1">
-            {dict.hero.lumos.hint}
+            {/* Without a fine pointer the light drifts on its own and a tap casts maxima. */}
+            {finePointer ? dict.hero.lumos.hint : dict.hero.lumos.hintTouch}
           </text>
           <text ref={maximaRef} opacity="0">
             {dict.hero.lumos.maxima}

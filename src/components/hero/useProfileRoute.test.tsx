@@ -65,6 +65,41 @@ describe("useProfileRoute", () => {
     expect(result.current.fetchState).toEqual({ kind: "ok", code: 200, ms: 40, cached: false });
   });
 
+  it("reports the real 2xx code the API sent", async () => {
+    vi.stubGlobal("fetch", vi.fn(async () => json(apiBody("whoami"), 203)));
+    const { result } = render();
+    await act(() => vi.advanceTimersByTimeAsync(0));
+    expect(result.current.fetchState).toMatchObject({ kind: "ok", code: 203 });
+  });
+
+  it("treats a body for another section as invalid and keeps the local view", async () => {
+    vi.stubGlobal("fetch", vi.fn(async () => json(apiBody("stack"))));
+    const { result } = render();
+    await act(() => vi.advanceTimersByTimeAsync(0));
+    expect(result.current.fetchState).toEqual({ kind: "fallback", reason: "invalid" });
+    expect(result.current.view).toEqual(fallback.whoami);
+  });
+
+  it("treats a body in another language as invalid and keeps the local view", async () => {
+    vi.stubGlobal("fetch", vi.fn(async () => json(apiBody("whoami", "es"))));
+    const { result } = render("en");
+    await act(() => vi.advanceTimersByTimeAsync(0));
+    expect(result.current.fetchState).toEqual({ kind: "fallback", reason: "invalid" });
+    expect(result.current.view).toEqual(fallback.whoami);
+  });
+
+  it("marks only user selections as user requests, not the one on mount or on a language change", async () => {
+    vi.stubGlobal("fetch", vi.fn(async (url: unknown) => json(apiBody(sectionOf(url)))));
+    const { result, rerender } = render("en");
+    await act(() => vi.advanceTimersByTimeAsync(0));
+    expect(result.current.fetchState.kind).toBe("ok");
+    expect(result.current.byUser).toBe(false);
+    act(() => result.current.select("stack"));
+    expect(result.current.byUser).toBe(true);
+    rerender({ lang: "es" });
+    expect(result.current.byUser).toBe(false);
+  });
+
   it("goes waking with the local view at 2500 ms, then ok when the answer arrives at 5000 ms", async () => {
     const { f, pending } = deferredFetch();
     vi.stubGlobal("fetch", f);

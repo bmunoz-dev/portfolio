@@ -162,11 +162,16 @@ describe("getProfileSection", () => {
     updatedAt: "2026-12-01T10:00:00.000Z",
   };
 
-  it("requests /profile/:section?lang= and returns the parsed body", async () => {
+  it("requests /profile/:section?lang= and returns the parsed body with its status", async () => {
     const f = ok(JSON.stringify(body));
     vi.stubGlobal("fetch", f);
-    await expect(getProfileSection("stack", "es")).resolves.toEqual(body);
+    await expect(getProfileSection("stack", "es")).resolves.toEqual({ body, status: 200 });
     expect(String(f.mock.calls[0][0])).toMatch(/\/profile\/stack\?lang=es$/);
+  });
+
+  it("returns the real 2xx code, not an assumed 200", async () => {
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response(JSON.stringify(body), { status: 203 })));
+    await expect(getProfileSection("stack", "es")).resolves.toMatchObject({ status: 203 });
   });
 
   it("times out at exactly 8000 ms", async () => {

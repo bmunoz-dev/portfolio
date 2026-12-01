@@ -1,5 +1,6 @@
 {
-  "whoami": ["Bayrol Muñoz", "Backend."],
-  "stack": ["NestJS + TS", "PostgreSQL."],
-  "availability": ["Medellín", "123456789012345"]
+  "whoami": { "headline": ["Bayrol Muñoz", "Backend."], "data": { "name": "Bayrol Muñoz" } },
+  "stack": { "headline": ["NestJS + TS", "PostgreSQL."], "data": { "languages": ["TypeScript"] } },
+  "availability": { "headline": ["Medellín", "123456789012345"], "data": { "city": "Medellín" } },
+  "drops": { "data": { "items": [{ "title": "Nexus Soft", "key": "multiempresa con RLS" }] } }
 }

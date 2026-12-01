@@ -32,6 +32,7 @@
     "routes": "API routes",
     "lumos": {
       "hint": "lumos · click to see it all",
+      "hintTouch": "lumos · tap to see it all",
       "maxima": "lumos maxima"
     },
     "status": {

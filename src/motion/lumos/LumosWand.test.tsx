@@ -32,6 +32,7 @@ beforeEach(() => {
 });
 afterEach(() => {
   motion.reduced = false;
+  motion.finePointer = true;
   vi.useRealTimers();
   vi.restoreAllMocks();
   vi.unstubAllGlobals();
@@ -128,5 +129,32 @@ describe("LumosWand", () => {
     window.scrollY = 0;
     fireEvent.scroll(window);
     expect(container.querySelector("svg")).not.toHaveStyle({ opacity: "0" });
+  });
+
+  it("marks the stage with data-wand-hidden while the wand is hidden, and clears it on unmount", () => {
+    vi.useFakeTimers();
+    const { container, unmount } = render(<Stage />);
+    const stage = container.querySelector("[data-wand]")!;
+    expect(stage).not.toHaveAttribute("data-wand-hidden");
+    window.scrollY = 200;
+    fireEvent.scroll(window);
+    expect(stage).toHaveAttribute("data-wand-hidden");
+    window.scrollY = 0;
+    fireEvent.scroll(window);
+    expect(stage).not.toHaveAttribute("data-wand-hidden");
+    window.scrollY = 200;
+    fireEvent.scroll(window);
+    unmount();
+    expect(stage).not.toHaveAttribute("data-wand-hidden");
+  });
+
+  it("says click with a fine pointer and tap without one", () => {
+    const { unmount } = render(<Stage />);
+    expect(screen.getByText(en.hero.lumos.hint)).toBeInTheDocument();
+    unmount();
+    motion.finePointer = false;
+    render(<Stage />);
+    expect(screen.getByText(en.hero.lumos.hintTouch)).toBeInTheDocument();
+    expect(screen.queryByText(en.hero.lumos.hint)).toBeNull();
   });
 });
