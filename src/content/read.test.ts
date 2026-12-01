@@ -10,7 +10,7 @@ import {
   getStack,
   getXraySnippets,
 } from "./read";
-import { stackSchema } from "./schemas";
+import { heroContentSchema, stackSchema } from "./schemas";
 
 const original = process.env.CONTENT_DIR;
 afterEach(() => {
@@ -113,9 +113,21 @@ describe("content loaders", () => {
     expect(() => getProfile("en")).toThrow(/tagline/);
   });
 
-  it("loads the hero headlines", () => {
-    expect(getHeroContent("es").whoami).toEqual(["Bayrol Muñoz", "Backend."]);
-    expect(getHeroContent("en").availability).toEqual(["Medellín", "Hybrid."]);
+  it("loads the hero headlines and data", () => {
+    expect(getHeroContent("es").whoami.headline).toEqual(["Bayrol Muñoz", "Backend."]);
+    expect(getHeroContent("en").availability.headline).toEqual(["Medellín", "Hybrid."]);
+    expect(getHeroContent("en").availability.data).toMatchObject({ available: true, modes: ["on-site", "hybrid"] });
+    expect(getHeroContent("es").drops.data.items).toHaveLength(3);
+  });
+
+  it("rejects hero drops without items, or an item without a key", () => {
+    const section = { headline: ["a", "b"], data: {} };
+    const base = { whoami: section, stack: section, availability: section };
+    expect(heroContentSchema.safeParse({ ...base, drops: { data: { items: [] } } }).success).toBe(false);
+    expect(heroContentSchema.safeParse({ ...base, drops: { data: { items: [{ title: "x" }] } } }).success).toBe(false);
+    expect(heroContentSchema.safeParse({ ...base, drops: { data: { items: [{ title: "x", key: "y" }] } } }).success).toBe(
+      true,
+    );
   });
 
   it("rejects a hero line longer than 14 characters", () => {

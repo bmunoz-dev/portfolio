@@ -17,6 +17,9 @@ import { XrayLayer } from "./XrayLayer";
 // Client-only and in its own chunk: the server-rendered headline never waits on the wand.
 const LumosWand = dynamic(() => import("@/motion/lumos/LumosWand").then((m) => m.LumosWand), { ssr: false });
 
+/** The headline the route tabs change (their `aria-controls`). */
+const ROUTE_VIEW_ID = "hero-route-view";
+
 type Props = {
   lang: Locale;
   dict: Dictionary;
@@ -32,7 +35,7 @@ type Props = {
  * light, the code and the response body behind that route.
  */
 export function HeroStage({ lang, dict, fullName, fallback, xray, children }: Props) {
-  const { section, view, fetchState, select } = useProfileRoute(lang, fallback);
+  const { section, view, fetchState, select, byUser } = useProfileRoute(lang, fallback);
   const stageRef = useRef<HTMLElement>(null);
   const xrayRef = useRef<HTMLDivElement>(null);
 
@@ -49,11 +52,13 @@ export function HeroStage({ lang, dict, fullName, fallback, xray, children }: Pr
         section={section}
         onSelect={select}
         status={toHeroStatus(fetchState, dict.hero.status)}
+        announce={byUser}
+        controls={ROUTE_VIEW_ID}
         lang={lang}
         dict={dict}
       />
-      <div className={s.title}>
-        <HeroHeadline lines={view.headline} accessibleName={`${fullName} — ${dict.hero.role}`} />
+      <div id={ROUTE_VIEW_ID} className={s.title}>
+        <HeroHeadline lines={view.headline} accessibleName={`${fullName} — ${dict.hero.role}`} announce={byUser} />
         <ScanLine />
       </div>
       {children}

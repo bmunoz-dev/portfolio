@@ -17,7 +17,7 @@ function Line({ text }: { text: string }) {
     <span className={`${s.line} ${s.xline}`}>
       {[...text].map((c, i) => (
         <span key={i} className={s.xchar}>
-          {c === " " ? " " : c}
+          {c === " " ? "\u00a0" : c}
         </span>
       ))}
     </span>

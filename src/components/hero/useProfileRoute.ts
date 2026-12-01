@@ -24,6 +24,8 @@ export function useProfileRoute(lang: Locale, fallback: Record<ProfileSection, H
   const [section, setSection] = useState<ProfileSection>("whoami");
   const [view, setView] = useState<HeroSectionView>(fallback.whoami);
   const [fetchState, setFetchState] = useState<HeroFetchState>({ kind: "checking" });
+  // Whether the request in view was asked for by the user: only those are announced (never the one on page load).
+  const [byUser, setByUser] = useState(false);
 
   const latest = useRef({ lang, fallback, section });
   const requestId = useRef(0);
@@ -41,13 +43,14 @@ export function useProfileRoute(lang: Locale, fallback: Record<ProfileSection, H
   }, []);
 
   const load = useCallback(
-    (target: ProfileSection) => {
+    (target: ProfileSection, fromUser: boolean) => {
       invalidate();
       const id = requestId.current;
       const { lang: requestLang, fallback: local } = latest.current;
       const isCurrent = () => requestId.current === id;
 
       latest.current.section = target;
+      setByUser(fromUser);
       setSection(target);
       setView(local[target]);
       setFetchState({ kind: "sending" });
@@ -58,12 +61,23 @@ export function useProfileRoute(lang: Locale, fallback: Record<ProfileSection, H
 
       const startedAt = performance.now();
       getProfileSection(target, requestLang).then(
-        (res) => {
+        ({ body, status }) => {
           if (!isCurrent()) return;
           const ms = performance.now() - startedAt;
           clearTimeout(wakingTimer.current);
-          setView({ headline: res.headline, data: res.data });
-          setFetchState({ kind: "ok", code: 200, ms, cached: wasCached(apiUrl() + profilePath(target, requestLang), startedAt) });
+          // A body for another section or language is not an answer to this request: show the local copy instead.
+          if (body.section !== target || body.lang !== requestLang) {
+            setView(local[target]);
+            setFetchState({ kind: "fallback", reason: "invalid" });
+            return;
+          }
+          setView({ headline: body.headline, data: body.data });
+          setFetchState({
+            kind: "ok",
+            code: status,
+            ms,
+            cached: wasCached(apiUrl() + profilePath(target, requestLang), startedAt),
+          });
         },
         (error: unknown) => {
           if (!isCurrent()) return;
@@ -78,9 +92,11 @@ export function useProfileRoute(lang: Locale, fallback: Record<ProfileSection, H
 
   // Mount and every lang change: ask for the active section again; leaving drops whatever is still in flight.
   useEffect(() => {
-    load(latest.current.section);
+    load(latest.current.section, false);
     return invalidate;
   }, [lang, load, invalidate]);
 
-  return { section, view, fetchState, select: load };
+  const select = useCallback((target: ProfileSection) => load(target, true), [load]);
+
+  return { section, view, fetchState, select, byUser };
 }

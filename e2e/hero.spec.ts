@@ -4,7 +4,12 @@ import hero from "../content/en/hero.json";
 const HEADERS = { "access-control-allow-origin": "*", "content-type": "application/json" };
 
 /** The local copy of every route the mock answers with, unless a test says otherwise. */
-const LOCAL: Record<string, string[]> = { ...hero, drops: ["Drops", "Shipped."] };
+const LOCAL: Record<string, string[]> = {
+  whoami: hero.whoami.headline,
+  stack: hero.stack.headline,
+  availability: hero.availability.headline,
+  drops: ["Drops", "Shipped."],
+};
 
 function fulfil(route: Route, status: number, headline?: [string, string]) {
   const url = new URL(route.request().url());
@@ -24,7 +29,9 @@ async function mockProfile(page: Page, opts: { section?: string; status?: number
 }
 
 const status = (page: Page) => page.locator("[data-hero-status]");
-const liveHeadline = (page: Page) => page.locator('[data-hero] p.visually-hidden[aria-live="polite"]');
+const liveHeadline = (page: Page) => page.locator("[data-hero-headline-live]");
+/** The polite live region that announces a settled answer to a route the user picked. */
+const announcer = (page: Page) => page.locator("[data-hero-announce]");
 const tab = (page: Page, name: string) => page.getByRole("tab", { name: `/${name}` });
 const wand = (page: Page) => page.locator("[data-wand] svg");
 /** The revealed layer: the element the wand writes its light into. */
@@ -84,6 +91,15 @@ test("switching to /stack paints the API headline and a real 200", async ({ page
   await expect(liveHeadline(page)).toHaveText("Mock Stack.");
   await expect(status(page)).toContainText("200 OK");
   await expect(status(page)).toContainText("ms");
+  await expect(announcer(page)).toHaveText(/^200 OK · (\d+ ms|cached) · application\/json$/);
+});
+
+test("nothing is announced on page load, even once the first request settles", async ({ page }) => {
+  await page.goto("/en");
+  await expect(status(page)).toContainText("200 OK");
+  await expect(status(page)).not.toHaveAttribute("aria-live");
+  await expect(announcer(page)).toHaveText("");
+  await expect(liveHeadline(page)).toHaveText("");
 });
 
 test("a 500 falls back to local data and says so", async ({ page }) => {
@@ -92,7 +108,8 @@ test("a 500 falls back to local data and says so", async ({ page }) => {
   await tab(page, "stack").click();
   await expect(status(page)).toContainText("500");
   await expect(status(page)).toContainText("local data");
-  await expect(liveHeadline(page)).toHaveText(hero.stack.join(" "));
+  await expect(liveHeadline(page)).toHaveText(hero.stack.headline.join(" "));
+  await expect(announcer(page)).toHaveText("500 · local data");
 });
 
 test("a hanging API shows waking, then offline local data", async ({ page }) => {
@@ -101,7 +118,41 @@ test("a hanging API shows waking, then offline local data", async ({ page }) => 
   await expect(status(page)).toContainText("waking the API", { timeout: 4000 });
   await expect(status(page)).toContainText("offline", { timeout: 10_000 });
   await expect(status(page)).toContainText("local data");
-  await expect(liveHeadline(page)).toHaveText(hero.whoami.join(" "));
+  await expect(page.locator('[data-kinetic="L1"]')).toHaveText(hero.whoami.headline[0]);
+  await expect(page.locator('[data-kinetic="L2"]')).toHaveText(hero.whoami.headline[1]);
+  // The page loaded on its own: nothing is read out.
+  await expect(announcer(page)).toHaveText("");
+});
+
+test.describe("without JavaScript", () => {
+  test.use({ javaScriptEnabled: false });
+
+  test("the status line says offline local data instead of checking forever", async ({ page }) => {
+    await page.goto("/en");
+    await expect(page.locator("[data-hero-status-nojs]")).toBeVisible();
+    await expect(page.locator("[data-hero-status-nojs]")).toHaveText("offline · local data");
+    await expect(status(page)).toBeHidden();
+  });
+});
+
+test("the largest contentful paint is never inside the revealed layer", async ({ page }) => {
+  await page.goto("/en");
+  // Let the wand mount and fade the layer in: a late LCP candidate would show up by then.
+  await expect(xray(page)).toHaveCSS("opacity", "1");
+  await page.waitForTimeout(500);
+  const lcp = await page.evaluate(
+    () =>
+      new Promise<{ found: boolean; inXray: boolean; html: string }>((resolve) => {
+        new PerformanceObserver((list) => {
+          const entry = list.getEntries().at(-1) as (PerformanceEntry & { element: Element | null }) | undefined;
+          const el = entry?.element ?? null;
+          const layer = document.querySelector('[data-hero] [style*="--lumos-r"]');
+          resolve({ found: !!el, inXray: !!el && !!layer?.contains(el), html: el?.outerHTML.slice(0, 120) ?? "" });
+        }).observe({ type: "largest-contentful-paint", buffered: true });
+      }),
+  );
+  expect(lcp.found, "an LCP entry with its element").toBe(true);
+  expect(lcp.inXray, `LCP element: ${lcp.html}`).toBe(false);
 });
 
 test("the wand hides on scroll and returns at the top, and the pin survives a route switch", async ({ page }) => {
@@ -109,7 +160,7 @@ test("the wand hides on scroll and returns at the top, and the pin survives a ro
   await expect(page.locator(".pin-spacer:has([data-hero])")).toHaveCount(1);
   await tab(page, "stack").click();
   await expect(status(page)).toContainText("200 OK");
-  await expect(liveHeadline(page)).toHaveText(hero.stack.join(" "));
+  await expect(liveHeadline(page)).toHaveText(hero.stack.headline.join(" "));
   await expect(wand(page)).toHaveCSS("opacity", "1");
 
   const vh = page.viewportSize()!.height;

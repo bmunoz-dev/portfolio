@@ -71,9 +71,30 @@ export type DropMeta = z.infer<typeof dropMetaSchema>;
 
 const heroLine = z.string().min(1).max(14);
 const heroHeadline = z.tuple([heroLine, heroLine]);
+/** The body the API returns for a section (`data`), copied verbatim so the fallback has the same shape. */
+const heroData = z.record(z.string(), z.unknown());
+const heroSection = z.object({ headline: heroHeadline, data: heroData });
+
+/**
+ * The local copy of `portfolio-api/src/profile/content/<lang>.ts`. The drops headline is not here: it is computed
+ * from the published drops (the leader and how many more), so only their data is copied.
+ */
 export const heroContentSchema = z.object({
-  whoami: heroHeadline,
-  stack: heroHeadline,
-  availability: heroHeadline,
+  whoami: heroSection,
+  stack: heroSection,
+  availability: heroSection,
+  drops: z.object({
+    data: z.looseObject({
+      items: z
+        .array(
+          z.looseObject({
+            title: z.string().min(1),
+            key: z.string().min(1),
+            metric: z.string().min(1).optional(),
+          }),
+        )
+        .min(1),
+    }),
+  }),
 });
 export type HeroContent = z.infer<typeof heroContentSchema>;

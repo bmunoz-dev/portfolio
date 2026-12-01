@@ -40,7 +40,10 @@ async function readMessages(res: Response): Promise<string[] | undefined> {
   }
 }
 
-export async function fetchJson<T>(path: string, init: RequestInit & { timeoutMs?: number } = {}): Promise<T> {
+/** A parsed 2xx body and the real status code it came with. */
+export type ApiResponse<T> = { body: T; status: number };
+
+async function request<T>(path: string, init: RequestInit & { timeoutMs?: number } = {}): Promise<ApiResponse<T>> {
   const { timeoutMs = DEFAULT_TIMEOUT_MS, ...rest } = init;
   const controller = new AbortController();
   let timedOut = false;
@@ -52,9 +55,9 @@ export async function fetchJson<T>(path: string, init: RequestInit & { timeoutMs
     const res = await fetch(`${apiUrl()}${path}`, { ...rest, signal: controller.signal });
     if (!res.ok) throw new ApiError(res.status, res.status === 400 ? await readMessages(res) : undefined);
     const text = await res.text();
-    if (!text) return undefined as T;
+    if (!text) return { body: undefined as T, status: res.status };
     try {
-      return JSON.parse(text) as T;
+      return { body: JSON.parse(text) as T, status: res.status };
     } catch {
       throw new ApiError("invalid");
     }
@@ -66,14 +69,28 @@ export async function fetchJson<T>(path: string, init: RequestInit & { timeoutMs
   }
 }
 
+export async function fetchJson<T>(path: string, init: RequestInit & { timeoutMs?: number } = {}): Promise<T> {
+  return (await request<T>(path, init)).body;
+}
+
+/** Like `fetchJson`, but the body must match `schema` (else `ApiError("invalid")`); keeps the real status code. */
+async function fetchParsedWithStatus<T>(
+  path: string,
+  schema: z.ZodMiniType<T>,
+  init?: RequestInit & { timeoutMs?: number },
+): Promise<ApiResponse<T>> {
+  const { body, status } = await request<unknown>(path, init);
+  const parsed = schema.safeParse(body);
+  if (!parsed.success) throw new ApiError("invalid");
+  return { body: parsed.data, status };
+}
+
 async function fetchParsed<T>(
   path: string,
   schema: z.ZodMiniType<T>,
   init?: RequestInit & { timeoutMs?: number },
 ): Promise<T> {
-  const parsed = schema.safeParse(await fetchJson<unknown>(path, init));
-  if (!parsed.success) throw new ApiError("invalid");
-  return parsed.data;
+  return (await fetchParsedWithStatus(path, schema, init)).body;
 }
 
 export const getStatus = (): Promise<SystemStatus> => fetchParsed("/status", systemStatusSchema);
@@ -82,12 +99,16 @@ export const getActivity = (): Promise<Activity> => fetchParsed("/activity", act
 
 export const profilePath = (section: ProfileSection, lang: Locale): string => `/profile/${section}?lang=${lang}`;
 
-/** The hero's request bar waits out a cold start, like the contact form. */
+/**
+ * The hero's request bar waits out a cold start, like the contact form. Resolves with the real status code too:
+ * the status line shows the code the API actually sent.
+ */
 export const getProfileSection = (
   section: ProfileSection,
   lang: Locale,
   timeoutMs = CONTACT_TIMEOUT_MS,
-): Promise<ProfileSectionResponse> => fetchParsed(profilePath(section, lang), profileSectionSchema, { timeoutMs });
+): Promise<ApiResponse<ProfileSectionResponse>> =>
+  fetchParsedWithStatus(profilePath(section, lang), profileSectionSchema, { timeoutMs });
 
 export async function postContact(body: ContactBody): Promise<void> {
   await fetchJson("/contact", {

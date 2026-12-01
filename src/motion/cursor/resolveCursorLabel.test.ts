@@ -48,6 +48,12 @@ describe("isWandZone", () => {
     expect(isWandZone(document.getElementById("verb"))).toBe(false);
     expect(isWandZone(document.getElementById("url"))).toBe(false);
   });
+  it("is false inside a stage whose wand is hidden (the page has scrolled)", () => {
+    document.body.innerHTML = '<section data-wand data-wand-hidden><p><span id="s">x</span></p></section>';
+    expect(isWandZone(document.getElementById("s"))).toBe(false);
+    document.querySelector("section")!.removeAttribute("data-wand-hidden");
+    expect(isWandZone(document.getElementById("s"))).toBe(true);
+  });
   it("is false over links and anything with its own cursor label", () => {
     document.body.innerHTML = '<section data-wand><a href="/cv" id="a">cv</a><div data-cursor="open"><i id="i">x</i></div></section>';
     expect(isWandZone(document.getElementById("a"))).toBe(false);

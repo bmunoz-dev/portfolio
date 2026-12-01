@@ -5,7 +5,12 @@ import { useMotion } from "@/motion/MotionProvider";
 import { scrambleChars } from "@/motion/hero/scramble";
 import s from "./Hero.module.css";
 
-type Props = { lines: [string, string]; accessibleName: string };
+type Props = {
+  lines: [string, string];
+  accessibleName: string;
+  /** Announce the lines: only once the user has picked a route, so nothing is read out on page load. */
+  announce: boolean;
+};
 
 /** One headline line, one span per letter; the closing "." of line 2 is the accent dot. */
 function Line({ text, kinetic, withDot }: { text: string; kinetic: "L1" | "L2"; withDot: boolean }) {
@@ -31,10 +36,10 @@ function Line({ text, kinetic, withDot }: { text: string; kinetic: "L1" | "L2"; 
 
 /**
  * The two-line headline. The h1's name stays the same on every route; what each route says is announced in a
- * separate live region. When the lines change the letters flap into place (never on the first render, never with
+ * separate live region, which stays empty until the user picks a route. When the lines change the letters flap into place (never on the first render, never with
  * reduced motion).
  */
-export function HeroHeadline({ lines, accessibleName }: Props) {
+export function HeroHeadline({ lines, accessibleName, announce }: Props) {
   const ref = useRef<HTMLHeadingElement>(null);
   const key = lines.join("|");
   const shown = useRef(key);
@@ -58,8 +63,8 @@ export function HeroHeadline({ lines, accessibleName }: Props) {
           <Line key={`2:${lines[1]}`} text={lines[1]} kinetic="L2" withDot />
         </span>
       </h1>
-      <p className="visually-hidden" aria-live="polite">
-        {lines.join(" ")}
+      <p className="visually-hidden" aria-live="polite" data-hero-headline-live>
+        {announce ? lines.join(" ") : ""}
       </p>
     </>
   );
