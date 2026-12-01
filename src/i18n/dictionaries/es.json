@@ -27,7 +27,16 @@
   },
   "hero": {
     "role": "desarrollador backend",
-    "dropsMore": "+{n} drops."
+    "dropsMore": "+{n} drops.",
+    "status": {
+      "checking": "verificando",
+      "sending": "enviando",
+      "waking": "despertando la API…",
+      "cached": "caché",
+      "tooMany": "demasiadas peticiones",
+      "local": "datos locales",
+      "offline": "sin conexión"
+    }
   },
   "spec": {
     "title": "FICHA",

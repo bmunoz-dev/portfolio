@@ -27,7 +27,16 @@
   },
   "hero": {
     "role": "backend developer",
-    "dropsMore": "+{n} drops."
+    "dropsMore": "+{n} drops.",
+    "status": {
+      "checking": "checking",
+      "sending": "sending",
+      "waking": "waking the API…",
+      "cached": "cache",
+      "tooMany": "too many requests",
+      "local": "local data",
+      "offline": "offline"
+    }
   },
   "spec": {
     "title": "SPEC",

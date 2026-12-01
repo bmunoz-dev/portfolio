@@ -1,4 +1,5 @@
 import * as z from "zod/mini";
+import { PROFILE_SECTIONS } from "./profile-sections";
 
 // Shapes from the API contract (api-contract.md). zod/mini keeps the client bundle small.
 
@@ -23,3 +24,13 @@ export const activitySchema = z.object({
 
 export type SystemStatus = z.infer<typeof systemStatusSchema>;
 export type Activity = z.infer<typeof activitySchema>;
+
+export const profileSectionSchema = z.object({
+  section: z.enum(PROFILE_SECTIONS),
+  lang: z.enum(["es", "en"]),
+  headline: z.tuple([z.string().check(z.minLength(1)), z.string().check(z.minLength(1))]),
+  data: z.record(z.string(), z.unknown()),
+  updatedAt: z.string(),
+});
+
+export type ProfileSectionResponse = z.infer<typeof profileSectionSchema>;
