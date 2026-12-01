@@ -17,7 +17,8 @@
     "meet": "CONÓCEME",
     "write": "ESCRÍBEME",
     "connect": "CONECTA",
-    "thanks": "GRACIAS"
+    "thanks": "GRACIAS",
+    "send": "ENVIAR"
   },
   "status": {
     "online": "EN LÍNEA",
@@ -28,6 +29,7 @@
   "hero": {
     "role": "desarrollador backend",
     "dropsMore": "+{n} drops.",
+    "routes": "Rutas de la API",
     "status": {
       "checking": "verificando",
       "sending": "enviando",
@@ -37,13 +39,6 @@
       "local": "datos locales",
       "offline": "sin conexión"
     }
-  },
-  "spec": {
-    "title": "FICHA",
-    "model": "MODELO",
-    "role": "ROL",
-    "collection": "COLECCIÓN",
-    "material": "MATERIAL"
   },
   "statusFoot": {
     "online": "TODOS LOS SISTEMAS OPERATIVOS",

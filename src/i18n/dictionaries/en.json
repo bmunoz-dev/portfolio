@@ -17,7 +17,8 @@
     "meet": "MEET ME",
     "write": "SAY HELLO",
     "connect": "CONNECT",
-    "thanks": "THANKS"
+    "thanks": "THANKS",
+    "send": "SEND"
   },
   "status": {
     "online": "ONLINE",
@@ -28,6 +29,7 @@
   "hero": {
     "role": "backend developer",
     "dropsMore": "+{n} drops.",
+    "routes": "API routes",
     "status": {
       "checking": "checking",
       "sending": "sending",
@@ -37,13 +39,6 @@
       "local": "local data",
       "offline": "offline"
     }
-  },
-  "spec": {
-    "title": "SPEC",
-    "model": "MODEL",
-    "role": "ROLE",
-    "collection": "COLLECTION",
-    "material": "MATERIAL"
   },
   "statusFoot": {
     "online": "ALL SYSTEMS NOMINAL",
