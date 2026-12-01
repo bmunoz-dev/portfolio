@@ -1,0 +1,324 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hero · alternativas a la varita</title>
+<style>
+@font-face{font-family:"Anton Local";src:local("Anton"),url("../../../../src/assets/fonts/Anton-Regular.ttf") format("truetype");font-display:block}
+:root{--bg:#0a0a0c;--grid:#ffffff07;--ink:#ededf0;--ink-2:#9a9aa0;--ink-3:#6e6e76;--line:#3a3a40;--acc:#9b6bff;--acc-2:#c9b2ff;--rule:#1f1f24;
+  --display:"Anton Local","Anton",Impact,sans-serif;--text:"Inter",system-ui,sans-serif;--mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace;--g:clamp(16px,2.6vw,52px);--nav:60px}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--text);-webkit-font-smoothing:antialiased;overflow:hidden}
+.nav{position:relative;z-index:30;height:var(--nav);display:flex;align-items:center;justify-content:space-between;padding:0 var(--g);border-bottom:1px solid var(--rule);font-family:var(--mono);font-size:12px;letter-spacing:.16em;text-transform:uppercase}
+.nav nav{color:var(--ink-2)} .nav .dot::before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--acc);margin-right:8px;vertical-align:2px;box-shadow:0 0 8px var(--acc)}
+
+.hero{position:relative;height:calc(100svh - var(--nav));overflow:hidden;cursor:none;
+  background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:40px 40px}
+.layer{position:absolute;inset:0;padding:calc(var(--g)*.7) var(--g) 18px;display:grid;grid-template-rows:auto auto 1fr auto auto;gap:16px}
+.req{display:flex;border:1px solid var(--line);background:#0e0e11;font-family:var(--mono);font-size:14px;min-height:54px;cursor:default}
+.req .verb{display:flex;align-items:center;padding:0 18px;background:var(--ink);color:var(--bg);font-weight:600}
+.req .url{display:flex;align-items:center;padding:0 16px;flex:1;white-space:nowrap;overflow:hidden;color:var(--ink)}
+.req .url span{color:var(--ink-3)} .req .url b{font-weight:400;color:var(--acc-2)}
+.req .tabs{display:flex;border-left:1px solid var(--line)}
+.req .tabs span{display:flex;align-items:center;padding:0 16px;color:var(--ink-2);font-size:13px;border-right:1px solid var(--rule)}
+.req .tabs span.on{color:var(--ink);background:#1a1624;box-shadow:inset 0 -2px 0 var(--acc)}
+.status{margin:0;font-family:var(--mono);font-size:12px;color:var(--ink-3);display:flex;gap:10px}
+.status b{font-weight:400;color:var(--ink)} .status b::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--acc);margin-right:8px;box-shadow:0 0 8px var(--acc)}
+.head{margin:0;align-self:center;font-family:var(--display);font-weight:400;text-transform:uppercase;font-size:min(13.4vw,27svh);line-height:.86;letter-spacing:-.005em}
+.ln{display:block;width:max-content}
+.ln2{color:transparent;-webkit-text-stroke:max(1.5px,.01em) var(--acc);filter:drop-shadow(0 0 10px #9b6bff66)}
+.ln2 i{font-style:normal;color:var(--acc);-webkit-text-stroke:0}
+.bottom{display:flex;justify-content:space-between;align-items:end;gap:24px;flex-wrap:wrap}
+.sub{margin:0;max-width:470px;font-size:16px;line-height:1.55;color:var(--ink-2)}
+.pill,.cv{font-family:var(--mono);font-size:12px;letter-spacing:.14em;padding:12px 18px;display:inline-block;cursor:pointer}
+.pill{border:1.5px solid var(--acc);color:var(--acc-2);box-shadow:0 0 8px #9b6bff40}
+.cv{border:1px solid var(--line);color:#c8c8cc;margin-left:10px}
+.foot{display:flex;justify-content:space-between;font-family:var(--mono);font-size:10px;letter-spacing:.15em;color:#7a7a82}
+
+/* Capa revelada: lo que nadie ve */
+.xray{background:#0d0b14;background-image:linear-gradient(#9b6bff14 1px,transparent 1px),linear-gradient(90deg,#9b6bff14 1px,transparent 1px);background-size:20px 20px;pointer-events:none}
+.xray .head .ln{color:transparent;-webkit-text-stroke:1px var(--acc-2);filter:none;position:relative}
+.xray .head .ln i{color:transparent;-webkit-text-stroke:1px var(--acc-2)}
+.xray .head .ln::after{content:"";position:absolute;left:-.2em;right:-.2em;bottom:.07em;border-bottom:1px dashed #9b6bff99}
+.xray .req,.xray .status,.xray .bottom,.xray .foot{opacity:.14}
+.xcode{position:absolute;inset:0;margin:0;padding:22px var(--g);font-family:var(--mono);font-size:12px;line-height:1.75;color:#7a6ba6;white-space:pre;columns:3 360px;column-gap:40px;overflow:hidden;z-index:-1}
+.xcode b{color:var(--acc-2);font-weight:500} .xcode em{font-style:normal;color:#e7dcff}
+
+/* ---------- A · Inspector ---------- */
+.insp{position:absolute;left:0;top:0;pointer-events:none;z-index:6;display:none}
+.insp .box{position:absolute;inset:0;border:1px solid #c9b2ffcc;box-shadow:0 0 0 1px #0a0a0c,0 0 40px #9b6bff33}
+.insp i{position:absolute;width:10px;height:10px;border:1.5px solid var(--acc-2)}
+.insp i:nth-of-type(1){left:-5px;top:-5px;border-right:0;border-bottom:0}
+.insp i:nth-of-type(2){right:-5px;top:-5px;border-left:0;border-bottom:0}
+.insp i:nth-of-type(3){left:-5px;bottom:-5px;border-right:0;border-top:0}
+.insp i:nth-of-type(4){right:-5px;bottom:-5px;border-left:0;border-top:0}
+.tag{position:absolute;font-family:var(--mono);font-size:11px;letter-spacing:.04em;white-space:nowrap;padding:4px 8px}
+.insp .t1{left:-1px;bottom:100%;margin-bottom:6px;background:var(--acc-2);color:#120d1f}
+.insp .t1 span{opacity:.6}
+.insp .t2{right:-1px;top:100%;margin-top:6px;background:#0a0a0c;color:var(--acc-2);border:1px solid #c9b2ff55}
+.rulerX,.rulerY{position:absolute;pointer-events:none;z-index:5;display:none;border-color:#9b6bff40;border-style:dashed}
+.rulerX{left:0;right:0;height:0;border-width:1px 0 0}
+.rulerY{top:0;bottom:0;width:0;border-width:0 0 0 1px}
+
+/* ---------- B · Corte ---------- */
+.seam{position:absolute;top:0;bottom:0;left:0;width:0;z-index:6;pointer-events:none;display:none}
+.seam::before{content:"";position:absolute;top:0;bottom:0;left:-.5px;width:1px;background:var(--acc-2);box-shadow:0 0 18px 2px #9b6bffaa}
+.seam .ticks{position:absolute;top:0;bottom:0;left:-6px;width:12px;background:repeating-linear-gradient(#c9b2ff66 0 1px,transparent 1px 21px)}
+.seam .knob{position:absolute;top:var(--ky,50%);left:0;transform:translate(-50%,-50%);display:flex;align-items:center;gap:0;font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase}
+.seam .knob span{padding:7px 10px;background:#0a0a0c;border:1px solid #c9b2ff88;color:var(--ink-2)}
+.seam .knob span:last-child{background:var(--acc-2);color:#120d1f;border-color:var(--acc-2)}
+.seam .lnum{position:absolute;left:10px;font-family:var(--mono);font-size:10px;color:#c9b2ffaa;top:var(--ky,50%);transform:translateY(28px)}
+
+/* ---------- C · Grano ---------- */
+#grain{position:absolute;inset:0;width:100%;height:100%;z-index:0;image-rendering:pixelated;display:none;pointer-events:none}
+.v-grain .hero{background-image:none}
+.v-grain .surface{z-index:1}
+.v-grain .xray{z-index:2}
+.lens-tag{position:absolute;z-index:7;pointer-events:none;display:none;font-family:var(--mono);font-size:11px;letter-spacing:.12em;color:var(--acc-2);text-transform:uppercase;transform:translate(16px,16px)}
+.lens-tag::before{content:"";display:inline-block;width:6px;height:6px;margin-right:8px;background:var(--acc-2);vertical-align:1px}
+
+/* ---------- D · ASCII ---------- */
+#ascii{position:absolute;inset:0;width:100%;height:100%;z-index:3;pointer-events:none;display:none}
+.crossh{position:absolute;z-index:7;pointer-events:none;display:none;width:22px;height:22px;transform:translate(-50%,-50%)}
+.crossh::before,.crossh::after{content:"";position:absolute;background:var(--acc-2)}
+.crossh::before{left:50%;top:0;bottom:0;width:1px}
+.crossh::after{top:50%;left:0;right:0;height:1px}
+
+/* Panel de variantes (solo del preview) */
+.switch{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:50;display:flex;gap:4px;padding:4px;background:#f2f1f5;border-radius:999px;box-shadow:0 10px 30px #0009;font:500 13px system-ui,sans-serif}
+.switch button{font:inherit;border:0;padding:8px 14px;border-radius:999px;background:none;color:#141418;cursor:pointer}
+.switch button[aria-pressed=true]{background:#141418;color:#fff}
+.note{position:fixed;left:16px;bottom:70px;z-index:50;max-width:360px;padding:14px 16px;background:#f2f1f5;color:#141418;border-radius:12px;font:13px/1.45 system-ui,sans-serif;box-shadow:0 10px 30px #0009}
+.note b{display:block;font-size:14px;margin-bottom:4px}
+.note small{display:block;margin-top:6px;color:#55555c}
+@media (max-width:900px){.req .url{display:none}.req .tabs span{padding:0 10px}.head{font-size:14vw}.note{display:none}}
+</style>
+</head>
+<body>
+<header class="nav"><span>⌐◦◦ BM® Studio</span><nav>Work — Experience — About — Contact</nav><span class="dot">Online &nbsp; ES <u>EN</u></span></header>
+
+<main>
+<section class="hero" id="hero">
+  <canvas id="grain"></canvas>
+
+  <div class="layer surface" id="surface">
+    <div class="req"><div class="verb">GET</div><div class="url"><span>http://</span>localhost:3001/profile/<b>whoami</b>?lang=en</div><div class="tabs"><span class="on">/whoami</span><span>/stack</span><span>/availability</span><span>/drops</span></div></div>
+    <p class="status"><b>200 OK</b> · 41 ms · application/json</p>
+    <h1 class="head" id="head"><span class="ln">Bayrol Muñoz</span><span class="ln ln2">Backend<i>.</i></span></h1>
+    <div class="bottom"><p class="sub">I build what nobody sees and everyone uses: the API that answers, the data that's saved and the logic that decides.</p><div><span class="pill">AVAILABLE · MEDELLÍN · ON-SITE / HYBRID</span><span class="cv">CV.PDF ↓</span></div></div>
+    <div class="foot"><span>SYS.TIME 2026.12.01</span><span>ALL SYSTEMS NOMINAL</span></div>
+  </div>
+
+  <div class="layer xray" id="xray" aria-hidden="true">
+    <pre class="xcode" id="xcode"></pre>
+    <div class="req"><div class="verb">GET</div><div class="url">&nbsp;</div></div>
+    <p class="status">&nbsp;</p>
+    <div class="head"><span class="ln">Bayrol Muñoz</span><span class="ln">Backend<i>.</i></span></div>
+    <div class="bottom"><p class="sub">&nbsp;</p></div>
+    <div class="foot"><span>&nbsp;</span></div>
+  </div>
+
+  <div class="rulerX" id="rx"></div><div class="rulerY" id="ry"></div>
+  <div class="insp" id="insp"><div class="box"></div><i></i><i></i><i></i><i></i>
+    <div class="tag t1">h1.headline <span id="dims">412 × 260</span></div>
+    <div class="tag t2" id="lat">GET /whoami → 200 · 41 ms</div></div>
+
+  <div class="seam" id="seam"><div class="ticks"></div><div class="knob"><span>Render</span><span>Source</span></div><div class="lnum" id="lnum">L12 · profile.controller.ts</div></div>
+
+  <canvas id="ascii"></canvas>
+  <div class="crossh" id="cross"></div>
+  <div class="lens-tag" id="ltag">lumos</div>
+</section>
+</main>
+
+<aside class="note" id="note"></aside>
+<div class="switch" role="group" aria-label="Variante">
+  <button data-v="insp" aria-pressed="true">A · Inspector</button>
+  <button data-v="seam" aria-pressed="false">B · Corte</button>
+  <button data-v="grain" aria-pressed="false">C · Grano</button>
+  <button data-v="ascii" aria-pressed="false">D · Hecho de código</button>
+</div>
+
+<script>
+const CODE = `// portfolio-api/src/profile/profile.controller.ts
+@Get(':section')
+@Header('Cache-Control', 'public, max-age=300')
+@Header('Timing-Allow-Origin', '*')
+@ApiOperation({
+  summary: 'Hero content for one profile section',
+  description:
+    'Static content in the requested language.',
+})
+@ApiParam({ name: 'section', enum: PROFILE_SECTIONS })
+@ApiOkResponse({ type: ProfileSectionDto })
+@ApiBadRequestResponse({
+  type: ErrorResponseDto,
+  description: 'Invalid \`lang\`.',
+})
+@ApiNotFoundResponse({
+  type: ErrorResponseDto,
+  description: 'Unknown section.',
+})
+@ApiTooManyRequestsResponse({
+  type: ErrorResponseDto,
+  description: 'Global rate limit (60 req / 60 s per IP).',
+})
+getSection(
+  @Param('section') section: string,
+  @Query() query: ProfileQueryDto,
+): ProfileSectionDto {
+  return this.profile.getSection(section, query.lang);
+}
+
+// 200 OK · application/json
+{
+  "section": "whoami",
+  "lang": "en",
+  "headline": ["Bayrol Muñoz", "Backend."],
+  "data": {
+    "name": "Bayrol Muñoz",
+    "role": "Backend developer",
+    "city": "Medellín, CO",
+    "startsWith": "the data",
+    "experience": "Home Power, since Jul 2026"
+  },
+  "updatedAt": "2026-12-01T13:49:02Z"
+}`;
+const esc = s => s.replace(/&/g,"&amp;").replace(/</g,"&lt;");
+document.getElementById("xcode").innerHTML = esc(CODE + "\n\n" + CODE)
+  .replace(/(@\w+|return|this|string)/g,"<b>$1</b>")
+  .replace(/('[^'\n]*'|"[^"\n]*")/g,"<em>$1</em>");
+
+const NOTES = {
+  insp:{t:"A · Inspector",d:"La varita pasa a ser la herramienta real de un dev: el recuadro de “inspeccionar elemento”. Dentro se ve el source: alambre, retícula y el código que responde la ruta. Las etiquetas muestran medidas y la latencia real.",k:"Clic: el recuadro se abre a todo el hero (inspección completa)."},
+  seam:{t:"B · Corte",d:"Una costura vertical parte el hero en dos: a la izquierda el render (lo que todos ven), a la derecha el source (lo que nadie ve). Es la idea del tagline hecha gesto, legible al primer vistazo.",k:"Mueve el cursor de lado a lado. Clic: el corte barre todo el hero."},
+  grain:{t:"C · Grano",d:"Un campo de grano vivo (en la línea de propagande) respira detrás del nombre. El cursor abre un claro en el grano y deja ver el código, con borde disuelto en vez de un círculo limpio.",k:"Clic: el claro se abre a toda la pantalla (lumos maxima)."},
+  ascii:{t:"D · Hecho de código",d:"Bajo el cursor el titular deja de ser tipografía y se vuelve el código que lo produce: las letras se rellenan con caracteres reales del controlador. Tu nombre, literalmente hecho de código.",k:"Clic: todo el titular se compila en código un instante."}
+};
+
+const hero = document.getElementById("hero"), surface = document.getElementById("surface"), xray = document.getElementById("xray");
+const insp = document.getElementById("insp"), rx = document.getElementById("rx"), ry = document.getElementById("ry");
+const seam = document.getElementById("seam"), grainC = document.getElementById("grain"), asciiC = document.getElementById("ascii");
+const cross = document.getElementById("cross"), ltag = document.getElementById("ltag"), headEl = document.getElementById("head");
+const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+let V = "insp", W = 0, H = 0;
+const p = {x:0,y:0,tx:0,ty:0,last:-1e9,inside:false}, burst = {t:-1e9};
+function size(){ const r = hero.getBoundingClientRect(); W = r.width; H = r.height;
+  for (const c of [grainC]) { c.width = Math.ceil(W/3); c.height = Math.ceil(H/3); }
+  const dpr = Math.min(devicePixelRatio,2); asciiC.width = W*dpr; asciiC.height = H*dpr; asciiC.getContext("2d").setTransform(dpr,0,0,dpr,0,0);
+  buildGlyphMask(); }
+addEventListener("resize", size);
+hero.addEventListener("pointermove", e => { const r = hero.getBoundingClientRect(); p.tx = e.clientX - r.left; p.ty = e.clientY - r.top; p.last = performance.now(); p.inside = true; });
+hero.addEventListener("pointerleave", () => p.inside = false);
+hero.addEventListener("click", e => { if (!e.target.closest(".req,.pill,.cv")) burst.t = performance.now(); });
+
+function setV(v){ V = v; document.body.className = "v-" + v;
+  document.querySelectorAll(".switch button").forEach(b => b.setAttribute("aria-pressed", b.dataset.v === v));
+  insp.style.display = rx.style.display = ry.style.display = v==="insp" ? "block" : "none";
+  seam.style.display = v==="seam" ? "block" : "none";
+  grainC.style.display = ltag.style.display = v==="grain" ? "block" : "none";
+  asciiC.style.display = cross.style.display = v==="ascii" ? "block" : "none";
+  xray.style.display = v==="ascii" ? "none" : "grid";
+  headEl.style.maskImage = headEl.style.webkitMaskImage = "";
+  const n = NOTES[v]; document.getElementById("note").innerHTML = `<b>${n.t}</b>${n.d}<small>${n.k}</small>`;
+  location.hash = v; }
+document.querySelectorAll(".switch button").forEach(b => b.onclick = () => setV(b.dataset.v));
+addEventListener("keydown", e => { const i = "1234".indexOf(e.key); if (i >= 0) setV(["insp","seam","grain","ascii"][i]); });
+
+/* Idle path: a slow lissajous over the headline when the pointer is away. */
+function idle(t){ const hr = headEl.getBoundingClientRect(), r = hero.getBoundingClientRect();
+  return { x: hr.left - r.left + hr.width*(.5 + .42*Math.sin(t/3100)), y: hr.top - r.top + hr.height*(.5 + .3*Math.sin(t/2300 + 1)) }; }
+const ease = t => 1 - Math.pow(1 - t, 3);
+function burstK(now, dur=1400){ const k = (now - burst.t)/dur; if (k<0||k>1) return 0; return k<.35 ? ease(k/.35) : 1 - ease((k-.35)/.65); }
+
+/* ---------- C: grain field ---------- */
+const gctx = grainC.getContext("2d");
+function drawGrain(now, x, y, rad){
+  const w = grainC.width, h = grainC.height, img = gctx.createImageData(w,h), d = img.data, t = now/1000;
+  const cx = x/3, cy = y/3, R = rad/3;
+  for (let j=0;j<h;j++) for (let i=0;i<w;i++){
+    const u = i/w*3.2, v = j/h*2.2;
+    let f = Math.sin(u*1.7 + t*.35) + Math.sin(v*2.3 - t*.27 + Math.sin(u*.9 + t*.2)*1.6) + Math.sin((u+v)*1.1 + t*.18);
+    f = (f + 3)/6; f = Math.pow(f, 3)*.42;
+    const dx = i - cx, dy = j - cy, g = Math.exp(-(dx*dx + dy*dy)/(R*R));
+    f = Math.min(1, f + g*.9);
+    const on = Math.random() < f, k = (j*w + i)*4;
+    if (on){ const a = .25 + .75*g; d[k] = 155 + 60*a; d[k+1] = 107 + 90*a; d[k+2] = 255; d[k+3] = 40 + 150*a*a + 60*f; }
+  }
+  gctx.putImageData(img,0,0);
+}
+
+/* ---------- D: headline glyph mask + ASCII fill ---------- */
+let mask = null, cell = 10;
+function buildGlyphMask(){
+  const c = document.createElement("canvas"), x = c.getContext("2d"), hr = hero.getBoundingClientRect();
+  cell = Math.max(6, Math.round(W/210)); const cols = Math.ceil(W/cell), rows = Math.ceil(H/cell);
+  c.width = Math.ceil(W); c.height = Math.ceil(H);
+  const fs = parseFloat(getComputedStyle(headEl).fontSize);
+  x.fillStyle = "#fff"; x.textBaseline = "alphabetic"; x.font = `${fs}px ${getComputedStyle(headEl).fontFamily}`;
+  const capH = x.measureText("B").actualBoundingBoxAscent;
+  headEl.querySelectorAll(".ln").forEach(ln => { const r = ln.getBoundingClientRect();
+    x.fillText(ln.textContent.toUpperCase(), r.left - hr.left, r.top - hr.top + (r.height + capH)/2); });
+  const full = x.getImageData(0,0,c.width,c.height).data, a = new Uint8Array(cols*rows);
+  for (let j=0;j<rows;j++) for (let i=0;i<cols;i++){ const px = Math.min(c.width-1, i*cell + (cell>>1)), py = Math.min(c.height-1, j*cell + (cell>>1)); a[j*cols+i] = full[(py*c.width + px)*4 + 3]; }
+  mask = {cols, rows, a};
+}
+const CH = CODE.replace(/\s+/g,"");
+function drawAscii(now, px, py, rad, full){
+  const c = asciiC.getContext("2d"); c.clearRect(0,0,W,H); if (!mask) return;
+  c.font = `600 ${cell*1.2}px ${getComputedStyle(document.documentElement).getPropertyValue("--mono")}`; c.textAlign = "center"; c.textBaseline = "middle";
+  const {cols, rows, a} = mask, t = Math.floor(now/70);
+  for (let j=0;j<rows;j++) for (let i=0;i<cols;i++){
+    const al = a[j*cols + i]; if (al < 90) continue;
+    const x = i*cell + cell/2, y = j*cell + cell/2, dist = Math.hypot(x - px, y - py);
+    const inside = full || dist < rad; if (!inside) continue;
+    const edge = full ? 1 : Math.min(1, (rad - dist)/40);
+    const flick = (i*7 + j*13 + t) % 23 === 0;
+    const ch = CH[(j*cols + i + (flick ? t : 0)) % CH.length];
+    c.fillStyle = (flick ? "#ffffff" : `rgba(201,178,255,${.35 + .65*edge})`);
+    c.fillText(ch, x, y);
+  }
+  // headline hole where it became code
+  const m = full ? "linear-gradient(transparent,transparent)" : `radial-gradient(circle ${rad}px at ${px - (headEl.getBoundingClientRect().left - hero.getBoundingClientRect().left)}px ${py - (headEl.getBoundingClientRect().top - hero.getBoundingClientRect().top)}px, transparent 92%, #000 100%)`;
+  headEl.style.maskImage = headEl.style.webkitMaskImage = m;
+}
+
+function frame(now){
+  const away = !p.inside || now - p.last > 4000, tgt = away ? idle(now) : {x:p.tx, y:p.ty};
+  const k = reduce ? 1 : (away ? .04 : .16); p.x += (tgt.x - p.x)*k; p.y += (tgt.y - p.y)*k;
+  const b = burstK(now);
+
+  if (V === "insp"){
+    const bw = Math.min(W*.34, 460), bh = Math.min(H*.42, 300);
+    const w0 = bw + (W - 24 - bw)*b, h0 = bh + (H - 24 - bh)*b;
+    let l = p.x - w0/2, tp = p.y - h0/2; l += (12 - l)*b; tp += (12 - tp)*b;
+    insp.style.cssText = `display:block;left:${l}px;top:${tp}px;width:${w0}px;height:${h0}px`;
+    document.getElementById("dims").textContent = `${Math.round(w0)} × ${Math.round(h0)}`;
+    xray.style.clipPath = `inset(${tp}px ${W - l - w0}px ${H - tp - h0}px ${l}px)`;
+    rx.style.top = p.y + "px"; ry.style.left = p.x + "px";
+  }
+  if (V === "seam"){
+    const cut = p.x*(1 - b);
+    seam.style.left = cut + "px"; seam.style.setProperty("--ky", p.y + "px");
+    xray.style.clipPath = `inset(0 0 0 ${cut}px)`;
+    document.getElementById("lnum").textContent = `L${String(1 + Math.floor(p.y/21)).padStart(2,"0")} · profile.controller.ts`;
+  }
+  if (V === "grain"){
+    const rad = 170 + Math.max(W,H)*1.2*b + (reduce ? 0 : 8*Math.sin(now/600));
+    drawGrain(now, p.x, p.y, rad);
+    const m = `radial-gradient(circle ${rad}px at ${p.x}px ${p.y}px, #000 0%, #000 45%, rgba(0,0,0,.35) 75%, transparent 100%)`;
+    xray.style.clipPath = ""; xray.style.maskImage = xray.style.webkitMaskImage = m;
+    ltag.style.left = p.x + rad*.55 + "px"; ltag.style.top = p.y + rad*.55 + "px"; ltag.textContent = b ? "lumos maxima" : "lumos · click";
+  } else { xray.style.maskImage = xray.style.webkitMaskImage = ""; }
+  if (V === "ascii"){
+    const rad = 150; drawAscii(now, p.x, p.y, rad, b > .5);
+    cross.style.left = p.x + "px"; cross.style.top = p.y + "px";
+  }
+  requestAnimationFrame(frame);
+}
+document.fonts.ready.then(() => { size(); setV((location.hash.slice(1) in NOTES) ? location.hash.slice(1) : "insp"); p.x = W/2; p.y = H/2; requestAnimationFrame(frame); });
+</script>
+</body>
+</html>
