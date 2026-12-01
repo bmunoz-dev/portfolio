@@ -143,10 +143,15 @@ test("@mobile: holds up at 375px", async ({ page }) => {
     () => document.documentElement.scrollWidth - window.innerWidth,
   );
   expect(overflow).toBeLessThanOrEqual(0);
-  // SPEC label sits below the headline on small screens.
-  const h1 = await page.locator("h1").boundingBox();
-  const label = await page.locator("[data-spec-label]").boundingBox();
-  expect(label!.y).toBeGreaterThanOrEqual(h1!.y + h1!.height);
+  // The request bar, then the status line, then the headline; the route tabs scroll inside the bar, never the page.
+  const bar = (await page.locator("[data-wand-skip]").boundingBox())!;
+  const status = (await page.locator("[data-hero-status]").boundingBox())!;
+  const h1 = (await page.locator("h1").boundingBox())!;
+  const tabs = (await page.getByRole("tablist").boundingBox())!;
+  expect(status.y).toBeGreaterThanOrEqual(bar.y + bar.height);
+  expect(h1.y).toBeGreaterThanOrEqual(status.y + status.height);
+  expect(tabs.x + tabs.width).toBeLessThanOrEqual(bar.x + bar.width);
+  expect(bar.x + bar.width).toBeLessThanOrEqual(375);
 });
 
 test("material is a matrix of where each technology was used, never for how long", async ({ page }) => {

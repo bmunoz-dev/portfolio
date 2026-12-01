@@ -19,11 +19,20 @@ test("shows COMING SOON over a coming-soon drop @fixtures", async ({ page }) => 
   await expect(page.getByTestId("cursor")).toHaveText(en.cursor.comingSoon);
 });
 
-test("shows SCROLL over the hero", async ({ page }) => {
+test("hides the cursor label over the hero stage and shows SEND over a route tab", async ({ page }) => {
   await page.goto("/en");
-  await expect(page.getByTestId("cursor")).toHaveCount(1);
-  await page.mouse.move(300, 300);
-  await expect(page.getByTestId("cursor")).toHaveText(en.cursor.scroll);
+  const cursor = page.getByTestId("cursor");
+  await expect(cursor).toHaveCount(1);
+  const tab = page.getByRole("tab", { name: "/stack" });
+  await tab.hover();
+  await expect(cursor).toHaveText(en.cursor.send);
+  await expect(cursor).toHaveCSS("opacity", "1");
+  // Over the headline the wand is the cursor: the label fades out.
+  await page.locator("h1").hover();
+  await expect(cursor).toHaveCSS("opacity", "0");
+  await tab.hover();
+  await expect(cursor).toHaveText(en.cursor.send);
+  await expect(cursor).toHaveCSS("opacity", "1");
 });
 
 test("keeps SCROLL over the pinned drops stack, outside the cards", async ({ page }) => {
@@ -76,9 +85,15 @@ test("the native pointer is never hidden while the custom cursor shows", async (
   await page.goto("/en");
   const cursor = page.getByTestId("cursor");
   await expect(cursor).toHaveCount(1);
-  await page.mouse.move(300, 300);
-  await expect(cursor).toHaveText(en.cursor.scroll);
+  const tab = page.getByRole("tab", { name: "/stack" });
+  await tab.hover();
+  await expect(cursor).toHaveText(en.cursor.send);
   await expect(cursor).toHaveCSS("opacity", "1");
+  const overTab = await tab.evaluate((el) => [getComputedStyle(document.body).cursor, getComputedStyle(el).cursor]);
+  for (const c of overTab) expect(c).not.toBe("none");
+  // Over the hero stage the label hides behind the wand, but the native pointer stays.
+  await page.mouse.move(300, 300);
+  await expect(cursor).toHaveCSS("opacity", "0");
   const native = () =>
     page.evaluate(() => [getComputedStyle(document.body).cursor, getComputedStyle(document.elementFromPoint(300, 300)!).cursor]);
   for (const c of await native()) expect(c).not.toBe("none");
@@ -103,6 +118,8 @@ test("the label re-resolves on wheel scroll without moving the mouse", async ({ 
   await expect
     .poll(() => cursor.textContent(), { timeout: 1000 })
     .toMatch(new RegExp(`^(${en.cursor.comingSoon}|${en.cursor.viewDrop}|${en.cursor.scroll})$`));
+  // Out of the wand's stage, the label shows again.
+  await expect(cursor).toHaveCSS("opacity", "1");
 });
 
 test("native cursor stays over form fields", async ({ page }) => {
