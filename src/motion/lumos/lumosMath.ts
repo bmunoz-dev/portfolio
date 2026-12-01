@@ -15,6 +15,20 @@ export function lightRadius(width: number, height: number, boost: number, t: num
   return (clamp(width * 0.15, 130, 250) + boost * Math.hypot(width, height)) * (1 + 0.035 * Math.sin(3 * t));
 }
 
+/** Smoothstep from `a` to `b`, clamped to 0–1: no jump in speed at either end. */
+export function smooth(a: number, b: number, x: number): number {
+  const u = clamp((x - a) / (b - a), 0, 1);
+  return u * u * (3 - 2 * u);
+}
+
+/**
+ * Radius of the light while the pinned hero descends under it: from the wand's own light (`base`) at `dive` 0 to
+ * 1.15× `far`, the distance from the light's origin to the stage's farthest corner, fully open at `dive` 0.62.
+ */
+export function diveRadius(base: number, far: number, dive: number): number {
+  return base + (far * 1.15 - base) * smooth(0, 0.62, dive);
+}
+
 /** Where the wand drifts when no pointer leads it: a slow loop over the headline. */
 export function idlePoint(t: number, width: number, height: number): { x: number; y: number } {
   return { x: width * (0.4 + 0.22 * Math.sin(0.6 * t)), y: height * (0.5 + 0.07 * Math.sin(1.1 * t)) };

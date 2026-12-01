@@ -57,7 +57,7 @@ export function HeroStage({ lang, dict, fullName, fallback, xray, children }: Pr
         lang={lang}
         dict={dict}
       />
-      <div id={ROUTE_VIEW_ID} className={s.title}>
+      <div id={ROUTE_VIEW_ID} className={s.title} data-hero-surface>
         <HeroHeadline lines={view.headline} accessibleName={`${fullName} — ${dict.hero.role}`} announce={byUser} />
         <ScanLine />
       </div>

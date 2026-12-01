@@ -34,10 +34,20 @@ const liveHeadline = (page: Page) => page.locator("[data-hero-headline-live]");
 const announcer = (page: Page) => page.locator("[data-hero-announce]");
 const tab = (page: Page, name: string) => page.getByRole("tab", { name: `/${name}` });
 const wand = (page: Page) => page.locator("[data-wand] svg");
+/** The wand itself, inside its SVG: in the pinned hero it fades as the hero descends, while the light's ring stays. */
+const wandBody = (page: Page) => page.locator("[data-wand] [data-wand-body]");
 /** The revealed layer: the element the wand writes its light into. */
 const xray = (page: Page) => page.locator('[data-hero] [style*="--lumos-r"]');
 const lumosRadius = (page: Page) =>
   xray(page).evaluate((el) => parseFloat((el as HTMLElement).style.getPropertyValue("--lumos-r")));
+/** How far the light reaches past the stage's farthest corner from its origin (> 0: it covers the whole stage). */
+const lightPastFarthestCorner = (page: Page) =>
+  xray(page).evaluate((el) => {
+    const style = (el as HTMLElement).style;
+    const [x, y, r] = ["--lumos-x", "--lumos-y", "--lumos-r"].map((p) => parseFloat(style.getPropertyValue(p)));
+    const stage = el.closest("[data-hero]")!.getBoundingClientRect();
+    return r - Math.hypot(Math.max(x, stage.width - x), Math.max(y, stage.height - y));
+  });
 
 // Every hero test runs against a mocked API: a real one on NEXT_PUBLIC_API_URL may or may not be up.
 test.beforeEach(async ({ page }) => {
@@ -54,33 +64,35 @@ test("desktop pins the hero for ~1.2 viewports then releases", async ({ page }) 
   await expect(page.locator("#work")).toBeInViewport();
 });
 
-test("hero keeps its accessible name and foot readable mid-pin, and restores on scroll back", async ({ page }) => {
+test("mid-pin the light covers the hero with the foot readable above it, and closes on scroll back", async ({ page }) => {
   await page.goto("/en");
   await expect(page.locator(".pin-spacer:has([data-hero])")).toHaveCount(1);
   await expect(status(page)).toContainText("200 OK");
-  const firstChar = page.locator('[data-kinetic="L1"] .char').first();
-  const rest = (await firstChar.boundingBox())!;
+  await expect(wandBody(page)).toHaveCSS("opacity", "1");
   const vh = page.viewportSize()!.height;
   await page.mouse.move(640, 300);
   await page.mouse.wheel(0, vh * 0.6);
-  await page.waitForTimeout(800);
+  // Half way down the pin the light has opened past the stage's farthest corner and the wand has faded.
+  await expect.poll(() => lightPastFarthestCorner(page), { timeout: 5000 }).toBeGreaterThan(0);
+  await expect(wandBody(page)).toHaveCSS("opacity", "0");
+  await expect(page.locator("[data-wand]")).toHaveAttribute("data-wand-hidden", "");
   await expect(page.getByRole("heading", { level: 1 })).toHaveAccessibleName(/Bayrol Muñoz/);
   await expect(page.locator("[data-hero-foot]")).toBeInViewport({ ratio: 1 });
   await expect(page.locator("[data-status-foot]")).toBeVisible();
-  // Mid-pin the letters have actually moved on screen (the hero itself is pinned in place).
-  const mid = (await firstChar.boundingBox())!;
-  expect(Math.hypot(mid.x - rest.x, mid.y - rest.y)).toBeGreaterThan(40);
+  await expect(page.locator("[data-hero-foot]")).toHaveCSS("opacity", "1");
 
   await page.mouse.wheel(0, -vh * 3);
   await expect
     .poll(() => page.evaluate(() => window.scrollY), { timeout: 5000 })
     .toBe(0);
-  await page.waitForTimeout(600);
-  const opacities = await page
-    .locator("[data-kinetic] .char")
+  await expect.poll(() => lumosRadius(page), { timeout: 5000 }).toBeLessThan(300);
+  await expect(wandBody(page)).toHaveCSS("opacity", "1");
+  await expect(page.locator("[data-wand]")).not.toHaveAttribute("data-wand-hidden");
+  const surface = await page
+    .locator("[data-hero-surface]")
     .evaluateAll((els) => els.map((el) => Number(getComputedStyle(el).opacity)));
-  expect(opacities).toHaveLength(19);
-  for (const o of opacities) expect(o).toBeGreaterThan(0.99);
+  expect(surface).toHaveLength(4);
+  for (const o of surface) expect(o).toBeGreaterThan(0.99);
 });
 
 test("switching to /stack paints the API headline and a real 200", async ({ page }) => {
@@ -155,24 +167,26 @@ test("the largest contentful paint is never inside the revealed layer", async ({
   expect(lcp.inXray, `LCP element: ${lcp.html}`).toBe(false);
 });
 
-test("the wand hides on scroll and returns at the top, and the pin survives a route switch", async ({ page }) => {
+test("after a route switch there is still one pin and the hero descends under the light", async ({ page }) => {
   await page.goto("/en");
   await expect(page.locator(".pin-spacer:has([data-hero])")).toHaveCount(1);
   await tab(page, "stack").click();
   await expect(status(page)).toContainText("200 OK");
   await expect(liveHeadline(page)).toHaveText(hero.stack.headline.join(" "));
-  await expect(wand(page)).toHaveCSS("opacity", "1");
+  await expect(wandBody(page)).toHaveCSS("opacity", "1");
+  await expect(page.locator(".pin-spacer:has([data-hero])")).toHaveCount(1);
 
   const vh = page.viewportSize()!.height;
   await page.mouse.move(640, 400);
   await page.mouse.wheel(0, vh * 0.6);
-  await expect(wand(page)).toHaveCSS("opacity", "0", { timeout: 5000 });
+  await expect.poll(() => lightPastFarthestCorner(page), { timeout: 5000 }).toBeGreaterThan(0);
+  await expect(wandBody(page)).toHaveCSS("opacity", "0");
 
   await page.mouse.wheel(0, -vh * 3);
   await expect
     .poll(() => page.evaluate(() => window.scrollY), { timeout: 5000 })
     .toBe(0);
-  await expect(wand(page)).toHaveCSS("opacity", "1", { timeout: 5000 });
+  await expect(wandBody(page)).toHaveCSS("opacity", "1", { timeout: 5000 });
   await expect(page.locator(".pin-spacer:has([data-hero])")).toHaveCount(1);
 });
 
@@ -221,4 +235,47 @@ test("reverts the pin when the viewport narrows to the simplified mode, and pins
   await page.setViewportSize({ width: 1280, height: 720 });
   await expect(page.locator(".pin-spacer:has([data-hero])")).toHaveCount(1);
   await expect(page.locator("[data-kinetic] .char")).toHaveCount(19);
+});
+
+test("narrowing to the simplified mode half way down undoes the descent", async ({ page }) => {
+  await page.goto("/en");
+  await expect(page.locator(".pin-spacer:has([data-hero])")).toHaveCount(1);
+  const vh = page.viewportSize()!.height;
+  await page.mouse.move(640, 300);
+  await page.mouse.wheel(0, vh * 0.6);
+  await expect(wandBody(page)).toHaveCSS("opacity", "0", { timeout: 5000 });
+  await page.setViewportSize({ width: 700, height: 720 });
+  await expect(page.locator(".pin-spacer:has([data-hero])")).toHaveCount(0);
+  await expect(wandBody(page)).toHaveCSS("opacity", "1");
+  await expect(page.locator("[data-lumos-ring]")).toHaveAttribute("opacity", "0");
+  const surface = await page
+    .locator("[data-hero-surface]")
+    .evaluateAll((els) => els.map((el) => getComputedStyle(el).opacity));
+  expect(surface).toEqual(["1", "1", "1", "1"]);
+});
+
+test("resizing the window deep in the descent keeps the light over the whole hero", async ({ page }) => {
+  await page.goto("/en");
+  await expect(page.locator(".pin-spacer:has([data-hero])")).toHaveCount(1);
+  const vh = page.viewportSize()!.height;
+  await page.mouse.move(640, 300);
+  await page.mouse.wheel(0, vh * 0.9);
+  await expect.poll(() => lightPastFarthestCorner(page), { timeout: 5000 }).toBeGreaterThan(0);
+  await page.setViewportSize({ width: 1600, height: 1000 });
+  await expect.poll(() => lightPastFarthestCorner(page), { timeout: 5000 }).toBeGreaterThan(0);
+});
+
+test("reloading half way down the pin restores the descent to match the scroll", async ({ page }) => {
+  await page.goto("/en");
+  await expect(page.locator(".pin-spacer:has([data-hero])")).toHaveCount(1);
+  const vh = page.viewportSize()!.height;
+  await page.mouse.move(640, 300);
+  await page.mouse.wheel(0, vh * 0.75);
+  await expect(wandBody(page)).toHaveCSS("opacity", "0", { timeout: 5000 });
+  await page.waitForTimeout(800);
+  await page.reload();
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(vh * 0.5);
+  await expect.poll(() => lightPastFarthestCorner(page), { timeout: 5000 }).toBeGreaterThan(0);
+  await expect(wandBody(page)).toHaveCSS("opacity", "0");
+  await expect(page.locator("[data-wand]")).toHaveAttribute("data-wand-hidden", "");
 });

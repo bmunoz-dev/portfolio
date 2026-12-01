@@ -199,7 +199,7 @@
 }
 
 /* Outline only; the glow sits on the stroke via drop-shadow, never text-shadow. The glow lives on each letter
-   so it travels, rotates and scales with the glyph when the pin scatters them. */
+   so it moves with the glyph in the entrance stagger. */
 .outline {
   color: transparent;
   -webkit-text-stroke: max(1.5px, 0.01em) var(--acc);
@@ -209,7 +209,7 @@
   filter: drop-shadow(0 0 10px #9b6bff66);
 }
 
-/* Letter boxes: transforms need one (the pin moves, rotates and scales every letter). */
+/* Letter boxes: transforms need one (the entrance stagger nudges and tilts every letter). */
 .headline :global(.char) {
   display: inline-block;
 }
@@ -259,6 +259,20 @@
   initial-value: 0px;
 }
 
+/* Where the light's mask is still solid and where it is half way out, as a share of the radius. The wand moves them
+   out to a narrow soft edge (the ring's) while the pinned hero descends, so the open light covers the whole stage. */
+@property --lumos-core {
+  syntax: "<percentage>";
+  inherits: false;
+  initial-value: 30%;
+}
+
+@property --lumos-mid {
+  syntax: "<percentage>";
+  inherits: false;
+  initial-value: 62%;
+}
+
 /* Covers the whole stage (the negative margins undo the hero's padding, the padding puts it back for the subgrid's
    items), above the headline and below the bar, tagline and foot. Its mask is the wand's light; with no light yet
    (no JS, or before the wand loads) the circle has no radius and nothing shows. It also starts transparent, and the
@@ -268,6 +282,8 @@
   --lumos-x: -9999px;
   --lumos-y: -9999px;
   --lumos-r: 0px;
+  --lumos-core: 30%;
+  --lumos-mid: 62%;
   grid-row: req-start / foot-end;
   grid-column: 1;
   display: grid;
@@ -285,29 +301,28 @@
   background-size: 20px 20px;
   -webkit-mask-image: radial-gradient(
     circle var(--lumos-r) at var(--lumos-x) var(--lumos-y),
-    #000 30%,
-    rgba(0, 0, 0, 0.55) 62%,
+    #000 var(--lumos-core),
+    rgba(0, 0, 0, 0.55) var(--lumos-mid),
     transparent 100%
   );
   mask-image: radial-gradient(
     circle var(--lumos-r) at var(--lumos-x) var(--lumos-y),
-    #000 30%,
-    rgba(0, 0, 0, 0.55) 62%,
+    #000 var(--lumos-core),
+    rgba(0, 0, 0, 0.55) var(--lumos-mid),
     transparent 100%
   );
   opacity: 0;
   transition: opacity 0.2s ease;
 }
 
-/* The code and the response body, centred on the stage behind the headline copy. */
+/* The code and the response body, centred on the stage behind the headline copy. Centred with auto margins, not a
+   transform: the pinned hero's descent moves it with one (buildHeroDive). */
 .xcode {
   position: absolute;
-  left: 0;
-  right: 0;
-  top: 50%;
+  inset: 0;
+  height: fit-content;
   max-height: 100%;
-  transform: translateY(-50%);
-  margin: 0;
+  margin: auto 0;
   padding: 22px var(--gutter);
   overflow: hidden;
   font-family: var(--font-mono);
@@ -429,7 +444,7 @@
 .foot {
   grid-area: foot;
   position: relative;
-  z-index: 2; /* above the drifting letters: the live status stays readable */
+  z-index: 4; /* above the revealed layer and the wand's ring (Lumos.module.css): the live status stays readable */
   display: flex;
   justify-content: space-between;
   gap: 16px;

@@ -1,5 +1,6 @@
 /* The Lumos wand over the hero stage (see LumosWand.tsx). Both pieces are decorative and never take a click; they
-   start hidden and fade in on the first frame, and fade out (200 ms) once the page scrolls. */
+   start hidden and fade in on the first frame. Without the pin they fade out (200 ms) once the page scrolls; in the
+   pinned hero the wand fades with the descent instead, and the ring marks the edge of the opening light. */
 
 .wand {
   position: absolute;
@@ -29,6 +30,14 @@
   opacity: 0;
   transition: opacity 0.2s ease;
   will-change: transform;
+}
+
+/* Below the hero's foot (z-index 4), so the live status reads over it. */
+.ring {
+  fill: none;
+  stroke: var(--acc-2);
+  stroke-width: 1.5;
+  filter: drop-shadow(0 0 10px #9b6bff) drop-shadow(0 0 24px #9b6bff88);
 }
 
 .label text {

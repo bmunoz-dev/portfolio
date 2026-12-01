@@ -3,15 +3,16 @@
 import { useLayoutEffect, useRef, type ComponentProps, type RefObject } from "react";
 import { gsap, ScrollTrigger } from "../gsap";
 import { useMotion } from "../MotionProvider";
-import { buildHeroEntrance, buildHeroTimeline } from "./heroTimeline";
+import { buildHeroDive, buildHeroEntrance } from "./heroTimeline";
 
 type Mode = "full" | "simple" | "off";
 
 /**
  * The hero's <section>, with the kinetic typography attached on the client.
- * full → pinned scroll scrub; simple (touch / narrow) → one entrance stagger; reduced → nothing at all.
- * Server HTML is untouched until the effect runs, and every mode or `rebuildKey` change (the headline's letters were
- * replaced) reverts the previous build first. Pass `ref` to share the section with siblings (the Lumos wand reads it).
+ * full → pinned scroll scrub (the descent under the wand's light); simple (touch / narrow) → one entrance stagger;
+ * reduced → nothing at all.
+ * Server HTML is untouched until the effect runs, and every mode or `rebuildKey` change (the headline was replaced)
+ * reverts the previous build first. Pass `ref` to share the section with siblings (the Lumos wand reads it).
  */
 export function HeroKinetic({
   rebuildKey,
@@ -33,12 +34,12 @@ export function HeroKinetic({
     if (mode === "full") {
       // Pin right away, in the same commit that starts Lenis: the pin-spacer changes the page height, and an
       // anchor scroll (or the reader) must never start against the pre-pin layout. The pinned hero's height is
-      // fixed in CSS, so the pin itself doesn't depend on fonts; the glyph positions do (homeCenter), and they
-      // are function values re-measured on every refresh, so one refresh once Anton is in settles them.
+      // fixed in CSS, so the pin itself doesn't depend on fonts; one refresh once Anton is in re-measures the page
+      // below it all the same.
       ctx.add(() => {
         ScrollTrigger.create({
           trigger: root,
-          animation: buildHeroTimeline(root),
+          animation: buildHeroDive(root),
           start: "top top",
           end: "+=120%",
           scrub: 0.6,

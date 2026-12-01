@@ -17,7 +17,7 @@ export function isScrollZone(target: Element | null): boolean {
 /**
  * Inside the Lumos stage the wand is the cursor, so the label hides; over the request bar (`data-wand-skip`),
  * controls and anything with its own cursor label it comes back, and so it does while the wand is hidden
- * (`data-wand-hidden`: the page has scrolled).
+ * (`data-wand-hidden`: the page has scrolled, or the pinned hero is descending under the light).
  */
 export function isWandZone(target: Element | null): boolean {
   return (
