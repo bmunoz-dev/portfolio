@@ -26,7 +26,8 @@
     "checking": "VERIFICANDO"
   },
   "hero": {
-    "role": "desarrollador backend"
+    "role": "desarrollador backend",
+    "dropsMore": "+{n} drops."
   },
   "spec": {
     "title": "FICHA",

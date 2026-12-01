@@ -1,6 +1,7 @@
 import { z } from "zod";
 
 export const profileSchema = z.object({
+  fullName: z.string().min(1),
   displayName: z.string().min(1),
   tagline: z.string().min(1),
   availability: z.string().min(1),
@@ -67,3 +68,12 @@ export const dropMetaSchema = z.object({
   links: z.object({ repo: z.string().optional(), demo: z.string().optional() }).optional(),
 });
 export type DropMeta = z.infer<typeof dropMetaSchema>;
+
+const heroLine = z.string().min(1).max(14);
+const heroHeadline = z.tuple([heroLine, heroLine]);
+export const heroContentSchema = z.object({
+  whoami: heroHeadline,
+  stack: heroHeadline,
+  availability: heroHeadline,
+});
+export type HeroContent = z.infer<typeof heroContentSchema>;

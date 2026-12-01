@@ -1,0 +1,27 @@
+// nexus_soft/backend/src/config/db.js
+const VAR_EMPRESA = 'app.empresa_id';
+// ...
+const fijarContexto = (cliente, empresaId, superadmin) =>
+  cliente.$executeRawUnsafe(
+    `SELECT set_config('${VAR_EMPRESA}', $1, true), set_config('${VAR_SUPERADMIN}', $2, true)`,
+    empresaId === null ? '' : String(empresaId),
+    superadmin ? 'true' : '',
+  );
+// ...
+const prisma = base.$extends({
+  query: {
+    $allOperations({ args, query }) {
+      const empresa = empresaActual();
+      const superadmin = esSuperadmin();
+      // Sin empresa y sin ser superadmin no hay nada que fijar: la operación
+      // pasa tal cual y no cuesta una transacción de más.
+      if ((empresa === null && !superadmin) || enTransaccion()) return query(args);
+
+      return base
+        .$transaction([fijarContexto(base, empresa, superadmin), query(args)])
+        .then(([, resultado]) => resultado);
+    },
+  },
+});
+// nexus_soft/backend/prisma/migrations/20260911075227_rls_por_empresa/migration.sql
+CREATE POLICY empresa_aislada ON "clientes" USING (empresa_id = app_empresa_actual()) WITH CHECK (empresa_id = app_empresa_actual());

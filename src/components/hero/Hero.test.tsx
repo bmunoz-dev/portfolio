@@ -5,6 +5,7 @@ import dictEn from "@/i18n/dictionaries/en.json";
 import { Hero } from "./Hero";
 
 const profileFixture: Profile = {
+  fullName: "Bayrol Muñoz",
   displayName: "B. Muñoz",
   tagline: "I design systems that stay up.",
   availability: "AVAILABLE · REMOTE / HÍBRIDO",

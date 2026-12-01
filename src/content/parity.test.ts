@@ -17,7 +17,7 @@ function shapeOf(v: unknown): unknown {
 }
 
 describe("es/en content parity", () => {
-  it.each(["profile", "changelog", "stack", "about"])(
+  it.each(["profile", "changelog", "stack", "about", "hero"])(
     "%s has the same keys in es and en",
     (name) => {
       expect(shapeOf(read("es", name))).toEqual(shapeOf(read("en", name)));
