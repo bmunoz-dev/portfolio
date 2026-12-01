@@ -12,7 +12,7 @@ El autor pidió un hero más original y alineado con sus referencias (propagande
 - **Marco:** el hero vive dentro de un marco de 1 px con dos cortes diagonales (arriba a la izquierda y abajo a la derecha).
 - **Arriba a la izquierda:** una frase corta por ruta (parte en blanco, parte en gris) y la línea de estado real (`200 OK · 41 ms · application/json`).
 - **Arriba a la derecha:** las cuatro rutas como píldoras (`role="tablist"`, flechas, Home y End).
-- **Centro:** la nube de puntos (canvas 2D). Formas: esfera (`/whoami`), base de datos de tres discos (`/stack`), globo con Medellín marcado en lavanda (`/availability`), onda (`/drops`). Gira despacio y el cursor empuja los puntos.
+- **Centro:** la nube de puntos (canvas 2D). Formas: esfera (`/whoami`), base de datos de tres discos (`/stack`), handshake: dos nodos, cliente y servidor, unidos por arcos con paquetes lavanda que van y vuelven (`/availability`; decisión del autor, preview `assets/hero-availability-shapes.html#link`), onda (`/drops`). Gira despacio y el cursor empuja los puntos.
 - **Abajo a la izquierda:** el titular en dos líneas (Anton), el de la API; segunda línea en contorno morado. El efecto de letras al cambiar de ruta se conserva.
 - **Abajo a la derecha:** tres datos de la respuesta (etiqueta y valor), el texto de la ruta, el botón principal de la ruta y "Download CV", y el índice (`/02 of 04 · stack`).
 

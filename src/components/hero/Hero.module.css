@@ -239,16 +239,6 @@
   min-width: 0;
 }
 
-/* A soft dark pool under the brief, so the point cloud never runs through its text. */
-.brief::before {
-  content: "";
-  position: absolute;
-  inset: -32px -24px;
-  z-index: -1;
-  background: radial-gradient(closest-side, rgba(5, 5, 6, 0.92), rgba(5, 5, 6, 0.7) 60%, rgba(5, 5, 6, 0));
-  pointer-events: none;
-}
-
 .facts {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
