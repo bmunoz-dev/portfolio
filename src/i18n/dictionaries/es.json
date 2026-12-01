@@ -30,6 +30,10 @@
     "role": "desarrollador backend",
     "dropsMore": "+{n} drops.",
     "routes": "Rutas de la API",
+    "lumos": {
+      "hint": "lumos · clic para ver todo",
+      "maxima": "lumos maxima"
+    },
     "status": {
       "checking": "verificando",
       "sending": "enviando",

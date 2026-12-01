@@ -14,6 +14,14 @@ export function isScrollZone(target: Element | null): boolean {
   return !!target?.closest(SCROLL_ZONES);
 }
 
+/**
+ * Inside the Lumos stage the wand is the cursor, so the label hides; over controls (and anything with its own
+ * cursor label) it comes back.
+ */
+export function isWandZone(target: Element | null): boolean {
+  return !!target?.closest("[data-wand]") && !target.closest("[data-cursor], a, button");
+}
+
 export function resolveCursorLabel(target: Element | null, dict: CursorDict, inScrollZone: boolean): string | null {
   if (!target) return null;
   if (target.closest(FIELDS)) return null;

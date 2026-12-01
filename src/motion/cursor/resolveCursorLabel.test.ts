@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { describe, expect, it } from "vitest";
 import en from "@/i18n/dictionaries/en.json";
-import { resolveCursorLabel } from "./resolveCursorLabel";
+import { isWandZone, resolveCursorLabel } from "./resolveCursorLabel";
 
 describe("resolveCursorLabel", () => {
   it("uses the closest data-cursor key", () => {
@@ -31,5 +31,20 @@ describe("resolveCursorLabel", () => {
   it("ignores unknown keys", () => {
     document.body.innerHTML = '<a data-cursor="nope" id="t">x</a>';
     expect(resolveCursorLabel(document.getElementById("t"), en.cursor, false)).toBeNull();
+  });
+});
+
+describe("isWandZone", () => {
+  it("is true inside the wand stage, away from controls", () => {
+    document.body.innerHTML = '<section data-wand><p><span id="s">x</span></p><button id="b">/stack</button></section><p id="out">y</p>';
+    expect(isWandZone(document.getElementById("s"))).toBe(true);
+    expect(isWandZone(document.getElementById("b"))).toBe(false);
+    expect(isWandZone(document.getElementById("out"))).toBe(false);
+    expect(isWandZone(null)).toBe(false);
+  });
+  it("is false over links and anything with its own cursor label", () => {
+    document.body.innerHTML = '<section data-wand><a href="/cv" id="a">cv</a><div data-cursor="open"><i id="i">x</i></div></section>';
+    expect(isWandZone(document.getElementById("a"))).toBe(false);
+    expect(isWandZone(document.getElementById("i"))).toBe(false);
   });
 });

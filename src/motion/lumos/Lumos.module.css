@@ -1,0 +1,43 @@
+/* The Lumos wand over the hero stage (see LumosWand.tsx). Both pieces are decorative and never take a click; they
+   start hidden and fade in on the first frame, and fade out (200 ms) once the page scrolls. */
+
+.wand {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+  z-index: 3;
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}
+
+/* The light's purple tint over whatever it reveals. Sized 500 px across and scaled to the light every frame. */
+.bloom {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 500px;
+  height: 500px;
+  margin: -250px 0 0 -250px;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, #9b6bff38, #9b6bff00);
+  mix-blend-mode: screen;
+  pointer-events: none;
+  z-index: 1;
+  opacity: 0;
+  transition: opacity 0.2s ease;
+  will-change: transform;
+}
+
+.label text {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  fill: var(--ink-3);
+  paint-order: stroke;
+  stroke: var(--bg);
+  stroke-width: 5px;
+  stroke-linejoin: round;
+}
