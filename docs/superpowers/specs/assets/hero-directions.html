@@ -1,0 +1,426 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hero · tres direcciones</title>
+<style>
+@font-face{font-family:"Anton Local";src:local("Anton"),url("../../../../src/assets/fonts/Anton-Regular.ttf") format("truetype");font-display:block}
+:root{--bg:#070708;--ink:#ededf0;--ink-2:#9a9aa0;--ink-3:#6e6e76;--line:#2a2a30;--acc:#9b6bff;--acc-2:#c9b2ff;
+  --display:"Anton Local","Anton",Impact,sans-serif;--text:"Inter",system-ui,sans-serif;--mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace;--g:clamp(16px,2.2vw,40px)}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:var(--text);-webkit-font-smoothing:antialiased;overflow:hidden}
+a{color:inherit;text-decoration:none}
+.dir{position:fixed;inset:0;display:none}
+.dir.on{display:block}
+canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.micro{font-family:var(--mono);font-size:11px;letter-spacing:.06em;line-height:1.5}
+.micro .k{color:var(--ink-3);display:block}
+.u{position:relative}
+.u::after{content:"";position:absolute;left:0;right:0;bottom:-2px;height:1px;background:currentColor;transform:scaleX(0);transform-origin:left;transition:transform .35s cubic-bezier(.2,.7,.2,1)}
+.u:hover::after{transform:scaleX(1)}
+
+/* Fila de metadatos (las tres) */
+.meta{position:absolute;left:var(--g);right:var(--g);top:22px;display:grid;grid-template-columns:auto 1fr 1fr 1fr auto;gap:28px;align-items:start;z-index:5}
+.mark{font-family:var(--mono);font-weight:600;font-size:13px;letter-spacing:.16em}
+.mark b{color:var(--acc)}
+.navl{text-align:right}
+.live::before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--acc);margin-right:7px;vertical-align:1px;box-shadow:0 0 8px var(--acc)}
+.route{cursor:pointer;color:var(--ink)} .route i{font-style:normal;color:var(--acc-2)}
+
+/* ---------- 1 · Campo (propagande) ---------- */
+#d1 .name{position:absolute;left:var(--g);width:max-content;bottom:calc(var(--g)*.5);margin:0;font-family:var(--display);font-weight:400;text-transform:uppercase;line-height:.8;white-space:nowrap;z-index:3;color:var(--ink)}
+#d1 .lead{position:absolute;left:var(--g);bottom:calc(var(--nameH,30vh) + var(--g)*1.2);max-width:440px;z-index:4}
+#d1 .lead p{margin:0 0 18px;font-size:17px;line-height:1.5;color:#c8c8ce}
+#d1 .lead p em{font-style:normal;color:var(--ink)}
+.btns{display:flex;gap:10px;flex-wrap:wrap}
+.btn{font-family:var(--mono);font-size:12px;letter-spacing:.12em;text-transform:uppercase;padding:13px 18px;border:1px solid var(--line);background:#0c0c0e;transition:transform .15s,background .2s,border-color .2s}
+.btn:hover{transform:translateY(-2px);border-color:var(--ink-3)} .btn:active{transform:translateY(0) scale(.98)}
+.btn.pri{background:var(--ink);color:#0a0a0c;border-color:var(--ink)}
+#d1 .side{position:absolute;right:var(--g);bottom:calc(var(--nameH,30vh) + var(--g)*1.2);text-align:right;z-index:4}
+#d1 .idx{font-family:var(--mono);font-size:11px;color:var(--ink-3);letter-spacing:.1em}
+
+/* ---------- 2 · Señal (rishabh) ---------- */
+.sig .frame{position:absolute;inset:64px var(--g) var(--g);--n:22px}
+.sig .frame::before,.sig .frame::after{content:"";position:absolute;inset:0;clip-path:polygon(0 0,38% 0,calc(38% + var(--n)) var(--n),100% var(--n),100% calc(100% - var(--n)),calc(62% + var(--n)) calc(100% - var(--n)),62% 100%,0 100%)}
+.sig .frame::before{background:#26262c}
+.sig .frame::after{inset:1px;background:#050506}
+.sig canvas{z-index:1}
+.sig .pills{position:absolute;right:calc(var(--g) + 18px);top:calc(64px + var(--n,22px) + 14px);z-index:4;display:flex;gap:2px;padding:3px;border:1px solid #2a2a30;border-radius:999px;background:#0b0b0d}
+.sig .pills button{font:500 12px var(--mono);letter-spacing:.02em;color:var(--ink-2);background:none;border:0;border-radius:999px;padding:9px 14px;cursor:pointer;transition:background .2s,color .2s}
+.sig .pills button:hover{color:var(--ink)}
+.sig .pills button[aria-selected=true]{background:var(--ink);color:#0a0a0c}
+.sig .q{position:absolute;left:calc(var(--g) + 28px);top:calc(64px + 30px);z-index:4;max-width:420px;font-size:15px;line-height:1.55;color:var(--ink-3)}
+.sig .q b{font-weight:500;color:var(--ink)}
+.sig .stat{position:absolute;left:calc(var(--g) + 28px);top:calc(64px + 108px);z-index:4}
+.sig .stat .code{font-family:var(--mono);font-size:12px;color:var(--ink-2)}
+.sig .stat .code b{color:var(--ink);font-weight:500}
+.sig h1{position:absolute;left:calc(var(--g) + 28px);bottom:calc(var(--g) + 26px);margin:0;z-index:4;font-family:var(--display);font-weight:400;text-transform:uppercase;font-size:min(9.4vw,17svh);line-height:.86}
+.sig h1 span{display:block;color:transparent;-webkit-text-stroke:1.5px var(--acc)}
+.sig .shape{position:absolute;right:calc(var(--g) + 28px);bottom:calc(var(--g) + 30px);z-index:4;text-align:right;max-width:360px}
+.sig .shape .big{font-family:var(--text);font-size:clamp(22px,2.3vw,38px);letter-spacing:-.01em;line-height:1.1;color:var(--ink);margin:0 0 16px}
+.sig .shape .btns{justify-content:flex-end}
+
+/* ---------- 4 · Señal + bloque de Campo ---------- */
+#d4 .low{position:absolute;right:calc(var(--g) + 28px);bottom:calc(var(--g) + 30px);z-index:4;width:min(440px,34vw)}
+#d4 .low p{margin:0 0 18px;font-size:17px;line-height:1.5;color:#c8c8ce}
+#d4 .low p em{font-style:normal;color:var(--ink)}
+#d4 h1 .l1{display:block;color:var(--ink);-webkit-text-stroke:0}
+#d4 .facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-bottom:20px;padding-bottom:14px;border-bottom:1px solid #1f1f24}
+#d4 .facts span{color:var(--ink)}
+#d4 .low .idx{margin-top:18px;color:var(--ink-3)}
+#d4 [data-swap]{transition:opacity .22s ease,transform .22s ease}
+#d4 .out [data-swap],#d4 .q.out [data-swap]{opacity:0;transform:translateY(6px)}
+@media (prefers-reduced-motion:reduce){#d4 [data-swap]{transition:none}}
+
+/* ---------- 3 · Mosaico (vadim) ---------- */
+#d3 .name{position:absolute;left:var(--g);width:max-content;bottom:calc(var(--g)*.35);margin:0;z-index:3;font-family:var(--display);font-weight:400;text-transform:uppercase;line-height:.8;white-space:nowrap;mix-blend-mode:difference;color:#fff}
+#d3 .lead{position:absolute;left:var(--g);top:38%;max-width:300px;z-index:4}
+#d3 .lead p{margin:0 0 16px;font-size:14px;line-height:1.55;color:#bdbdc3}
+#d3 .cta{position:absolute;right:var(--g);top:44%;z-index:4}
+#d3 .pillbtn{display:inline-flex;align-items:center;gap:12px;font-size:13px;padding:8px 8px 8px 16px;border:1px solid #3a3a40;border-radius:999px;transition:transform .15s,border-color .2s}
+#d3 .pillbtn:hover{transform:translateY(-2px);border-color:#8a8a92}
+#d3 .pillbtn span{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;border:1px solid #3a3a40}
+#d3 .tip{position:absolute;z-index:6;pointer-events:none;font-family:var(--mono);font-size:11px;padding:7px 10px;background:#0a0a0c;border:1px solid #c9b2ff66;color:var(--ink);white-space:nowrap;transform:translate(14px,14px);opacity:0;transition:opacity .2s}
+#d3 .tip b{color:var(--acc-2);font-weight:500}
+#d3 .count{position:absolute;right:var(--g);bottom:calc(var(--nameH,30vh) + 14px);z-index:4;font-family:var(--mono);font-size:11px;color:var(--ink-3);text-align:right}
+#d3 .count em{font-style:normal;color:var(--ink);font-size:13px}
+
+/* Entrada única al cargar */
+[data-enter]{animation:enter .9s cubic-bezier(.2,.7,.2,1) both;animation-delay:var(--d,0s)}
+@keyframes enter{from{opacity:0;transform:translateY(18px)}}
+@media (prefers-reduced-motion:reduce){[data-enter]{animation:none}}
+
+/* Selector del preview (no es parte del diseño) */
+.switch{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:50;display:flex;gap:4px;padding:4px;background:#f2f1f5;border-radius:999px;box-shadow:0 10px 30px #000a;font:500 13px system-ui,sans-serif}
+.switch button{font:inherit;border:0;padding:8px 14px;border-radius:999px;background:none;color:#141418;cursor:pointer}
+.switch button[aria-pressed=true]{background:#141418;color:#fff}
+.note{position:fixed;right:14px;bottom:64px;z-index:50;max-width:330px;padding:13px 15px;background:#f2f1f5;color:#141418;border-radius:12px;font:12.5px/1.45 system-ui,sans-serif;box-shadow:0 10px 30px #000a}
+.note b{display:block;font-size:13.5px;margin-bottom:3px}
+.note small{display:block;margin-top:6px;color:#55555c}
+.note button{position:absolute;top:6px;right:8px;border:0;background:none;cursor:pointer;font-size:15px;color:#55555c}
+@media (max-width:900px){.meta{grid-template-columns:auto 1fr;gap:12px}.meta .hide-s{display:none}.meta>span:nth-child(4):not(.hide-s){grid-column:1/-1;grid-row:2}
+  .sig .q,#d3 .lead,#d3 .cta,#d1 .side,.note{display:none}
+  #d1 .lead p{font-size:15px}
+  .sig .frame{inset:96px 12px 12px}
+  .sig .pills{left:24px;right:24px;top:118px;overflow-x:auto;scrollbar-width:none}
+  .sig .stat{left:28px;top:178px}
+  .sig h1{left:28px;font-size:15.5vw;bottom:110px}
+  .sig .shape{left:28px;right:28px;bottom:36px;text-align:left;max-width:none}.sig .shape .big{display:none}.sig .shape .btns{justify-content:flex-start}
+  #d3 .count{display:none}
+  #d4 h1{bottom:auto;top:226px;font-size:15vw}
+  .sig .pills button{padding:9px 9px;font-size:11.5px}
+  #d4 .low{left:28px;right:28px;width:auto;bottom:36px}#d4 .low p{font-size:14.5px;margin-bottom:14px}#d4 .facts{gap:10px;margin-bottom:14px}#d4 .low .idx{display:none}}
+</style>
+</head>
+<body>
+
+<!-- ================= 1 · CAMPO ================= -->
+<section class="dir" id="d1" aria-label="Dirección 1">
+  <canvas id="c1"></canvas>
+  <canvas id="c1a" style="z-index:4;pointer-events:none"></canvas>
+  <header class="meta micro" data-enter>
+    <span class="mark">BM<b>®</b></span>
+    <span class="hide-s"><span class="k">Currently</span>Backend developer, Home Power</span>
+    <span class="hide-s"><span class="k">Based in</span>Medellín, CO (<span class="clock">--:--</span>)</span>
+    <span><span class="k">Request</span><span class="route" data-cycle><span class="live"></span>GET /profile/<i>whoami</i> · <span class="st">200 · 41 ms</span></span></span>
+    <span class="navl"><span class="k">Navigation</span><a class="u" href="#">Work</a>, <a class="u" href="#">About</a>, <a class="u" href="#">Contact</a> · ES <u>EN</u></span>
+  </header>
+  <div class="lead" data-enter style="--d:.15s">
+    <p>I build what nobody sees and everyone uses: <em>the API that answers, the data that's saved and the logic that decides.</em></p>
+    <div class="btns"><a class="btn pri" href="#">See the work</a><a class="btn" href="#">Download CV ↓</a></div>
+  </div>
+  <div class="side micro" data-enter style="--d:.25s"><span class="k">Open to</span>On-site / hybrid roles<br><span class="idx">(SCROLL) · /01</span></div>
+  <h1 class="name" id="n1" data-enter style="--d:.05s">Bayrol Muñoz</h1>
+</section>
+
+<!-- ================= 2 · SEÑAL ================= -->
+<section class="dir sig" id="d2" aria-label="Dirección 2">
+  <header class="meta micro" data-enter>
+    <span class="mark">BM<b>®</b></span>
+    <span class="hide-s"><span class="k">Currently</span>Backend developer, Home Power</span>
+    <span class="hide-s"><span class="k">Based in</span>Medellín, CO (<span class="clock">--:--</span>)</span>
+    <span class="hide-s"><span class="k">Status</span><span class="live"></span>All systems nominal</span>
+    <span class="navl"><span class="k">Navigation</span><a class="u" href="#">Work</a>, <a class="u" href="#">About</a>, <a class="u" href="#">Contact</a></span>
+  </header>
+  <div class="frame"></div>
+  <canvas id="c2"></canvas>
+  <p class="q" data-enter style="--d:.1s"><b>Every request takes a shape.</b> Pick a route: the points reorganise around the real response.</p>
+  <div class="stat" data-enter style="--d:.15s"><span class="code" data-status><b>200 OK</b> · 41 ms · application/json</span></div>
+  <div class="pills" role="tablist" data-enter style="--d:.2s">
+    <button role="tab" aria-selected="true" data-r="whoami">/whoami</button><button role="tab" aria-selected="false" data-r="stack">/stack</button><button role="tab" aria-selected="false" data-r="availability">/availability</button><button role="tab" aria-selected="false" data-r="drops">/drops</button>
+  </div>
+  <h1 data-enter style="--d:.05s">Bayrol Muñoz<span data-line2>Backend.</span></h1>
+  <div class="shape" data-enter style="--d:.25s"><p class="big" data-big>The API that answers, the data that stays.</p><div class="btns"><a class="btn pri" href="#">See the work</a><a class="btn" href="#">CV ↓</a></div></div>
+</section>
+
+<!-- ================= 4 · SEÑAL + CAMPO ================= -->
+<section class="dir sig" id="d4" aria-label="Dirección 4">
+  <header class="meta micro" data-enter>
+    <span class="mark">BM<b>®</b></span>
+    <span class="hide-s"><span class="k">Currently</span>Backend developer, Home Power</span>
+    <span class="hide-s"><span class="k">Based in</span>Medellín, CO (<span class="clock">--:--</span>)</span>
+    <span class="hide-s"><span class="k">Status</span><span class="live"></span>All systems nominal</span>
+    <span class="navl"><span class="k">Navigation</span><a class="u" href="#">Work</a>, <a class="u" href="#">About</a>, <a class="u" href="#">Contact</a> · ES <u>EN</u></span>
+  </header>
+  <div class="frame"></div>
+  <canvas></canvas>
+  <p class="q" data-enter style="--d:.1s"><span data-swap data-q><b>Who answers.</b> A backend developer who starts with the data.</span></p>
+  <div class="stat" data-enter style="--d:.15s"><span class="code" data-status><b>200 OK</b> · 41 ms · application/json</span></div>
+  <div class="pills" role="tablist" aria-label="Profile routes" data-enter style="--d:.2s">
+    <button role="tab" aria-selected="true" data-r="whoami">/whoami</button><button role="tab" aria-selected="false" data-r="stack">/stack</button><button role="tab" aria-selected="false" data-r="availability">/availability</button><button role="tab" aria-selected="false" data-r="drops">/drops</button>
+  </div>
+  <h1 data-enter style="--d:.05s" aria-label="Bayrol Muñoz — backend developer"><span class="l1" data-line1 aria-hidden="true">Bayrol Muñoz</span><span data-line2 aria-hidden="true">Backend.</span></h1>
+  <div class="low" data-enter style="--d:.25s" aria-live="polite">
+    <div class="facts micro" data-swap data-facts></div>
+    <p data-swap data-lead></p>
+    <div class="btns" data-swap><a class="btn pri" href="#" data-b1>See the work</a><a class="btn" href="#">Download CV ↓</a></div>
+    <div class="idx micro" data-swap data-idx>/01 of 04 · whoami</div>
+  </div>
+</section>
+
+<!-- ================= 3 · MOSAICO ================= -->
+<section class="dir" id="d3" aria-label="Dirección 3">
+  <canvas id="c3"></canvas>
+  <header class="meta micro" data-enter>
+    <span class="mark">BM<b>®</b></span>
+    <span class="hide-s"><span class="k">Currently</span>Backend developer, Home Power</span>
+    <span class="hide-s"><span class="k">Based in</span>Medellín, CO (<span class="clock">--:--</span>)</span>
+    <span class="hide-s"><span class="k">API</span><span class="live"></span>GET /status · 200 · 38 ms</span>
+    <span class="navl"><span class="k">Navigation</span><a class="u" href="#">Work</a>, <a class="u" href="#">About</a>, <a class="u" href="#">Contact</a></span>
+  </header>
+  <div class="lead" data-enter style="--d:.2s"><p>Two years of APIs, databases and the logic between them. Every tile is a real piece: an endpoint, a table, a test, a commit. Hover to read them.</p></div>
+  <div class="cta" data-enter style="--d:.3s"><a class="pillbtn" href="#">Explore the work <span>↓</span></a></div>
+  <div class="count" id="cnt"><em>— </em><br>of <span id="tot">0</span> pieces</div>
+  <div class="tip" id="tip"></div>
+  <h1 class="name" id="n3" data-enter style="--d:.05s">Bayrol Muñoz</h1>
+</section>
+
+<aside class="note" id="note"><button aria-label="Cerrar nota" onclick="this.parentNode.style.display='none'">×</button><div id="noteBody"></div></aside>
+<div class="switch" role="group" aria-label="Dirección">
+  <button data-v="1" aria-pressed="true">1 · Campo</button>
+  <button data-v="2" aria-pressed="false">2 · Señal</button>
+  <button data-v="3" aria-pressed="false">3 · Mosaico</button>
+  <button data-v="4" aria-pressed="false">4 · Señal + Campo</button>
+</div>
+
+<script>
+const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const NOTES = {
+ 1:["1 · Campo — de propagande.studio","El hero se vacía: fila de metadatos arriba, tu nombre a todo el ancho abajo y un campo de grano vivo detrás. La barra GET se reduce a un metadato que funciona (clic para cambiar de ruta). Bajo el cursor, las letras del nombre se vuelven el código que lo sirve.","Mueve el cursor sobre el nombre. Clic en “Request” para rotar rutas."],
+ 2:["2 · Señal — de rishabh-upadhyay.com","Un marco con cortes en las esquinas y una nube de puntos en 3D. Cada ruta de tu API reorganiza los puntos en una forma: esfera (whoami), base de datos (stack), globo con Medellín (availability), onda (drops). La respuesta “toma forma”.","Cambia de ruta en las píldoras. El cursor empuja los puntos."],
+ 4:["4 · Señal + Campo","La nube de puntos, las píldoras de rutas y la fila superior de Señal, con el bloque inferior de Campo: tres datos de la respuesta, el texto y el botón principal. Todo cambia con la ruta.","Cambia de ruta en las píldoras: el titular, los datos, el texto, el botón y la forma cambian juntos. Todo sale de tu contenido real."],
+ 3:["3 · Mosaico — de vadimcarazan.com","Como el retrato de Vadim hecho de sus trabajos, pero con tu monograma BM hecho de piezas reales de tu backend: cada tesela es un endpoint, una tabla, un test o un commit. Al pasar el cursor, una lupa las agranda y las nombra.","Pasa el cursor por el monograma. Con una foto tuya, el mosaico podría formar tu retrato."]
+};
+const dirs = {}, state = {v:1};
+function show(v){ state.v = +v;
+  document.querySelectorAll(".dir").forEach(d => d.classList.toggle("on", d.id === "d" + v));
+  document.querySelectorAll(".switch button").forEach(b => b.setAttribute("aria-pressed", b.dataset.v == v));
+  const n = NOTES[v]; document.getElementById("noteBody").innerHTML = `<b>${n[0]}</b>${n[1]}<small>${n[2]}</small>`;
+  location.hash = "d" + v; dirs[v] && dirs[v].resize(); }
+document.querySelectorAll(".switch button").forEach(b => b.onclick = () => show(b.dataset.v));
+addEventListener("keydown", e => { if ("1234".includes(e.key)) show(e.key); });
+
+
+/* Medellín time */
+function clock(){ const t = new Date().toLocaleTimeString("en-GB",{timeZone:"America/Bogota",hour:"2-digit",minute:"2-digit"}); document.querySelectorAll(".clock").forEach(c => c.textContent = t); }
+clock(); setInterval(clock, 15000);
+
+const mouse = {x:-1e4,y:-1e4,sx:-1e4,sy:-1e4,in:false};
+addEventListener("pointermove", e => { mouse.x = e.clientX; mouse.y = e.clientY; mouse.in = true; });
+document.documentElement.addEventListener("pointerleave", () => { mouse.in = false; });
+const CODE = `@Get(':section') @Header('Cache-Control','public, max-age=300') @ApiOkResponse({ type: ProfileSectionDto }) getSection(@Param('section') section: string, @Query() query: ProfileQueryDto): ProfileSectionDto { return this.profile.getSection(section, query.lang); } {"section":"whoami","headline":["Bayrol Muñoz","Backend."],"data":{"role":"Backend developer","city":"Medellín, CO"}}`.replace(/\s+/g,"");
+
+/* Fit a one-line name to the full width */
+function fitName(el){ el.style.fontSize = "100px"; const w = el.getBoundingClientRect().width, avail = innerWidth - 2*parseFloat(getComputedStyle(el).left);
+  const fs = Math.min(100*avail/w, innerHeight*.42); el.style.fontSize = fs + "px"; return el.getBoundingClientRect().height; }
+
+/* ================= 1 · CAMPO ================= */
+dirs[1] = (() => {
+  const c = document.getElementById("c1"), x = c.getContext("2d"), a = document.getElementById("c1a"), ax = a.getContext("2d"), name = document.getElementById("n1");
+  let W, H, mask = null, cell = 7, img;
+  const routes = ["whoami","stack","availability","drops"], lat = [41,38,44,52]; let ri = 0;
+  document.querySelector("#d1 [data-cycle]").onclick = e => { ri = (ri+1)%4; const el = e.currentTarget; el.querySelector("i").textContent = routes[ri]; el.querySelector(".st").textContent = "…"; setTimeout(() => el.querySelector(".st").textContent = `200 · ${lat[ri]} ms`, 260); };
+  function resize(){ W = innerWidth; H = innerHeight; c.width = Math.ceil(W/4); c.height = Math.ceil(H/4); img = x.createImageData(c.width, c.height);
+    const dpr = Math.min(devicePixelRatio,2); a.width = W*dpr; a.height = H*dpr; ax.setTransform(dpr,0,0,dpr,0,0);
+    const nh = fitName(name); document.getElementById("d1").style.setProperty("--nameH", nh + "px");
+    // glyph mask of the name
+    const m = document.createElement("canvas"); m.width = W; m.height = H; const mx = m.getContext("2d");
+    const fs = parseFloat(getComputedStyle(name).fontSize); mx.font = `${fs}px ${getComputedStyle(name).fontFamily}`; mx.fillStyle = "#fff";
+    const r = name.getBoundingClientRect(), capH = mx.measureText("B").actualBoundingBoxAscent;
+    mx.fillText(name.textContent.toUpperCase(), r.left, r.top + (r.height + capH)/2);
+    cell = Math.max(6, Math.round(W/230)); const cols = Math.ceil(W/cell), rows = Math.ceil(H/cell), d = mx.getImageData(0,0,W,H).data, arr = new Uint8Array(cols*rows);
+    for (let j=0;j<rows;j++) for (let i=0;i<cols;i++){ const px = Math.min(W-1,i*cell+(cell>>1)), py = Math.min(H-1,j*cell+(cell>>1)); arr[j*cols+i] = d[(py*W+px)*4+3]; }
+    mask = {cols, rows, arr}; }
+  function frame(now){
+    const t = now/1000, w = c.width, h = c.height, d = img.data, cx = mouse.sx/4, cy = mouse.sy/4;
+    for (let j=0;j<h;j++) for (let i=0;i<w;i++){
+      const u = i/w*2.6, v = j/h*1.8;
+      let f = Math.sin(u*1.3 + t*.22 + Math.sin(v*1.7 - t*.15)*1.4) + Math.sin(v*2.1 - t*.18 + Math.sin(u*1.1 + t*.12)*1.2);
+      f = (f + 2)/4; f = Math.pow(f, 3.2)*.8;
+      const dx = i-cx, dy = j-cy; f += Math.exp(-(dx*dx+dy*dy)/2600)*.18;
+      const k = (j*w+i)*4, on = Math.random() < f;
+      const lum = on ? 26 + 120*f : 7 + 6*f;
+      d[k] = lum*.78; d[k+1] = lum*.72; d[k+2] = lum*1.0; d[k+3] = 255;
+    }
+    x.putImageData(img,0,0);
+    // cursor: letters become code
+    ax.clearRect(0,0,W,H);
+    const rad = 140, msk = name.style;
+    if (mask && mouse.in){
+      ax.font = `600 ${cell*1.2}px ${getComputedStyle(document.documentElement).getPropertyValue("--mono")}`; ax.textAlign = "center"; ax.textBaseline = "middle";
+      const tick = Math.floor(now/80), {cols, rows, arr} = mask;
+      const j0 = Math.max(0, Math.floor((mouse.sy-rad)/cell)), j1 = Math.min(rows, Math.ceil((mouse.sy+rad)/cell)), i0 = Math.max(0, Math.floor((mouse.sx-rad)/cell)), i1 = Math.min(cols, Math.ceil((mouse.sx+rad)/cell));
+      for (let j=j0;j<j1;j++) for (let i=i0;i<i1;i++){ if (arr[j*cols+i] < 90) continue; const px = i*cell+cell/2, py = j*cell+cell/2, dd = Math.hypot(px-mouse.sx, py-mouse.sy); if (dd > rad) continue;
+        const fl = (i*7+j*13+tick)%29 === 0; ax.fillStyle = fl ? "#fff" : `rgba(201,178,255,${.4 + .6*Math.min(1,(rad-dd)/40)})`; ax.fillText(CODE[(j*cols+i+(fl?tick:0))%CODE.length], px, py); }
+      const r = name.getBoundingClientRect();
+      msk.maskImage = msk.webkitMaskImage = `radial-gradient(circle ${rad}px at ${mouse.sx - r.left}px ${mouse.sy - r.top}px, transparent 92%, #000 100%)`;
+    } else msk.maskImage = msk.webkitMaskImage = "";
+  }
+  return {resize, frame};
+})();
+
+/* ================= 2 · SEÑAL ================= */
+
+/* Per-route copy for direction 4: every word and figure comes from content/en (hero.json, about.json, drops). */
+const ROUTES = {
+  whoami: { h:["Bayrol Muñoz","Backend."], ms:41,
+    q:"<b>Who answers.</b> A backend developer who starts with the data.",
+    facts:[["Role","Backend developer"],["Based in","Medellín, CO"],["Currently","Home Power, since Jul 2026"]],
+    lead:"I build what nobody sees and everyone uses: <em>the API that answers, the data that's saved and the logic that decides.</em>",
+    b1:"See the work", idx:"/01 of 04 · whoami" },
+  stack: { h:["NestJS + TS","PostgreSQL."], ms:38,
+    q:"<b>What it runs on.</b> My base today, not my limit.",
+    facts:[["Languages","TypeScript, SQL"],["Data","PostgreSQL, TypeORM, Prisma, Drizzle"],["Testing","Vitest, Playwright"]],
+    lead:"Get the model right and the API almost designs itself. <em>Endpoints and modules in NestJS, schemas, migrations and triggers in PostgreSQL.</em>",
+    b1:"See the full stack", idx:"/02 of 04 · stack" },
+  availability: { h:["Medellín","Hybrid."], ms:44,
+    q:"<b>Where and how.</b> Available now, from Medellín.",
+    facts:[["Status","Available"],["Modes","On-site / hybrid"],["City","Medellín, CO"]],
+    lead:"Open to on-site and hybrid backend roles. <em>Your message goes through POST /contact, the same API that serves this page.</em>",
+    b1:"Write to me", idx:"/03 of 04 · availability" },
+  drops: { h:["Nexus Soft","+2 drops."], ms:52,
+    q:"<b>What shipped.</b> Three builds, each with its problem and its numbers.",
+    facts:[["Nexus Soft","66 specs shipped"],["andERP","Expenses and fees"],["Portfolio + API","100 on accessibility"]],
+    lead:"Nexus Soft keeps every travel agency's data apart with RLS in PostgreSQL. <em>andERP tracks expenses and fees; this site runs on its own NestJS API.</em>",
+    b1:"Read the case studies", idx:"/04 of 04 · drops" }
+};
+function renderRoute(R, name, instant){
+  const r = ROUTES[name], low = R.querySelector(".low"), q = R.querySelector("[data-q]");
+  const fill = () => {
+    q.innerHTML = r.q;
+    R.querySelector("[data-facts]").innerHTML = r.facts.map(([k,v]) => `<div><span class="k">${k}</span><span>${v}</span></div>`).join("");
+    R.querySelector("[data-lead]").innerHTML = r.lead;
+    R.querySelector("[data-b1]").textContent = r.b1;
+    R.querySelector("[data-idx]").textContent = r.idx;
+    R.querySelector("[data-line1]").textContent = r.h[0];
+    R.querySelector("[data-line2]").textContent = r.h[1];
+    low.classList.remove("out"); q.parentNode.classList.remove("out");
+  };
+  if (instant || reduce) return fill();
+  low.classList.add("out"); q.parentNode.classList.add("out"); setTimeout(fill, 220);
+}
+function signal(R){
+  const c = R.querySelector("canvas"), x = c.getContext("2d"); let W, H, dpr;
+  const N = reduce ? 1400 : 2600, P = new Float32Array(N*3), T = new Float32Array(N*3), V = new Float32Array(N*3), hot = new Uint8Array(N);
+  const rnd = (a=1) => (Math.random()*2-1)*a;
+  const shapes = {
+    whoami: i => { const k = i + .5, phi = Math.acos(1 - 2*k/N), th = Math.PI*(1 + Math.sqrt(5))*k, r = 1 + rnd(.04); return [r*Math.cos(th)*Math.sin(phi), r*Math.cos(phi), r*Math.sin(th)*Math.sin(phi)]; },
+    stack: i => { const disc = i % 3, a = Math.random()*Math.PI*2, edge = Math.random() < .7, r = edge ? 1 : Math.sqrt(Math.random()); const y = (disc-1)*.62 + (edge ? rnd(.16) : 0) + (edge ? 0 : .18); return [r*Math.cos(a)*1.05, y, r*Math.sin(a)*1.05]; },
+    availability: i => { if (i < 90){ const lat = 6.25*Math.PI/180, lon = -75.56*Math.PI/180 + Math.PI*.55; const r = 1.0 + Math.random()*.25*(i<20?1:0); return [r*Math.cos(lat)*Math.cos(lon) + rnd(.03), r*Math.sin(lat) + rnd(.03), r*Math.cos(lat)*Math.sin(lon) + rnd(.03)]; }
+      const meridian = Math.random() < .5, a = Math.random()*Math.PI*2, b = Math.floor(Math.random()*9)/9*Math.PI; return meridian ? [Math.cos(a)*Math.cos(b), Math.sin(a), Math.cos(a)*Math.sin(b)] : (() => { const lat = (Math.floor(Math.random()*7)-3)*Math.PI/8; return [Math.cos(lat)*Math.cos(a), Math.sin(lat), Math.cos(lat)*Math.sin(a)]; })(); },
+    drops: i => { const u = Math.random()*2-1, v = Math.random()*2-1; return [u*1.6, Math.sin(u*5)*.28 + v*.12 + Math.cos(v*3 + u*2)*.08, v*.55]; }
+  };
+  const copy = {whoami:["Backend.","The API that answers, the data that stays."], stack:["PostgreSQL.","NestJS + TypeScript, on PostgreSQL."], availability:["Hybrid.","Medellín. On-site or hybrid, ready now."], drops:["+2 drops.","Nexus Soft and the latest builds, shipped."]};
+  const lat = {whoami:41, stack:38, availability:44, drops:52};
+  function setShape(name){ for (let i=0;i<N;i++){ const p = shapes[name](i); T[i*3] = p[0]; T[i*3+1] = p[1]; T[i*3+2] = p[2]; hot[i] = name === "availability" ? (i < 90) : (Math.random() < .06); }
+    if (R.id === "d4") renderRoute(R, name, !R.dataset.ready); else { R.querySelector("[data-line2]").textContent = copy[name][0]; const big = R.querySelector("[data-big]"); if (big) big.textContent = copy[name][1]; } R.dataset.ready = 1;
+    const s = R.querySelector("[data-status]"); s.innerHTML = `<b>…</b> sending`; const ms = R.id === "d4" ? ROUTES[name].ms : lat[name]; setTimeout(() => s.innerHTML = `<b>200 OK</b> · ${ms} ms · application/json`, 240); }
+  for (let i=0;i<N;i++){ P[i*3] = rnd(3); P[i*3+1] = rnd(2); P[i*3+2] = rnd(2); }
+  setShape("whoami");
+  R.querySelectorAll(".pills button").forEach(b => b.onclick = () => { R.querySelectorAll(".pills button").forEach(o => o.setAttribute("aria-selected", o === b)); setShape(b.dataset.r); });
+  function resize(){ W = innerWidth; H = innerHeight; dpr = Math.min(devicePixelRatio,2); c.width = W*dpr; c.height = H*dpr; x.setTransform(dpr,0,0,dpr,0,0); }
+  let rot = 0;
+  function frame(now){
+    x.clearRect(0,0,W,H); rot += reduce ? 0 : .0035;
+    const cx = W*.56, cy = H*.5, S = Math.min(W,H)*.27, cs = Math.cos(rot), sn = Math.sin(rot), tilt = .32, ct = Math.cos(tilt), st = Math.sin(tilt);
+    for (let i=0;i<N;i++){
+      const o = i*3;
+      for (let k=0;k<3;k++){ V[o+k] = V[o+k]*.86 + (T[o+k] - P[o+k])*.018; P[o+k] += V[o+k]; }
+      let X = P[o]*cs - P[o+2]*sn, Z = P[o]*sn + P[o+2]*cs, Y = P[o+1];
+      const Y2 = Y*ct - Z*st, Z2 = Y*st + Z*ct;
+      const f = 2.8/(2.8 + Z2), sx = cx + X*S*f, sy = cy + Y2*S*f;
+      const dx = sx - mouse.x, dy = sy - mouse.y, d2 = dx*dx + dy*dy;
+      if (d2 < 9000 && !reduce){ const push = (1 - d2/9000)*.02; V[o] += dx/S*push*3; V[o+1] += dy/S*push*3; }
+      const a = Math.max(.12, Math.min(1, .55 - Z2*.4)), sz = hot[i] ? 2.2 : 1.3*f;
+      x.fillStyle = hot[i] ? `rgba(201,178,255,${a})` : `rgba(237,237,240,${a*.85})`;
+      x.fillRect(sx, sy, sz, sz);
+    }
+  }
+  return {resize, frame};
+}
+dirs[2] = signal(document.getElementById("d2"));
+dirs[4] = signal(document.getElementById("d4"));
+
+/* ================= 3 · MOSAICO ================= */
+dirs[3] = (() => {
+  const c = document.getElementById("c3"), x = c.getContext("2d"), tip = document.getElementById("tip"), name = document.getElementById("n3");
+  let W, H, dpr, tiles = [], t0 = 0;
+  const KINDS = [
+    ["endpoint","GET /profile/:section","200 · cache 300 s"],["endpoint","POST /contact","201 · rate-limited"],["endpoint","GET /status","200 · 38 ms"],["endpoint","GET /activity","200 · GitHub feed"],
+    ["table","empresas","RLS por empresa_id"],["table","usuarios","Prisma · 14 columnas"],["table","facturas","índice (empresa_id, fecha)"],["table","drops","order DESC"],
+    ["test","profile.e2e-spec.ts","404 on unknown section"],["test","contact.service.spec.ts","rejects honeypot"],["test","hero.spec.ts","pin + reduced motion"],
+    ["commit","feat(profile)","GET /profile/:section"],["commit","fix(api)","Timing-Allow-Origin"],["commit","feat(nexus)","RLS policy per tenant"],["commit","chore(db)","migration 0007"]
+  ];
+  const COL = {endpoint:["#9b6bff","#b394ff","#7c4dff"], table:["#d8d8de","#a8a8b0","#ededf0"], test:["#4a4a52","#5e5e68","#3a3a42"], commit:["#c9b2ff","#2e2a3a","#6e6e76"]};
+  function resize(){ W = innerWidth; H = innerHeight; dpr = Math.min(devicePixelRatio,2); c.width = W*dpr; c.height = H*dpr; x.setTransform(dpr,0,0,dpr,0,0);
+    const nh = fitName(name); document.getElementById("d3").style.setProperty("--nameH", nh + "px");
+    // monogram mask
+    const m = document.createElement("canvas"); m.width = W; m.height = H; const mx = m.getContext("2d");
+    const fs = W < 700 ? W*.78 : Math.min(H*.82, W*.42); mx.font = `${fs}px ${getComputedStyle(name).fontFamily}`; mx.textAlign = "center"; mx.fillStyle = "#fff";
+    const capH = mx.measureText("BM").actualBoundingBoxAscent; mx.fillText("BM", W < 700 ? W*.5 : W*.54, H*.08 + capH + (H*.72 - capH)/2);
+    const d = mx.getImageData(0,0,W,H).data, s = Math.max(9, Math.round(W/120)); tiles = [];
+    for (let y=0;y<H;y+=s) for (let xx=0;xx<W;xx+=s){ const a = d[((y+(s>>1))*W + xx+(s>>1))*4+3]; if (a > 100 && Math.random() < .93){
+      const k = KINDS[Math.floor(Math.random()*KINDS.length)], pal = COL[k[0]];
+      tiles.push({x:xx, y, s, k, c:pal[Math.floor(Math.random()*pal.length)], fx:Math.random()*W, fy:Math.random()*H, delay:Math.random()*.6}); } }
+    // a sparse dust around
+    for (let i=0;i<120;i++){ const k = KINDS[Math.floor(Math.random()*KINDS.length)]; tiles.push({x:Math.random()*W, y:Math.random()*H*.75, s:s*(.3+Math.random()*.4), k, c:"#3a3a42", fx:Math.random()*W, fy:Math.random()*H, delay:Math.random()*.6, dust:true}); }
+    document.getElementById("tot").textContent = tiles.length.toLocaleString("en"); t0 = performance.now(); }
+  const ease = t => 1 - Math.pow(1 - t, 4);
+  function frame(now){
+    x.clearRect(0,0,W,H);
+    const el = (now - t0)/1000, mxp = mouse.sx, myp = mouse.sy, R = 120; let best = null, bd = 1e9;
+    const drawn = [];
+    for (const t of tiles){
+      const p = reduce ? 1 : ease(Math.min(1, Math.max(0, (el - t.delay)/1.4)));
+      const px = t.fx + (t.x - t.fx)*p, py = t.fy + (t.y - t.fy)*p;
+      const dx = px + t.s/2 - mxp, dy = py + t.s/2 - myp, d = Math.hypot(dx,dy);
+      const g = mouse.in ? Math.exp(-(d*d)/(R*R)) : 0, sc = 1 + g*2.2;
+      const ox = dx/(d||1)*g*26, oy = dy/(d||1)*g*26;
+      drawn.push([g, px + ox, py + oy, t.s*sc*.86, t]);
+      if (!t.dust && d < bd){ bd = d; best = t; }
+    }
+    drawn.sort((a,b) => a[0]-b[0]);
+    for (const [g, px, py, sz, t] of drawn){
+      x.globalAlpha = t.dust ? .5 : .55 + .45*g; x.fillStyle = t.c; x.fillRect(px - (sz - t.s*.86)/2, py - (sz - t.s*.86)/2, sz, sz);
+      if (g > .55 && sz > 18){ x.globalAlpha = 1; x.fillStyle = t.c === "#ededf0" || t.c === "#d8d8de" || t.c === "#c9b2ff" ? "#0a0a0c" : "#fff"; x.font = `600 ${Math.round(sz*.32)}px ${getComputedStyle(document.documentElement).getPropertyValue("--mono")}`; x.textAlign = "center"; x.textBaseline = "middle";
+        x.fillText({endpoint:"API",table:"DB",test:"✓",commit:"git"}[t.k[0]], px - (sz - t.s*.86)/2 + sz/2, py - (sz - t.s*.86)/2 + sz/2); }
+    }
+    x.globalAlpha = 1;
+    if (best && bd < 60 && mouse.in){ tip.style.opacity = 1; tip.style.left = mxp + "px"; tip.style.top = myp + "px"; tip.innerHTML = `<b>${best.k[0]}</b> · ${best.k[1]} · ${best.k[2]}`;
+      document.getElementById("cnt").firstElementChild.textContent = String(tiles.indexOf(best) + 1).padStart(3,"0") + " " + best.k[1]; }
+    else tip.style.opacity = 0;
+  }
+  return {resize, frame};
+})();
+
+function smooth(){ const k = reduce ? 1 : .18; if (mouse.sx < -9e3){ mouse.sx = mouse.x; mouse.sy = mouse.y; } mouse.sx += (mouse.x - mouse.sx)*k; mouse.sy += (mouse.y - mouse.sy)*k; requestAnimationFrame(smooth); }
+Promise.all([document.fonts.load('100px "Anton Local"'), document.fonts.ready]).then(() => {
+  const v = (location.hash.match(/d([1234])/) || [0,"1"])[1];
+  addEventListener("resize", () => dirs[state.v].resize());
+  show(v); smooth();
+  (function loop(now){ dirs[state.v].frame(now); requestAnimationFrame(loop); })(performance.now());
+});
+</script>
+</body>
+</html>
