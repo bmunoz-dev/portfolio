@@ -1,71 +1,59 @@
 "use client";
 
-import { useLayoutEffect, useRef, type ComponentProps, type RefObject } from "react";
+import { useLayoutEffect, useRef, type ComponentProps } from "react";
 import { gsap, ScrollTrigger } from "../gsap";
 import { useMotion } from "../MotionProvider";
-import { buildHeroDive, buildHeroEntrance } from "./heroTimeline";
-
-type Mode = "full" | "simple" | "off";
+import { buildHeroEntrance, buildHeroScatter } from "./heroTimeline";
 
 /**
- * The hero's <section>, with the kinetic typography attached on the client.
- * full → pinned scroll scrub (the descent under the wand's light); simple (touch / narrow) → one entrance stagger;
- * reduced → nothing at all.
- * Server HTML is untouched until the effect runs, and every mode or `rebuildKey` change (the headline was replaced)
- * reverts the previous build first. Pass `ref` to share the section with siblings (the Lumos wand reads it).
+ * The hero's <section>, with its motion attached on the client.
+ * Every mode but reduced: one entrance (the headline letters settle in place once Anton is in).
+ * full (desktop, fine pointer): the hero is also pinned for one viewport and scrubbed through the scatter (the
+ * point cloud opens out, the headline rises and fades); it all reverts when scrolling back up.
+ * reduced: nothing. Every mode change reverts the previous build first.
  */
-export function HeroKinetic({
-  rebuildKey,
-  ref: sharedRef,
-  ...props
-}: Omit<ComponentProps<"section">, "ref"> & { rebuildKey: string; ref?: RefObject<HTMLElement | null> }) {
+export function HeroKinetic(props: ComponentProps<"section">) {
   const { reduced, full } = useMotion();
-  const mode: Mode = reduced ? "off" : full ? "full" : "simple";
-  const ownRef = useRef<HTMLElement>(null);
-  const ref = sharedRef ?? ownRef;
+  const ref = useRef<HTMLElement>(null);
+  const entered = useRef(false);
 
-  // Layout effect: on unmount the pin-spacer must be removed before React detaches the section.
   useLayoutEffect(() => {
     const root = ref.current;
-    if (!root || mode === "off") return;
+    if (!root || reduced) return;
     const ctx = gsap.context(() => {}, root);
     let alive = true;
 
-    if (mode === "full") {
-      // Pin right away, in the same commit that starts Lenis: the pin-spacer changes the page height, and an
-      // anchor scroll (or the reader) must never start against the pre-pin layout. The pinned hero's height is
-      // fixed in CSS, so the pin itself doesn't depend on fonts; one refresh once Anton is in re-measures the page
-      // below it all the same.
+    if (full) {
+      // Pin right away, in the same commit that starts Lenis: the pin-spacer changes the page height.
       ctx.add(() => {
         ScrollTrigger.create({
           trigger: root,
-          animation: buildHeroDive(root),
+          animation: buildHeroScatter(root),
           start: "top top",
-          end: "+=120%",
+          end: "+=100%",
           scrub: 0.6,
           pin: true,
           anticipatePin: 1,
           invalidateOnRefresh: true,
         });
       });
-      document.fonts.ready.then(() => {
-        if (alive) ScrollTrigger.refresh();
-      });
-    } else {
-      // The entrance is seen once, so it waits for Anton rather than animating the fallback face.
-      document.fonts.ready.then(() => {
-        if (alive)
-          ctx.add(() => {
-            buildHeroEntrance(root);
-          });
-      });
     }
+    // The entrance is seen once, so it waits for Anton rather than animating the fallback face.
+    document.fonts.ready.then(() => {
+      if (!alive) return;
+      if (full) ScrollTrigger.refresh();
+      if (entered.current) return;
+      entered.current = true;
+      ctx.add(() => {
+        buildHeroEntrance(root);
+      });
+    });
 
     return () => {
       alive = false;
       ctx.revert();
     };
-  }, [mode, rebuildKey, ref]);
+  }, [reduced, full]);
 
   return <section ref={ref} {...props} />;
 }

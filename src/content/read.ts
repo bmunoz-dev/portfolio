@@ -3,7 +3,6 @@ import path from "node:path";
 import matter from "gray-matter";
 import type { z } from "zod";
 import type { Locale } from "@/i18n/config";
-import { PROFILE_SECTIONS, type ProfileSection } from "@/lib/profile-sections";
 import {
   aboutSchema,
   changelogSchema,
@@ -55,19 +54,6 @@ export const getChangelog = (lang: Locale): ChangelogEntry[] =>
 export const getStack = (lang: Locale): StackGroup[] => readJson(stackSchema, lang, "stack");
 export const getHeroContent = (lang: Locale): HeroContent =>
   readJson(heroContentSchema, lang, "hero");
-
-/** The code revealed behind each hero section: real excerpts, one `content/xray/<section>.txt` each. */
-export function getXraySnippets(): Record<ProfileSection, string> {
-  const entries = PROFILE_SECTIONS.map((section) => {
-    const file = path.join(contentDir(), "xray", `${section}.txt`);
-    try {
-      return [section, fs.readFileSync(file, "utf8")] as const;
-    } catch (e) {
-      throw new Error(`Cannot read ${file}: ${(e as Error).message}`);
-    }
-  });
-  return Object.fromEntries(entries) as Record<ProfileSection, string>;
-}
 
 export const getAbout = (lang: Locale): About => readJson(aboutSchema, lang, "about");
 
