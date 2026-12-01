@@ -171,17 +171,21 @@ describe("ContactForm", () => {
     const { container } = renderForm();
     fillValid();
     submit();
-    const receipt = await waitFor(() => {
-      const r = container.querySelector("[data-contact-receipt]");
-      expect(r).not.toBeNull();
-      return r!;
-    });
+    // Generous timeout: under a full parallel run the async submit can take longer than waitFor's 1 s default.
+    const receipt = await waitFor(
+      () => {
+        const r = container.querySelector("[data-contact-receipt]");
+        expect(r).not.toBeNull();
+        return r!;
+      },
+      { timeout: 5000 },
+    );
     expect(receipt).toHaveTextContent(dict.contact.receipt.title);
     expect(receipt).toHaveTextContent("Ada Lovelace");
     expect(receipt).toHaveTextContent("ada@example.com");
     expect(receipt).toHaveTextContent("202 ACCEPTED");
     expect(receipt).toHaveTextContent(dict.contact.receipt.stamp);
-    expect(screen.getByRole("button", { name: dict.contact.receipt.again })).toHaveFocus();
+    await waitFor(() => expect(screen.getByRole("button", { name: dict.contact.receipt.again })).toHaveFocus());
     // Screen readers still hear the success sentence through the live region.
     expect(screen.getByRole("status")).toHaveTextContent(dict.contact.success);
   });

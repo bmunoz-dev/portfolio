@@ -1,4 +1,4 @@
 [
-  { "version": "v1.0", "company": "Home Power Colombia SAS", "period": "Jul 2026–hoy", "summary": "Aprendiz de desarrollo de software. Corrijo bugs en el backend con NestJS, implemento endpoints nuevos y ajusto funcionalidades existentes. También hago pruebas funcionales y reporto incidencias.", "impact": "Endpoints nuevos y correcciones en el backend de la empresa, entregados por pull request." },
+  { "version": "v1.0", "company": "Home Power Colombia SAS", "period": "Jul 2026–hoy", "summary": "Mantengo y amplío un backend en NestJS: rastreo cada bug hasta su causa, diseño los endpoints que faltan y pruebo los cambios antes de entregarlos.", "impact": "Endpoints nuevos y correcciones en el backend de la empresa, entregados por pull request." },
   { "version": "v0.9", "company": "SENA", "period": "En curso", "summary": "Tecnología en Análisis y Desarrollo de Software (ADSO): análisis de requisitos, bases de datos y desarrollo de software. Hoy en etapa productiva." }
 ]

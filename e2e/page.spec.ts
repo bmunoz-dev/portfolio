@@ -160,7 +160,7 @@ test("material is a matrix of where each technology was used, never for how long
   expect(Math.abs(a.y - b.y)).toBeLessThan(2);
   await expect(tables.nth(0).locator("thead th")).toHaveText([
     "Technology",
-    /REAL-WORLD DEV\s*Internship and clients/,
+    /REAL-WORLD DEV\s*Company and clients/,
     /OWN PROJECTS\s*Designed and built/,
     /SENA\s*Training/,
   ]);

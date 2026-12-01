@@ -18,18 +18,18 @@
     "education": "Formación",
     "languages": "Idiomas"
   },
-  "profile": "Desarrollador backend enfocado en APIs y datos. Construyo con Node.js, NestJS y TypeScript sobre PostgreSQL, con pruebas automatizadas y documentación OpenAPI desde el primer endpoint. Hoy corrijo bugs, implemento endpoints y hago pruebas funcionales en el backend NestJS de Home Power Colombia. Aprendo rápido por mi cuenta, trabajo bien en equipo y he liderado proyectos de principio a fin.",
+  "profile": "Desarrollador backend enfocado en APIs y datos. Construyo con Node.js, NestJS y TypeScript sobre PostgreSQL, con pruebas automatizadas y documentación OpenAPI desde el primer endpoint. Hoy mantengo y amplío el backend NestJS de Home Power Colombia. Aprendo rápido por mi cuenta, trabajo bien en equipo y he liderado proyectos de principio a fin.",
   "experience": [
     {
-      "role": "Aprendiz de Desarrollo de Software",
+      "role": "Desarrollador de Software",
       "org": "Home Power Colombia SAS",
       "meta": "Medellín · presencial",
       "period": "Jul 2026 – actual",
       "bullets": [
-        "Corrijo bugs en un backend con NestJS y TypeScript.",
-        "Implemento endpoints nuevos y ajusto funcionalidades existentes.",
-        "Hago pruebas funcionales (QA) y reporto las incidencias que encuentro.",
-        "Trabajo con Git, ramas y pull requests dentro del flujo del equipo."
+        "Mantengo y amplío un backend en NestJS y TypeScript.",
+        "Rastreo cada bug hasta su causa antes de corregirlo.",
+        "Diseño e implemento endpoints nuevos y ajusto los existentes.",
+        "Pruebo cada cambio antes de entregarlo por pull request, con ramas en el flujo de Git del equipo."
       ]
     }
   ],
@@ -75,7 +75,7 @@
     { "group": "Frontend", "items": "React, Next.js, Tailwind CSS" }
   ],
   "education": [
-    { "title": "Tecnología en Análisis y Desarrollo de Software (ADSO)", "org": "SENA", "period": "2024 – ene 2027", "note": "Etapa productiva desde jul 2026" },
+    { "title": "Tecnología en Análisis y Desarrollo de Software (ADSO)", "org": "SENA", "period": "2024 – ene 2027", "note": "Etapa productiva en Home Power Colombia, jul 2026 – ene 2027" },
     { "title": "Técnico en Programación de Software", "org": "SENA" },
     { "title": "Bachiller Académico" }
   ],
