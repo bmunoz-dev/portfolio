@@ -58,6 +58,8 @@ export function LumosWand({ stageRef, xrayRef, dict }: Props) {
   const motesRef = useRef<SVGGElement>(null);
   const tipRef = useRef<SVGGElement>(null);
   const haloRef = useRef<SVGGElement>(null);
+  const flareHRef = useRef<SVGGElement>(null);
+  const flareVRef = useRef<SVGGElement>(null);
   const labelRef = useRef<SVGGElement>(null);
   const hintRef = useRef<SVGTextElement>(null);
   const maximaRef = useRef<SVGTextElement>(null);
@@ -71,11 +73,13 @@ export function LumosWand({ stageRef, xrayRef, dict }: Props) {
     const wand = wandRef.current;
     const tip = tipRef.current;
     const halo = haloRef.current;
+    const flareH = flareHRef.current;
+    const flareV = flareVRef.current;
     const label = labelRef.current;
     const hint = hintRef.current;
     const maxima = maximaRef.current;
     const motesGroup = motesRef.current;
-    if (!stage || !xray || !bloom || !svg || !shadow || !wand || !tip || !halo || !label || !hint || !maxima || !motesGroup) return;
+    if (!stage || !xray || !bloom || !svg || !shadow || !wand || !tip || !halo || !flareH || !flareV || !label || !hint || !maxima || !motesGroup) return;
     const circles = [...motesGroup.children] as SVGCircleElement[];
     const animated = mode !== "static";
 
@@ -122,7 +126,11 @@ export function LumosWand({ stageRef, xrayRef, dict }: Props) {
       wand.setAttribute("transform", pose);
       shadow.setAttribute("transform", `translate(16 24) ${pose}`);
       tip.setAttribute("transform", `translate(${n(x)} ${n(y)}) scale(${n(k)})`);
-      halo.setAttribute("transform", `scale(${n(1 + 0.07 * Math.sin(t * 9) + boost * 3)})`);
+      // The halo grows with the pulse; the flares only get longer, never thicker.
+      const pulse = n(1 + 0.07 * Math.sin(t * 9) + boost * 3);
+      halo.setAttribute("transform", `scale(${pulse})`);
+      flareH.setAttribute("transform", `scale(${pulse} 1)`);
+      flareV.setAttribute("transform", `scale(1 ${pulse})`);
 
       const rad = (ang * Math.PI) / 180;
       label.setAttribute(
@@ -266,7 +274,9 @@ export function LumosWand({ stageRef, xrayRef, dict }: Props) {
       sync();
     };
     const onResize = () => {
+      const [w0, h0] = [w, h];
       measure();
+      if (w === w0 && h === h0) return;
       if (!animated) {
         if (!pointerIn) ({ x, y } = idlePoint(0, w, h));
         requestDraw();
@@ -404,7 +414,11 @@ export function LumosWand({ stageRef, xrayRef, dict }: Props) {
           <g ref={haloRef}>
             <circle r="64" fill={url("light")} opacity=".45" />
             <circle r="30" fill={url("light")} />
+          </g>
+          <g ref={flareHRef}>
             <rect x="-80" y="-.9" width="160" height="1.8" fill={url("flare")} opacity=".75" />
+          </g>
+          <g ref={flareVRef}>
             <rect x="-.7" y="-34" width="1.4" height="68" fill={url("flare")} opacity=".35" />
           </g>
           <circle r="2.8" fill="#fff" />

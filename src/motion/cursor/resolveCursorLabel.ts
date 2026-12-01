@@ -15,11 +15,11 @@ export function isScrollZone(target: Element | null): boolean {
 }
 
 /**
- * Inside the Lumos stage the wand is the cursor, so the label hides; over controls (and anything with its own
- * cursor label) it comes back.
+ * Inside the Lumos stage the wand is the cursor, so the label hides; over the request bar (`data-wand-skip`),
+ * controls and anything with its own cursor label it comes back.
  */
 export function isWandZone(target: Element | null): boolean {
-  return !!target?.closest("[data-wand]") && !target.closest("[data-cursor], a, button");
+  return !!target?.closest("[data-wand]") && !target.closest("[data-wand-skip], [data-cursor], a, button");
 }
 
 export function resolveCursorLabel(target: Element | null, dict: CursorDict, inScrollZone: boolean): string | null {
