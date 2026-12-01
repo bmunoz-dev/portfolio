@@ -90,6 +90,7 @@ No component changes needed:
 - Profile, about, changelog and stack: `content/es/*.json` and `content/en/*.json` (keep both languages in sync).
 - Case studies ("drops"): copy a `drop-0X.mdx` in `content/drops/es/` and `content/drops/en/` with the same file name; follow the guide in `content/drops/TEMPLATE.mdx.md` (written in Spanish). Set `status: published` to open its page; `coming-soon` shows a card only.
 - CV: edit `cv/es.json` and `cv/en.json`, then run `pnpm cv` to regenerate `public/cv/BM_CV_ES.pdf` and `public/cv/BM_CV_EN.pdf`.
+- Hero: headlines in `content/{es,en}/hero.json` (each line at most 14 characters) and the revealed code in `content/xray/*.txt` (real excerpts, first line is the source path). This content also exists in `portfolio-api/src/profile/content`: when you edit one, update the other.
 - Real email and social links: `content/*/profile.json` (currently placeholders).
 
 ## Deploy

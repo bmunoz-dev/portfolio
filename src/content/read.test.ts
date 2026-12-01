@@ -5,8 +5,10 @@ import {
   getChangelog,
   getDrop,
   getDrops,
+  getHeroContent,
   getProfile,
   getStack,
+  getXraySnippets,
 } from "./read";
 import { stackSchema } from "./schemas";
 
@@ -109,5 +111,26 @@ describe("content loaders", () => {
     process.env.CONTENT_DIR = path.join(__dirname, "__fixtures__/broken");
     expect(() => getProfile("en")).toThrow(/en\/profile\.json/);
     expect(() => getProfile("en")).toThrow(/tagline/);
+  });
+
+  it("loads the hero headlines", () => {
+    expect(getHeroContent("es").whoami).toEqual(["Bayrol Muñoz", "Backend."]);
+    expect(getHeroContent("en").availability).toEqual(["Medellín", "Hybrid."]);
+  });
+
+  it("rejects a hero line longer than 14 characters", () => {
+    process.env.CONTENT_DIR = path.join(__dirname, "__fixtures__/broken");
+    expect(() => getHeroContent("es")).toThrow(/Invalid content in content\/es\/hero\.json/);
+  });
+
+  it("loads the four revealed-code snippets, each starting with a path comment", () => {
+    const x = getXraySnippets();
+    expect(Object.keys(x).sort()).toEqual(["availability", "drops", "stack", "whoami"]);
+    for (const text of Object.values(x)) expect(text.startsWith("// ")).toBe(true);
+  });
+
+  it("names the missing snippet file", () => {
+    process.env.CONTENT_DIR = path.join(__dirname, "__fixtures__/broken");
+    expect(() => getXraySnippets()).toThrow(/xray[\\/]whoami\.txt/);
   });
 });

@@ -1,0 +1,25 @@
+// portfolio-api/src/profile/profile.service.ts
+const isProfileSection = (value: string): value is ProfileSection =>
+  (PROFILE_SECTIONS as readonly string[]).includes(value);
+
+@Injectable()
+export class ProfileService {
+  constructor() {
+    // Invalid content must stop the app from booting.
+    for (const lang of PROFILE_LANGS) {
+      validateProfileContent(
+        PROFILE_CONTENT[lang],
+        `profile content (${lang})`,
+      );
+    }
+    validateProfileParity(PROFILE_CONTENT.es, PROFILE_CONTENT.en, ['es', 'en']);
+  }
+
+  getSection(section: string, lang: ProfileLang): ProfileSectionDto {
+    if (!isProfileSection(section)) {
+      throw new NotFoundException(`Unknown profile section: ${section}`);
+    }
+    const { headline, data } = PROFILE_CONTENT[lang][section];
+    return { section, lang, headline, data, updatedAt: PROFILE_UPDATED_AT };
+  }
+}

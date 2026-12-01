@@ -1,0 +1,18 @@
+// portfolio-api/src/app.module.ts
+@Module({
+  imports: [
+    ConfigModule.forRoot({
+      isGlobal: true,
+      validate: validateEnv,
+      envFilePath: process.env.NODE_ENV === 'test' ? '.env.test' : '.env',
+    }),
+    ThrottlerModule.forRoot([{ ttl: 60_000, limit: 60 }]),
+    DatabaseModule,
+    ContactModule,
+    ActivityModule,
+    ProfileModule,
+    StatusModule.forRoot([DatabaseHealth, GithubHealth]),
+  ],
+  providers: [{ provide: APP_GUARD, useClass: ThrottlerGuard }],
+})
+export class AppModule {}
