@@ -28,10 +28,9 @@ const liveHeadline = (page: Page) => page.locator('[data-hero] p.visually-hidden
 const tab = (page: Page, name: string) => page.getByRole("tab", { name: `/${name}` });
 const wand = (page: Page) => page.locator("[data-wand] svg");
 /** The revealed layer: the element the wand writes its light into. */
+const xray = (page: Page) => page.locator('[data-hero] [style*="--lumos-r"]');
 const lumosRadius = (page: Page) =>
-  page
-    .locator('[data-hero] [style*="--lumos-r"]')
-    .evaluate((el) => parseFloat((el as HTMLElement).style.getPropertyValue("--lumos-r")));
+  xray(page).evaluate((el) => parseFloat((el as HTMLElement).style.getPropertyValue("--lumos-r")));
 
 // Every hero test runs against a mocked API: a real one on NEXT_PUBLIC_API_URL may or may not be up.
 test.beforeEach(async ({ page }) => {
@@ -129,6 +128,8 @@ test("the wand hides on scroll and returns at the top, and the pin survives a ro
 test("clicking the stage casts lumos maxima", async ({ page }) => {
   await page.goto("/en");
   await expect(wand(page)).toHaveCount(1);
+  // The layer starts transparent (so it is never the LCP element) and the wand fades it in.
+  await expect(xray(page)).toHaveCSS("opacity", "1");
   const rest = await lumosRadius(page);
   expect(rest).toBeLessThan(1000);
   await page.locator("h1").click();
