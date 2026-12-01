@@ -112,7 +112,7 @@ El texto exacto de cada titular viene de la API (campo `headline`), con respaldo
 | Timeout, red o error 5xx | `SIN CONEXIÓN · datos locales` (o el código real, por ejemplo `503 · datos locales`) | Respaldo local, marcado así |
 | 429 | `429 · demasiadas peticiones · datos locales` | Respaldo local |
 
-El respaldo local de cada ruta se arma desde el contenido que ya existe en el frontend (`profile.json`, `stack.json`, drops MDX), con la misma forma que la respuesta de la API.
+El respaldo local de cada ruta está en `content/<lang>/hero.json` (titular y `data`), copia de `portfolio-api/src/profile/content/<lang>.ts`; el titular de `/drops` se calcula desde los drops MDX publicados.
 
 ## 8. Backend: módulo `profile` en `portfolio-api`
 
@@ -139,7 +139,7 @@ Sigue la estructura de módulos de feature del repo (controller, service, dto, s
 
 ## 10. Restricciones
 
-- Presupuestos del spec original: Lighthouse móvil rendimiento ≥ 85, accesibilidad ≥ 95, LCP < 2.5 s. El LCP es el titular renderizado en el servidor; la varita no puede retrasarlo.
+- Presupuestos del spec original: Lighthouse móvil rendimiento ≥ 85, accesibilidad ≥ 95, LCP < 2.5 s. El LCP es texto renderizado en el servidor (una letra del titular en escritorio, el tagline en móvil, porque cada letra es su propia caja); la varita y la capa revelada no pueden ser ni retrasar el LCP.
 - La varita se dibuja con SVG que se actualiza por atributos, no reconstruyendo el DOM en cada cuadro. El bucle de animación se detiene cuando el hero sale de pantalla o la pestaña se oculta.
 - Sin dependencias nuevas en el frontend (GSAP, SplitText y Lenis ya están).
 - Accesibilidad: foco visible en la barra y las rutas; la capa revelada y la varita son `aria-hidden`; el contraste de la línea de estado cumple AA.
