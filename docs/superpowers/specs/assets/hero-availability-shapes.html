@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hero · propuestas de forma para /availability</title>
+<style>
+@font-face{font-family:"Anton Local";src:local("Anton"),url("../../../../src/assets/fonts/Anton-Regular.ttf") format("truetype");font-display:block}
+:root{--bg:#070708;--ink:#ededf0;--ink-2:#9a9aa0;--ink-3:#6e6e76;--line:#2a2a30;--acc:#9b6bff;--acc-2:#c9b2ff;--rule:#1f1f24;
+  --display:"Anton Local","Anton",Impact,sans-serif;--mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace;--g:clamp(16px,2.2vw,40px)}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:"Inter",system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow:hidden}
+.frame{position:fixed;inset:20px var(--g) 84px;--n:22px;isolation:isolate}
+.frame::before,.frame::after{content:"";position:absolute;inset:0;z-index:-2;clip-path:polygon(0 0,38% 0,calc(38% + var(--n)) var(--n),100% var(--n),100% calc(100% - var(--n)),calc(62% + var(--n)) calc(100% - var(--n)),62% 100%,0 100%)}
+.frame::before{background:#26262c}.frame::after{inset:1px;background:#050506}
+canvas{position:absolute;inset:0;width:100%;height:100%;z-index:-1}
+.top{position:absolute;left:28px;top:34px;font-size:15px;color:var(--ink-2)} .top b{color:var(--ink);font-weight:500}
+.top p{margin:0 0 8px}.st{font-family:var(--mono);font-size:12px}
+.pills{position:absolute;right:28px;top:34px;display:flex;gap:2px;padding:3px;border:1px solid var(--line);border-radius:999px;font:12px var(--mono)}
+.pills span{padding:9px 14px;border-radius:999px;color:var(--ink-2)} .pills .on{background:var(--ink);color:#0a0a0c}
+h1{position:absolute;left:28px;bottom:30px;margin:0;font:400 min(9.4vw,17svh)/.86 var(--display);text-transform:uppercase}
+h1 span{display:block;color:transparent;-webkit-text-stroke:1.5px var(--acc)}
+.brief{position:absolute;right:28px;bottom:30px;width:min(440px,36%);font-size:16px;line-height:1.5;color:var(--ink-2)}
+.facts{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;font:11px/1.5 var(--mono);padding-bottom:12px;margin-bottom:16px;border-bottom:1px solid var(--rule)}
+.facts i{display:block;font-style:normal;color:#80808a}.facts span{color:var(--ink)}
+.brief p{margin:0 0 16px} .brief em{font-style:normal;color:var(--ink)}
+.btn{display:inline-block;font:12px var(--mono);letter-spacing:.12em;text-transform:uppercase;padding:13px 18px;border:1px solid var(--line);margin-right:8px}
+.btn.pri{background:var(--ink);color:#0a0a0c}
+.switch{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);display:flex;gap:4px;padding:4px;background:#f2f1f5;border-radius:999px;font:500 13px system-ui,sans-serif;z-index:5}
+.switch button{font:inherit;border:0;padding:9px 14px;border-radius:999px;background:none;color:#141418;cursor:pointer}
+.switch button[aria-pressed=true]{background:#141418;color:#fff}
+.note{position:fixed;left:50%;transform:translateX(-50%);top:calc(50% - 40px);display:none}
+.card{position:fixed;left:calc(var(--g) + 28px);top:112px;max-width:360px;padding:13px 15px;background:#f2f1f5;color:#141418;border-radius:12px;font:12.5px/1.45 system-ui,sans-serif;z-index:5}
+.card b{display:block;font-size:13.5px;margin-bottom:3px}.card small{display:block;margin-top:6px;color:#55555c}
+</style>
+</head>
+<body>
+<section class="frame" id="frame">
+  <canvas id="c"></canvas>
+  <div class="top" data-top><p><b>Where and how.</b> Available now, from Medellín.</p><span class="st">● 200 OK · 44 ms · application/json</span></div>
+  <div class="pills" data-top><span>/whoami</span><span>/stack</span><span class="on">/availability</span><span>/drops</span></div>
+  <h1 data-text>Medellín<span>Hybrid.</span></h1>
+  <div class="brief" data-text>
+    <div class="facts"><div><i>Status</i><span>Available</span></div><div><i>Modes</i><span>on-site / hybrid</span></div><div><i>City</i><span>Medellín</span></div></div>
+    <p>Open to on-site and hybrid backend roles. <em>Your message goes through POST /contact, the same API that serves this page.</em></p>
+    <span class="btn pri">Write to me</span><span class="btn">Download CV ↓</span>
+  </div>
+</section>
+<aside class="card" id="card"></aside>
+<div class="switch" role="group" aria-label="Forma">
+  <button data-k="globe">Actual · Globo</button>
+  <button data-k="gyro" aria-pressed="true">A · Giroscopio</button>
+  <button data-k="prompt">B · Prompt</button>
+  <button data-k="portal">C · Portal</button>
+  <button data-k="link">D · Handshake</button>
+</div>
+<script>
+/* Same engine as src/motion/signal (spring, tilt, perspective, fit to the free box, dimmed behind text). */
+const N = 3400, TILT = .32, DEPTH = 2.8, DAMP = .86, PULL = .018;
+let seed = 7; const rnd = () => { seed = (seed + 0x6d2b79f5) >>> 0; let t = seed; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+const j = a => (rnd()*2-1)*a;
+
+const NOTES = {
+  globe:["Actual · Globo","El globo de ahora, solo para comparar.",""],
+  gyro:["A · Giroscopio","Un reloj de arena dentro de dos anillos que giran sobre ejes distintos, y la arena (tus datos) cayendo en lavanda. «Disponible ya» es una cuestión de tiempo, y el giroscopio es el guiño sutil, sin nombrar nada, a cierto objeto que gira para ganar tiempo.","Gira completo; el chorro de arena cae sin parar."],
+  prompt:["B · Prompt","Un «>_» hecho de puntos, con el cursor parpadeando en lavanda: tu terminal, esperando la siguiente instrucción. Lo más directo y lo más backend: estoy listo, escríbeme.","Se balancea; el cursor parpadea cada 0.6 s."],
+  portal:["C · Portal","Un anillo denso con partículas que lo atraviesan de atrás hacia delante: una puerta abierta. «Disponible» como invitación a pasar, con un aire futurista (y otro guiño discreto a lo mágico).","Se balancea; el flujo no se detiene."],
+  link:["D · Handshake","Dos nodos (cliente y servidor) unidos por arcos, con paquetes lavanda que van y vuelven: petición y respuesta. «Disponible» = conexión abierta. Es tu oficio dibujado: lo que nadie ve y todos usan.","Se balancea; los paquetes viajan en ambos sentidos."]
+};
+
+
+const SHAPES = {
+  globe(i){ const a = rnd()*Math.PI*2; if (rnd() < .5){ const lon = Math.floor(rnd()*9)/9*Math.PI; return [[Math.cos(a)*Math.cos(lon), Math.sin(a), Math.cos(a)*Math.sin(lon)], 0]; }
+    const lat = (Math.floor(rnd()*7)-3)*Math.PI/8; return [[Math.cos(lat)*Math.cos(a), Math.sin(lat), Math.cos(lat)*Math.sin(a)], 0]; },
+  // Hourglass (two cones meeting at the waist) inside two gimbal rings; sand piled below and a falling stream.
+  gyro(i){ const glass = y => .06 + .5*Math.abs(y)/.8;
+    if (i < 1300){ const y = (rnd()*2-1)*.8, a = rnd()*Math.PI*2, r = glass(y); return [[r*Math.cos(a), y, r*Math.sin(a)], 0]; }
+    if (i < 1700){ const y = .8 - rnd()*.32, a = rnd()*Math.PI*2, r = Math.sqrt(rnd())*glass(y)*.9; return [[r*Math.cos(a), y, r*Math.sin(a)], 1]; } // sand below (y down = +)
+    if (i < 1900) return [[j(.012), 0, j(.012)], 1, "stream"];
+    const a = rnd()*Math.PI*2, R = 1.02 + j(.01);
+    if (i < 2650){ const t = .5; return [[R*Math.cos(a), R*Math.sin(a)*Math.cos(t), R*Math.sin(a)*Math.sin(t)], 0]; }
+    const t = -.9; return [[R*Math.cos(a)*Math.cos(t), R*Math.sin(a), R*Math.cos(a)*Math.sin(t)], 0]; },
+  // ">_" in thick strokes, extruded a little in depth; the underscore blinks.
+  prompt(i){ const z = j(.16);
+    if (i < 1900){ const t = rnd(), up = rnd() < .5, x = -1.35 + t*.75, y = (up ? -1 : 1)*(.62 - t*.62); return [[x + j(.06), y + j(.06), z], 0]; }
+    return [[-.2 + rnd()*1.45, .48 + j(.09), z], 1, "cursor"]; },
+  // A dense ring facing the viewer and particles flowing through it, back to front.
+  portal(i){ if (i < 1800){ const a = rnd()*Math.PI*2, b = rnd()*Math.PI*2, R = .9, r = .07; return [[(R + r*Math.cos(b))*Math.cos(a), (R + r*Math.cos(b))*Math.sin(a), r*Math.sin(b)], 0]; }
+    const a = rnd()*Math.PI*2, r = Math.sqrt(rnd())*.75; return [[r*Math.cos(a), r*Math.sin(a), rnd()*3.2 - 1.6], rnd() < .3 ? 1 : 0, "flow"]; },
+  // Client and server nodes, five arcs between them, packets travelling both ways.
+  link(i){ const node = (cx) => { const k = rnd(), phi = Math.acos(1 - 2*k), th = rnd()*Math.PI*2, r = .32; return [cx + r*Math.cos(th)*Math.sin(phi), r*Math.cos(phi), r*Math.sin(th)*Math.sin(phi)]; };
+    if (i < 1400) return [node(i % 2 ? -1.05 : 1.05), 0];
+    const arc = Math.floor(rnd()*5), t = rnd(); const p = arcAt(arc, t);
+    if (i < 2900) return [[p[0], p[1] + j(.008), p[2] + j(.008)], 0];
+    return [p, 1, "packet", arc, rnd()]; }
+};
+function arcAt(arc, t){ const lift = (arc - 2)*.28, bend = (arc % 2 ? 1 : -1)*.35; const x = -1.05 + 2.1*t, s = Math.sin(Math.PI*t);
+  return [x, lift*s - .25*s*(arc === 2 ? 1 : 0), bend*s]; }
+const SWAY = {prompt:true, portal:true, link:true};
+
+const c = document.getElementById("c"), x = c.getContext("2d"), frame = document.getElementById("frame");
+let META = [], W, H, K = "gyro", P = new Float32Array(N*3), V = new Float32Array(N*3), T = new Float32Array(N*3), HOT = new Uint8Array(N), ext = {x:1,y:1}, phase = 0, shownScale = NaN, shownAngle = NaN;
+const angleAt = p => SWAY[K] ? .15 + .35*Math.sin(p*2.5) : .6 + p;
+function extent(){ let mx = 0, my = 0, ct = Math.cos(TILT), st = Math.sin(TILT);
+  const angles = SWAY[K] ? Array.from({length:25},(_,s)=>-.2 + .7*s/24) : Array.from({length:25},(_,s)=>s/24*Math.PI*2);
+  for (const a of angles){ const cs = Math.cos(a), sn = Math.sin(a); for (let o=0;o<T.length;o+=3){ const X = T[o]*cs - T[o+2]*sn, Z = T[o]*sn + T[o+2]*cs, Y = T[o+1]*ct - Z*st, f = DEPTH/(DEPTH + T[o+1]*st + Z*ct); mx = Math.max(mx, Math.abs(X*f)); my = Math.max(my, Math.abs(Y*f)); } }
+  return {x:mx, y:my}; }
+function setShape(k){ K = k; seed = 7; META = []; for (let i=0;i<N;i++){ const [p,h,kind,a,b] = SHAPES[k](i); T[i*3]=p[0]; T[i*3+1]=p[1]; T[i*3+2]=p[2]; HOT[i]=h; META[i] = kind ? {kind, a, b: b ?? rnd(), base: p.slice()} : null; }
+  ext = extent();
+  document.querySelectorAll(".switch button").forEach(b => b.setAttribute("aria-pressed", b.dataset.k === k));
+  const n = NOTES[k]; document.getElementById("card").innerHTML = `<b>${n[0]}</b>${n[1]}${n[2] ? `<small>${n[2]}</small>` : ""}`; location.hash = k; }
+function resize(){ const r = frame.getBoundingClientRect(), d = Math.min(devicePixelRatio,2); W = r.width; H = r.height; c.width = W*d; c.height = H*d; x.setTransform(d,0,0,d,0,0); }
+function box(){ const o = frame.getBoundingClientRect(); let top = 24, textTop = H - 24; const rects = [];
+  document.querySelectorAll("[data-top]").forEach(e => top = Math.max(top, e.getBoundingClientRect().bottom - o.top + 16));
+  document.querySelectorAll("[data-text]").forEach(e => { const r = e.getBoundingClientRect(); textTop = Math.min(textTop, r.top - o.top); rects.push([r.left-o.left-10, r.top-o.top-10, r.right-o.left+10, r.bottom-o.top+10]); });
+  return {top, bottom: Math.max(textTop + (H - 24 - textTop)*.4, top + H/3), rects}; }
+function frameLoop(now){
+  phase += .0035; const b = box(); x.clearRect(0,0,W,H); const t = now/1000;
+  for (let i=0;i<N;i++){ const m = META[i]; if (!m) continue; const o = i*3;
+    if (m.kind === "stream"){ const y = ((m.b + t*.7) % 1)*.5; T[o+1] = y; P[o+1] = y; }
+    else if (m.kind === "flow"){ const z = ((m.base[2] + 1.6 + t*.9) % 3.2) - 1.6; T[o+2] = z; P[o+2] = z; }
+    else if (m.kind === "packet"){ const dir = m.b < .5 ? 1 : -1, u = ((m.b*7 + dir*t*.35) % 1 + 1) % 1, p = arcAt(m.a, u); T[o]=p[0]; T[o+1]=p[1]; T[o+2]=p[2]; P[o]=p[0]; P[o+1]=p[1]; P[o+2]=p[2]; }
+    else if (m.kind === "cursor"){ HOT[i] = (t % 1.1) < .75 ? 1 : 0; } }
+  const cx = W*.53, cy = (b.top + b.bottom)/2, halfW = Math.min(cx-24, W-24-cx)*.94, halfH = (b.bottom-b.top)/2*.84;
+  const fit = Math.min(halfW/ext.x, halfH/ext.y), ang = angleAt(phase);
+  if (isNaN(shownScale)){ shownScale = fit; shownAngle = ang; } else { shownScale += (fit-shownScale)*.08; shownAngle += Math.atan2(Math.sin(ang-shownAngle), Math.cos(ang-shownAngle))*.08; }
+  const cs = Math.cos(shownAngle), sn = Math.sin(shownAngle), ct = Math.cos(TILT), st = Math.sin(TILT), pulse = (now/1000*.45) % 1;
+  for (const glow of [0,1]){ x.fillStyle = glow ? "rgb(201,178,255)" : "rgb(237,237,240)";
+    for (let i=0;i<N;i++){ const o = i*3;
+      if (glow === 0){ for (let k=0;k<3;k++){ V[o+k] = V[o+k]*DAMP + (T[o+k]-P[o+k])*PULL; P[o+k] += V[o+k]; } }
+      let hot = HOT[i];
+            if (K === "prompt" && META[i] && !HOT[i]) continue;
+      if (hot !== glow) continue;
+      const X = P[o]*cs - P[o+2]*sn, Z = P[o]*sn + P[o+2]*cs, Y = P[o+1]*ct - Z*st, Z2 = P[o+1]*st + Z*ct, f = DEPTH/(DEPTH+Z2);
+      const sx = cx + X*shownScale*f, sy = cy + Y*shownScale*f; let a = Math.max(.12, Math.min(1, .55 - Z2*.4));
+      for (const r of b.rects) if (sx>r[0] && sx<r[2] && sy>r[1] && sy<r[3]) { a *= .22; break; }
+      x.globalAlpha = glow ? a : a*.85; const s = glow ? 2.2 : 1.3*f; x.fillRect(sx, sy, s, s); } }
+  x.globalAlpha = 1; requestAnimationFrame(frameLoop); }
+document.querySelectorAll(".switch button").forEach(b => b.onclick = () => setShape(b.dataset.k));
+addEventListener("resize", resize);
+document.fonts.ready.then(() => { resize(); setShape((location.hash.slice(1) in SHAPES) ? location.hash.slice(1) : "gyro"); P.set(T); requestAnimationFrame(frameLoop); });
+</script>
+</body>
+</html>

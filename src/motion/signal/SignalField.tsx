@@ -4,12 +4,12 @@ import { useEffect, useRef } from "react";
 import type { ProfileSection } from "@/lib/profile-sections";
 import { useMotion } from "../MotionProvider";
 import { onScatter, getScatter } from "../hero/scatterStore";
-import { buildShape } from "./signalShapes";
+import { angleAt, arcPoint, buildShape, DEPTH, packetT, projectedExtent, turnOf, type Packets, type Turn } from "./signalShapes";
 
 type Props = { section: ProfileSection; className?: string };
 
 /** Points in the cloud: fewer on narrow screens, where the cloud is smaller and the CPU usually is too. */
-const COUNT_WIDE = 2600;
+const COUNT_WIDE = 3400;
 const COUNT_NARROW = 900;
 /** Seconds-free spring: velocity keeps 86% each frame and moves 1.8% of the way to the target. */
 const DAMP = 0.86;
@@ -18,6 +18,10 @@ const SPIN = 0.0035;
 const TILT = 0.32;
 /** Radius (px, squared) around the pointer where points get pushed. */
 const PUSH_R2 = 9000;
+/** Share of the free box's height (and width) the shape may fill, and the margin kept from the frame's edges. */
+const FILL_H = 0.84;
+const FILL_W = 0.94;
+const EDGE = 24;
 
 /**
  * The hero's point cloud: a 2D canvas, a few thousand points springing into the shape of the active route and
@@ -36,6 +40,11 @@ export function SignalField({ section, className }: Props) {
     hot: Uint8Array;
     /** How far each point flies out when the pinned hero scatters (1–3.5× its distance from the centre). */
     spread: Float32Array;
+    /** How the shape turns, and its largest projected half-size over that turn (unit scale). */
+    turn: Turn;
+    ext: { x: number; y: number };
+    /** The handshake's packets, which travel along its arcs; null for the other shapes. */
+    packets: Packets | null;
   } | null>(null);
   // Draws one frame now; set by the drawing effect, used to show a snapped route under reduced motion.
   const redraw = useRef<(() => void) | null>(null);
@@ -43,16 +52,21 @@ export function SignalField({ section, className }: Props) {
   // Retarget the cloud whenever the route (or the point count) changes.
   useEffect(() => {
     const n = wide ? COUNT_WIDE : COUNT_NARROW;
-    const { targets, hot } = buildShape(section, n);
+    const { targets, hot, packets } = buildShape(section, n);
+    const turn = turnOf(section);
+    const ext = projectedExtent(targets, TILT, turn);
     const c = cloud.current;
     if (!c || c.n !== n) {
       // First shape: drawn in place, still; the spin starts later (see `start` below).
       const spread = new Float32Array(n);
       for (let i = 0; i < n; i++) spread[i] = 1 + Math.random() * 2.5;
-      cloud.current = { n, pos: Float32Array.from(targets), vel: new Float32Array(n * 3), target: targets, hot, spread };
+      cloud.current = { n, pos: Float32Array.from(targets), vel: new Float32Array(n * 3), target: targets, hot, spread, turn, ext, packets };
     } else {
       c.target = targets;
       c.hot = hot;
+      c.turn = turn;
+      c.ext = ext;
+      c.packets = packets;
     }
     if (reduced && cloud.current) {
       cloud.current.pos.set(targets);
@@ -69,7 +83,13 @@ export function SignalField({ section, className }: Props) {
 
     let w = 0;
     let h = 0;
-    let rot = 0.6;
+    let phase = 0;
+    // The angle and scale on screen ease towards the ones the shape asks for, so a route change never jumps.
+    let shownAngle = NaN;
+    let shownScale = NaN;
+    // The free box the shape must fit in (canvas px): under the prompt and tabs, inside the frame's edges; on phones
+    // it ends above the headline.
+    const box = { left: EDGE, top: EDGE, right: 0, bottom: 0 };
     let raf = 0;
     let onScreen = true;
     let started = false;
@@ -77,6 +97,44 @@ export function SignalField({ section, className }: Props) {
     let scatter = stage ? getScatter(stage) : 0;
     let px = new Float32Array(0);
     const pointer = { x: -1e4, y: -1e4 };
+    // Where the text sits over the cloud (headline lines and the brief), in canvas pixels: points behind it are dimmed
+    // instead of hidden, so the shape stays whole and the text stays readable. Re-measured every few frames.
+    let textBoxes: number[] = [];
+    let measuredAt = -Infinity;
+    const measureText = () => {
+      if (!stage) return;
+      const origin = canvas.getBoundingClientRect();
+      const pad = 10;
+      textBoxes = [];
+      for (const el of stage.querySelectorAll("[data-kinetic], [data-hero-brief]")) {
+        const r = el.getBoundingClientRect();
+        if (!r.width) continue;
+        textBoxes.push(r.left - origin.left - pad, r.top - origin.top - pad, r.right - origin.left + pad, r.bottom - origin.top + pad);
+      }
+      // The prompt and tabs (faded on scroll, so read their layout box, not a transformed one).
+      let top = EDGE;
+      for (const el of stage.querySelectorAll<HTMLElement>("[data-hero-fade]:not([data-hero-brief])")) {
+        const r = el.getBoundingClientRect();
+        if (r.top - origin.top < h / 2) top = Math.max(top, r.bottom - origin.top + 16);
+      }
+      // Where the headline and the brief start: the shape may dip into their top 40%, never further.
+      let textTop = h - EDGE;
+      for (const el of stage.querySelectorAll("[data-hero-title], [data-hero-brief]")) {
+        const r = el.getBoundingClientRect();
+        if (r.height) textTop = Math.min(textTop, r.top - origin.top);
+      }
+      box.left = EDGE;
+      box.right = w - EDGE;
+      box.top = top;
+      // At least a third of the frame, whatever the text does.
+      box.bottom = Math.max(w < 768 ? textTop - 8 : textTop + (h - EDGE - textTop) * 0.4, top + h / 3);
+    };
+    const behindText = (x: number, y: number) => {
+      for (let b = 0; b < textBoxes.length; b += 4) {
+        if (x > textBoxes[b] && x < textBoxes[b + 2] && y > textBoxes[b + 1] && y < textBoxes[b + 3]) return true;
+      }
+      return false;
+    };
 
     const resize = () => {
       const rect = canvas.getBoundingClientRect();
@@ -86,6 +144,7 @@ export function SignalField({ section, className }: Props) {
       canvas.width = Math.round(w * dpr);
       canvas.height = Math.round(h * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      measuredAt = -Infinity;
       if (reduced) draw();
     };
 
@@ -93,15 +152,56 @@ export function SignalField({ section, className }: Props) {
       const c = cloud.current;
       if (!c) return;
       ctx.clearRect(0, 0, w, h);
-      // Wide screens leave room for the headline and the brief below the cloud; narrower ones shrink it.
-      const cx = w * (w >= 1200 ? 0.56 : 0.5);
-      const cy = h * (w >= 1200 ? 0.5 : w >= 768 ? 0.44 : 0.46);
-      const scale = Math.min(w, h) * (w >= 1200 || w < 768 ? 0.27 : 0.23);
-      const cs = Math.cos(rot);
-      const sn = Math.sin(rot);
+      const now = performance.now();
+      if (now - measuredAt > 400) {
+        measureText();
+        measuredAt = now;
+      }
+      // Fit the shape to the free box: centred in its height, between the headline and the brief, and never past its
+      // edges at any angle of its turn (see projectedExtent). Where it dips behind the text it is dimmed.
+      const cx = Math.min(Math.max(w * (w >= 768 ? 0.53 : 0.5), box.left), box.right);
+      const cy = (box.top + box.bottom) / 2;
+      const halfW = Math.max(0, Math.min(cx - box.left, box.right - cx)) * FILL_W;
+      const halfH = Math.max(0, (box.bottom - box.top) / 2) * FILL_H;
+      const fit = Math.min(halfW / c.ext.x, halfH / c.ext.y);
+      const angle = angleAt(c.turn, phase);
+      // No animation loop yet (or reduced motion): this frame may be the only one for a while, so show it settled.
+      if (reduced || !started || Number.isNaN(shownScale)) {
+        shownScale = fit;
+        shownAngle = angle;
+      } else {
+        shownScale += (fit - shownScale) * 0.08;
+        // Shortest way round, so a spin switching to a sway never unwinds a whole turn.
+        const d = Math.atan2(Math.sin(angle - shownAngle), Math.cos(angle - shownAngle));
+        shownAngle += d * 0.08;
+      }
+      const scale = shownScale;
+      const cs = Math.cos(shownAngle);
+      const sn = Math.sin(shownAngle);
       const ct = Math.cos(TILT);
       const st = Math.sin(TILT);
-      const { pos, vel, target, hot, spread, n } = c;
+      const { pos, vel, target, hot, spread, n, packets } = c;
+      // The handshake's packets move along their arcs while the cloud animates (still under reduced motion). Once
+      // a packet has sprung onto its arc it rides it exactly; until then (a route change) it springs there first.
+      if (packets && started && !reduced) {
+        const time = now / 1000;
+        for (let k = 0; k < packets.arc.length; k++) {
+          const o = (packets.first + k) * 3;
+          const [ax, ay, az] = arcPoint(packets.arc[k], packetT(packets.offset[k], packets.dir[k] as 1 | -1, time));
+          // Riding its arc, or looping from one node back to the other (jump straight there, never fly across).
+          const settled =
+            Math.abs(pos[o] - target[o]) + Math.abs(pos[o + 1] - target[o + 1]) < 0.02 || Math.abs(ax - target[o]) > 0.5;
+          target[o] = ax;
+          target[o + 1] = ay;
+          target[o + 2] = az;
+          if (settled) {
+            pos[o] = ax;
+            pos[o + 1] = ay;
+            pos[o + 2] = az;
+            vel[o] = vel[o + 1] = vel[o + 2] = 0;
+          }
+        }
+      }
       // The pinned hero's scroll: points fly out from the centre and fade.
       const fly = scatter;
       const fade = 1 - fly * 0.9;
@@ -119,7 +219,7 @@ export function SignalField({ section, className }: Props) {
         const z = pos[o] * sn + pos[o + 2] * cs;
         const y = pos[o + 1] * ct - z * st;
         const z2 = pos[o + 1] * st + z * ct;
-        const f = 2.8 / (2.8 + z2);
+        const f = DEPTH / (DEPTH + z2);
         const out = 1 + fly * spread[i];
         const sx = cx + x * scale * f * out;
         const sy = cy + y * scale * f * out;
@@ -137,7 +237,7 @@ export function SignalField({ section, className }: Props) {
         px[p] = sx;
         px[p + 1] = sy;
         px[p + 2] = hot[i] ? 2.2 : 1.3 * f;
-        px[p + 3] = Math.max(0.12, Math.min(1, 0.55 - z2 * 0.4)) * fade;
+        px[p + 3] = Math.max(0.12, Math.min(1, 0.55 - z2 * 0.4)) * fade * (behindText(sx, sy) ? 0.22 : 1);
       }
       // Pass 2: one colour at a time, so the canvas state changes only by alpha (no colour string per point).
       for (const glow of [0, 1]) {
@@ -158,7 +258,7 @@ export function SignalField({ section, className }: Props) {
       raf = 0;
       skip = !finePointer && !skip;
       if (!skip) {
-        rot += finePointer ? SPIN : SPIN * 2;
+        phase += finePointer ? SPIN : SPIN * 2;
         draw();
       }
       schedule();
