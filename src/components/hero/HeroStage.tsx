@@ -27,7 +27,7 @@ export function HeroStage({ lang, dict, fullName, fallback, children }: Props) {
   const { section, view, fetchState, select } = useProfileRoute(lang, fallback);
 
   return (
-    <HeroKinetic className={s.hero} aria-labelledby="hero-title" data-hero data-wand>
+    <HeroKinetic className={s.hero} aria-labelledby="hero-title" data-hero data-wand rebuildKey={view.headline.join("|")}>
       <RequestBar
         section={section}
         onSelect={select}

@@ -10,9 +10,10 @@ type Mode = "full" | "simple" | "off";
 /**
  * The hero's <section>, with the kinetic typography attached on the client.
  * full → pinned scroll scrub; simple (touch / narrow) → one entrance stagger; reduced → nothing at all.
- * Server HTML is untouched until the effect runs, and every mode change reverts the previous one first.
+ * Server HTML is untouched until the effect runs, and every mode or `rebuildKey` change (the headline's letters were
+ * replaced) reverts the previous build first.
  */
-export function HeroKinetic(props: ComponentProps<"section">) {
+export function HeroKinetic({ rebuildKey, ...props }: ComponentProps<"section"> & { rebuildKey: string }) {
   const { reduced, full } = useMotion();
   const mode: Mode = reduced ? "off" : full ? "full" : "simple";
   const ref = useRef<HTMLElement>(null);
@@ -58,7 +59,7 @@ export function HeroKinetic(props: ComponentProps<"section">) {
       alive = false;
       ctx.revert();
     };
-  }, [mode]);
+  }, [mode, rebuildKey]);
 
   return <section ref={ref} {...props} />;
 }
