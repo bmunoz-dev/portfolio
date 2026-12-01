@@ -1,6 +1,15 @@
 import type * as z from "zod/mini";
-import { type Activity, activitySchema, type SystemStatus, systemStatusSchema } from "./api-schemas";
+import type { Locale } from "../i18n/config";
+import {
+  type Activity,
+  activitySchema,
+  type ProfileSectionResponse,
+  profileSectionSchema,
+  type SystemStatus,
+  systemStatusSchema,
+} from "./api-schemas";
 import { apiUrl } from "./env";
+import type { ProfileSection } from "./profile-sections";
 
 export type { Activity, SystemStatus };
 
@@ -57,8 +66,12 @@ export async function fetchJson<T>(path: string, init: RequestInit & { timeoutMs
   }
 }
 
-async function fetchParsed<T>(path: string, schema: z.ZodMiniType<T>): Promise<T> {
-  const parsed = schema.safeParse(await fetchJson<unknown>(path));
+async function fetchParsed<T>(
+  path: string,
+  schema: z.ZodMiniType<T>,
+  init?: RequestInit & { timeoutMs?: number },
+): Promise<T> {
+  const parsed = schema.safeParse(await fetchJson<unknown>(path, init));
   if (!parsed.success) throw new ApiError("invalid");
   return parsed.data;
 }
@@ -66,6 +79,15 @@ async function fetchParsed<T>(path: string, schema: z.ZodMiniType<T>): Promise<T
 export const getStatus = (): Promise<SystemStatus> => fetchParsed("/status", systemStatusSchema);
 
 export const getActivity = (): Promise<Activity> => fetchParsed("/activity", activitySchema);
+
+export const profilePath = (section: ProfileSection, lang: Locale): string => `/profile/${section}?lang=${lang}`;
+
+/** The hero's request bar waits out a cold start, like the contact form. */
+export const getProfileSection = (
+  section: ProfileSection,
+  lang: Locale,
+  timeoutMs = CONTACT_TIMEOUT_MS,
+): Promise<ProfileSectionResponse> => fetchParsed(profilePath(section, lang), profileSectionSchema, { timeoutMs });
 
 export async function postContact(body: ContactBody): Promise<void> {
   await fetchJson("/contact", {

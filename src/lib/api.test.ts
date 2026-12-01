@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { ApiError, fetchJson, getActivity, getStatus, postContact } from "./api";
+import { ApiError, fetchJson, getActivity, getProfileSection, getStatus, postContact } from "./api";
 
 afterEach(() => {
   vi.useRealTimers();
@@ -150,5 +150,45 @@ describe("ApiError details", () => {
   it("exposes the message array of a 400 response", async () => {
     vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response(JSON.stringify({ message: ["email must be an email"] }), { status: 400 })));
     await expect(postContact({ name: "a", email: "b", message: "c" })).rejects.toMatchObject({ status: 400, details: ["email must be an email"] });
+  });
+});
+
+describe("getProfileSection", () => {
+  const body = {
+    section: "stack",
+    lang: "es",
+    headline: ["uno", "dos"],
+    data: { a: 1 },
+    updatedAt: "2026-12-01T10:00:00.000Z",
+  };
+
+  it("requests /profile/:section?lang= and returns the parsed body", async () => {
+    const f = ok(JSON.stringify(body));
+    vi.stubGlobal("fetch", f);
+    await expect(getProfileSection("stack", "es")).resolves.toEqual(body);
+    expect(String(f.mock.calls[0][0])).toMatch(/\/profile\/stack\?lang=es$/);
+  });
+
+  it("times out at exactly 8000 ms", async () => {
+    vi.useFakeTimers();
+    vi.stubGlobal("fetch", hanging());
+    let settled = false;
+    const p = getProfileSection("stack", "es");
+    const assertion = expect(p).rejects.toMatchObject({ status: "timeout" });
+    p.catch(() => {}).finally(() => (settled = true));
+    await vi.advanceTimersByTimeAsync(7999);
+    expect(settled).toBe(false);
+    await vi.advanceTimersByTimeAsync(1);
+    await assertion;
+  });
+
+  it("rejects a three-line headline as invalid", async () => {
+    vi.stubGlobal("fetch", ok(JSON.stringify({ ...body, headline: ["a", "b", "c"] })));
+    await expect(getProfileSection("stack", "es")).rejects.toMatchObject({ status: "invalid" });
+  });
+
+  it("rejects a 429 with its status", async () => {
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response("{}", { status: 429 })));
+    await expect(getProfileSection("stack", "es")).rejects.toMatchObject({ status: 429 });
   });
 });
