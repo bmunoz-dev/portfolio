@@ -99,7 +99,7 @@ export function RequestBar({ section, onSelect, status, announce, controls, lang
   return (
     <>
       {/* data-wand-skip: the site cursor comes back over the whole bar, not only over its tabs. */}
-      <div className={s.req} data-wand-skip>
+      <div className={s.req} data-wand-skip data-hero-surface>
         <span className={s.verb}>GET</span>
         <span className={s.url} aria-hidden="true">
           <span className={s.scheme}>{scheme}</span>
@@ -133,7 +133,7 @@ export function RequestBar({ section, onSelect, status, announce, controls, lang
           })}
         </div>
       </div>
-      <StatusLine status={status} data-hero-status />
+      <StatusLine status={status} data-hero-status data-hero-surface />
       {/* Without JavaScript no request is ever sent: say the page shows local data instead of "checking" forever. */}
       <noscript>
         <style>{"[data-hero-status]{display:none}"}</style>

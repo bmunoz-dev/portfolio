@@ -2,6 +2,7 @@ import { act, fireEvent, render, screen } from "@testing-library/react";
 import { useRef } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import en from "@/i18n/dictionaries/en.json";
+import { setDive } from "@/motion/hero/diveStore";
 
 const motion = { reduced: false, finePointer: true, wide: true, full: true };
 vi.mock("../MotionProvider", () => ({ useMotion: () => motion }));
@@ -25,6 +26,10 @@ function Stage() {
 }
 
 const radius = () => parseFloat(screen.getByTestId("xray").style.getPropertyValue("--lumos-r"));
+const origin = () => {
+  const style = screen.getByTestId("xray").style;
+  return { x: parseFloat(style.getPropertyValue("--lumos-x")), y: parseFloat(style.getPropertyValue("--lumos-y")) };
+};
 
 beforeEach(() => {
   // jsdom lays nothing out; the stage is a 1440×900 desktop hero.
@@ -33,6 +38,7 @@ beforeEach(() => {
 afterEach(() => {
   motion.reduced = false;
   motion.finePointer = true;
+  motion.full = true;
   vi.useRealTimers();
   vi.restoreAllMocks();
   vi.unstubAllGlobals();
@@ -119,7 +125,8 @@ describe("LumosWand", () => {
     expect(vy).toBeGreaterThan(3);
   });
 
-  it("hides the wand and the revealed layer once the page scrolls", () => {
+  it("without the pinned hero, hides the wand and the revealed layer once the page scrolls", () => {
+    motion.full = false;
     vi.useFakeTimers();
     const { container } = render(<Stage />);
     window.scrollY = 200;
@@ -131,7 +138,8 @@ describe("LumosWand", () => {
     expect(container.querySelector("svg")).not.toHaveStyle({ opacity: "0" });
   });
 
-  it("marks the stage with data-wand-hidden while the wand is hidden, and clears it on unmount", () => {
+  it("without the pinned hero, marks the stage with data-wand-hidden while the wand is hidden, and clears it on unmount", () => {
+    motion.full = false;
     vi.useFakeTimers();
     const { container, unmount } = render(<Stage />);
     const stage = container.querySelector("[data-wand]")!;
@@ -146,6 +154,141 @@ describe("LumosWand", () => {
     fireEvent.scroll(window);
     unmount();
     expect(stage).not.toHaveAttribute("data-wand-hidden");
+  });
+
+  describe("descending under the light (full mode)", () => {
+    const body = (container: HTMLElement) => container.querySelector("[data-wand-body]")!;
+    const frame = () => act(() => vi.advanceTimersByTime(20));
+
+    it("opens the light past the farthest corner, fades the wand and gives the cursor back", () => {
+      vi.useFakeTimers();
+      const { container } = render(<Stage />);
+      const stage = container.querySelector<HTMLElement>("[data-wand]")!;
+      frame();
+      expect(body(container)).toHaveAttribute("opacity", "1");
+      act(() => setDive(stage, 1));
+      frame();
+      const { x, y } = origin();
+      const far = Math.hypot(Math.max(x, 1440 - x), Math.max(y, 900 - y));
+      expect(radius()).toBeCloseTo(far * 1.15, 0);
+      expect(radius()).toBeGreaterThan(far);
+      expect(body(container)).toHaveAttribute("opacity", "0");
+      expect(stage).toHaveAttribute("data-wand-hidden");
+      // Scrolling is the dive itself here: the scroll-hide of the other modes stays out of it.
+      window.scrollY = 600;
+      fireEvent.scroll(window);
+      expect(container.querySelector("svg")).not.toHaveStyle({ opacity: "0" });
+      expect(screen.getByTestId("xray")).not.toHaveStyle({ opacity: "0" });
+    });
+
+    it("draws the lavender ring at the light's soft edge while it opens", () => {
+      vi.useFakeTimers();
+      const { container } = render(<Stage />);
+      const stage = container.querySelector<HTMLElement>("[data-wand]")!;
+      const ring = container.querySelector("[data-lumos-ring]")!;
+      frame();
+      expect(ring).toHaveAttribute("opacity", "0");
+      act(() => setDive(stage, 0.3));
+      frame();
+      const r = radius();
+      const feather = Math.min(140, r * 0.35);
+      expect(Number(ring.getAttribute("opacity"))).toBeCloseTo(1, 1);
+      expect(Number(ring.getAttribute("r"))).toBeCloseTo(r - feather / 2, 0);
+      expect(Number(ring.getAttribute("cx"))).toBeCloseTo(origin().x, 0);
+      act(() => setDive(stage, 1));
+      frame();
+      expect(ring).toHaveAttribute("opacity", "0");
+    });
+
+    it("freezes the light's origin while descending and lets it follow the pointer again at the top", () => {
+      vi.useFakeTimers();
+      const { container } = render(<Stage />);
+      const stage = container.querySelector<HTMLElement>("[data-wand]")!;
+      fireEvent.pointerMove(stage, { clientX: 300, clientY: 200 });
+      act(() => vi.advanceTimersByTime(1000));
+      expect(origin().x).toBeCloseTo(300, 0);
+      act(() => setDive(stage, 0.4));
+      fireEvent.pointerMove(stage, { clientX: 1100, clientY: 700 });
+      act(() => vi.advanceTimersByTime(1000));
+      expect(origin().x).toBeCloseTo(300, 0);
+      expect(origin().y).toBeCloseTo(200, 0);
+      act(() => setDive(stage, 0));
+      expect(stage).not.toHaveAttribute("data-wand-hidden");
+      act(() => vi.advanceTimersByTime(1000));
+      expect(origin().x).toBeCloseTo(1100, 0);
+      expect(origin().y).toBeCloseTo(700, 0);
+      expect(body(container)).toHaveAttribute("opacity", "1");
+    });
+
+    it("counts a dive that settles a hair above 0 as the top: the light follows the pointer again", () => {
+      vi.useFakeTimers();
+      const { container } = render(<Stage />);
+      const stage = container.querySelector<HTMLElement>("[data-wand]")!;
+      act(() => setDive(stage, 0.5));
+      act(() => setDive(stage, 0.0000012));
+      fireEvent.pointerMove(stage, { clientX: 1100, clientY: 700 });
+      act(() => vi.advanceTimersByTime(1000));
+      expect(origin().x).toBeCloseTo(1100, 0);
+      act(() => setDive(stage, 0));
+    });
+
+    it("re-measures the stage deep in the descent, where the loop has stopped", () => {
+      vi.useFakeTimers();
+      const { container } = render(<Stage />);
+      const stage = container.querySelector<HTMLElement>("[data-wand]")!;
+      act(() => setDive(stage, 1));
+      frame();
+      vi.mocked(HTMLElement.prototype.getBoundingClientRect).mockReturnValue(DOMRect.fromRect({ width: 2000, height: 1200 }));
+      fireEvent(window, new Event("resize"));
+      frame();
+      const { x, y } = origin();
+      expect(radius()).toBeCloseTo(Math.hypot(Math.max(x, 2000 - x), Math.max(y, 1200 - y)) * 1.15, 0);
+      act(() => setDive(stage, 0));
+    });
+
+    it("picks up a dive already under way when it mounts (a reload half way down)", () => {
+      vi.useFakeTimers();
+      const stage = document.createElement("section");
+      document.body.appendChild(stage);
+      function Mounted() {
+        const stageRef = useRef<HTMLElement>(stage);
+        const xrayRef = useRef<HTMLDivElement>(null);
+        return (
+          <>
+            <div ref={xrayRef} data-testid="xray" />
+            <LumosWand stageRef={stageRef} xrayRef={xrayRef} dict={en} />
+          </>
+        );
+      }
+      setDive(stage, 1);
+      render(<Mounted />);
+      expect(stage).toHaveAttribute("data-wand-hidden");
+      expect(radius()).toBeGreaterThan(1000);
+      setDive(stage, 0);
+      stage.remove();
+    });
+
+    it("ignores the dive when the hero is not pinned", () => {
+      motion.full = false;
+      vi.useFakeTimers();
+      const { container } = render(<Stage />);
+      const stage = container.querySelector<HTMLElement>("[data-wand]")!;
+      act(() => setDive(stage, 1));
+      frame();
+      expect(radius()).toBeLessThan(260);
+      expect(stage).not.toHaveAttribute("data-wand-hidden");
+      act(() => setDive(stage, 0));
+    });
+
+    it("stops listening to the dive on unmount", () => {
+      vi.useFakeTimers();
+      const { container, unmount } = render(<Stage />);
+      const stage = container.querySelector<HTMLElement>("[data-wand]")!;
+      unmount();
+      setDive(stage, 1);
+      expect(stage).not.toHaveAttribute("data-wand-hidden");
+      setDive(stage, 0);
+    });
   });
 
   it("says click with a fine pointer and tap without one", () => {

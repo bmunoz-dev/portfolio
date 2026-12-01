@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { idlePoint, lightRadius, stepMotes, tiltFor, wandScale, type Mote } from "./lumosMath";
+import { diveRadius, idlePoint, lightRadius, smooth, stepMotes, tiltFor, wandScale, type Mote } from "./lumosMath";
 
 describe("wandScale", () => {
   it("follows the width between 1.2 and 1.85", () => {
@@ -44,5 +44,20 @@ describe("stepMotes", () => {
     expect(m.life).toBeCloseTo(0.99);
     expect(m.x).toBeCloseTo(11);
     expect(m.y).toBeCloseTo(9.5);
+  });
+});
+
+describe("smooth", () => {
+  it("is a smoothstep clamped to 0–1", () => {
+    expect(smooth(0, 1, -1)).toBe(0);
+    expect(smooth(0, 1, 2)).toBe(1);
+    expect(smooth(0, 1, 0.5)).toBe(0.5);
+  });
+});
+
+describe("diveRadius", () => {
+  it("opens from the wand's light to 1.15× the distance to the farthest corner", () => {
+    expect(diveRadius(200, 1000, 0)).toBe(200);
+    expect(diveRadius(200, 1000, 1)).toBe(1150);
   });
 });

@@ -28,14 +28,15 @@ function Line({ text }: { text: string }) {
  * What the wand's light reveals under the headline: the same headline as a lavender wireframe with dashed guide
  * lines, a fine purple grid, and behind them the route's code and response body. Decorative only: hidden from
  * assistive tech and inert. Its mask is a circle read from `--lumos-x`, `--lumos-y` and `--lumos-r` (LumosWand);
- * until those are set nothing shows. No `data-kinetic` here: the scroll pin must only move the real headline.
+ * until those are set nothing shows. While the pinned hero descends, the scroll pin moves the code
+ * (`data-xray-code`) and the outlined headline (`data-xray-head`).
  */
 export function XrayLayer({ lines, code, data, ref }: Props) {
   const parts = useMemo(() => highlightXray(`${code.trimEnd()}\n\n${JSON.stringify(data, null, 2)}`), [code, data]);
 
   return (
     <div ref={ref} className={s.xray} aria-hidden="true" inert>
-      <pre className={s.xcode}>
+      <pre className={s.xcode} data-xray-code>
         {parts.map((p, i) =>
           p.tone === "plain" ? (
             p.text
@@ -47,7 +48,7 @@ export function XrayLayer({ lines, code, data, ref }: Props) {
         )}
       </pre>
       <div className={s.xtitle}>
-        <div className={`${s.headline} ${s.xhead}`}>
+        <div className={`${s.headline} ${s.xhead}`} data-xray-head>
           <Line key={`1:${lines[0]}`} text={lines[0]} />
           <Line key={`2:${lines[1]}`} text={lines[1]} />
         </div>

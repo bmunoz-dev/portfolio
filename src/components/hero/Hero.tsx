@@ -21,7 +21,7 @@ type Props = {
 export function Hero({ profile, dict, lang, fallback, xray }: Props) {
   return (
     <HeroStage lang={lang} dict={dict} fullName={profile.fullName} fallback={fallback} xray={xray}>
-      <div className={s.bottom}>
+      <div className={s.bottom} data-hero-surface>
         <p className={s.sub}>{profile.tagline}</p>
         <div className={s.cta} data-hero-cta>
           <AvailabilityPill text={profile.availability} />
