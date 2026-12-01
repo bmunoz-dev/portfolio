@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hero, reveladores</title>
+<style>
+:root{--bg:#0a0a0c;--ink:#ededf0;--ink-2:#9a9aa0;--ink-3:#6e6e76;--line:#3a3a40;--acc:#9b6bff;--acc-2:#c9b2ff}
+*{box-sizing:border-box}
+body{margin:0;background:#050506;color:var(--ink);font-family:Inter,system-ui,sans-serif;padding:28px clamp(16px,3vw,48px) 60px}
+h1{margin:0 0 6px;font-size:20px;font-weight:600}
+.lead{margin:0 0 28px;color:var(--ink-2);font-size:14px;max-width:70ch;line-height:1.5}
+.grid{display:grid;gap:36px}
+@media (min-width:1700px){.grid{grid-template-columns:repeat(3,1fr);gap:24px}}
+figure{margin:0}
+figcaption{display:flex;align-items:baseline;gap:12px;margin-bottom:10px}
+figcaption b{font-size:16px;font-weight:600}
+figcaption span{color:var(--ink-2);font-size:13px;line-height:1.45}
+.frame{position:relative;aspect-ratio:1440/900;border:1px solid var(--line);overflow:hidden;background:var(--bg)}
+.frame iframe{position:absolute;left:0;top:0;width:1440px;height:900px;border:0;transform-origin:0 0}
+</style>
+</head>
+<body>
+<h1>Tres formas de revelar el backend</h1>
+<p class="lead">La misma variante D con cada revelador. Se mueven solos; pasa el cursor sobre cualquiera para guiarlo. En Lumos, haz clic para ver todo el backend un momento.</p>
+<div class="grid">
+  <figure>
+    <figcaption><b>Sigilo</b><span>Triángulo, círculo y línea: la API, los datos y la lógica de tu tagline.</span></figcaption>
+    <div class="frame"><iframe title="Revelador Sigilo" src="hero-proposals.html?embed=1&amp;reveal=sigil#d"></iframe></div>
+  </figure>
+  <figure>
+    <figcaption><b>Lumos</b><span>La punta de una varita ilumina el código. Con un clic, la luz se expande y muestra todo.</span></figcaption>
+    <div class="frame"><iframe title="Revelador Lumos" src="hero-proposals.html?embed=1&amp;reveal=lumos#d"></iframe></div>
+  </figure>
+  <figure>
+    <figcaption><b>Capa</b><span>El borde de una capa de invisibilidad: a un lado lo que nadie ve, al otro lo que todos ven.</span></figcaption>
+    <div class="frame"><iframe title="Revelador Capa" src="hero-proposals.html?embed=1&amp;reveal=capa#d"></iframe></div>
+  </figure>
+</div>
+<script>
+function fit(){document.querySelectorAll('.frame').forEach(f=>{f.querySelector('iframe').style.transform=`scale(${f.clientWidth/1440})`})}
+addEventListener('resize',fit);fit();
+</script>
+</body>
+</html>
