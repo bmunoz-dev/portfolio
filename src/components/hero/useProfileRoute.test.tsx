@@ -1,0 +1,151 @@
+import { act, renderHook } from "@testing-library/react";
+import { renderToString } from "react-dom/server";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import type { Locale } from "../../i18n/config";
+import { apiUrl } from "../../lib/env";
+import { PROFILE_SECTIONS, type HeroSectionView, type ProfileSection } from "../../lib/profile-sections";
+import { useProfileRoute } from "./useProfileRoute";
+
+const fallback = Object.fromEntries(
+  PROFILE_SECTIONS.map((s) => [s, { headline: [`local ${s} 1`, `local ${s} 2`], data: { src: "local" } }]),
+) as unknown as Record<ProfileSection, HeroSectionView>;
+
+const apiBody = (section: string, lang = "en") => ({
+  section,
+  lang,
+  headline: [`api ${section} 1`, `api ${section} 2`],
+  data: { src: "api" },
+  updatedAt: "2026-12-01T00:00:00.000Z",
+});
+const json = (b: unknown, status = 200) => new Response(JSON.stringify(b), { status });
+const sectionOf = (url: unknown) => String(url).match(/\/profile\/(\w+)/)![1];
+
+type Deferred = { resolve: (r: Response) => void };
+function deferredFetch() {
+  const pending: Deferred[] = [];
+  const f = vi.fn((...[,]: [string]) => new Promise<Response>((resolve) => pending.push({ resolve })));
+  return { f, pending };
+}
+
+beforeEach(() => {
+  vi.useFakeTimers();
+});
+afterEach(() => {
+  vi.useRealTimers();
+  vi.unstubAllGlobals();
+  vi.restoreAllMocks();
+});
+
+const render = (lang: Locale = "en") =>
+  renderHook(({ lang }) => useProfileRoute(lang, fallback), { initialProps: { lang } });
+
+describe("useProfileRoute", () => {
+  it("starts on whoami with the local view and checking", () => {
+    function Probe() {
+      const r = useProfileRoute("en", fallback);
+      return <span>{`${r.section}|${r.view.headline[0]}|${r.fetchState.kind}`}</span>;
+    }
+    expect(renderToString(<Probe />)).toContain("whoami|local whoami 1|checking");
+  });
+
+  it("shows the API headline and an ok state with the measured latency", async () => {
+    vi.stubGlobal("fetch", vi.fn(async () => json(apiBody("whoami"))));
+    vi.spyOn(performance, "now").mockReturnValueOnce(100).mockReturnValueOnce(140);
+    const { result } = render();
+    expect(result.current.fetchState).toEqual({ kind: "sending" });
+    await act(() => vi.advanceTimersByTimeAsync(0));
+    expect(result.current.view.headline).toEqual(["api whoami 1", "api whoami 2"]);
+    expect(result.current.fetchState).toEqual({ kind: "ok", code: 200, ms: 40, cached: false });
+  });
+
+  it("goes waking with the local view at 2500 ms, then ok when the answer arrives at 5000 ms", async () => {
+    const { f, pending } = deferredFetch();
+    vi.stubGlobal("fetch", f);
+    const { result } = render();
+    await act(() => vi.advanceTimersByTimeAsync(2499));
+    expect(result.current.fetchState.kind).toBe("sending");
+    await act(() => vi.advanceTimersByTimeAsync(1));
+    expect(result.current.fetchState.kind).toBe("waking");
+    expect(result.current.view).toEqual(fallback.whoami);
+    await act(() => vi.advanceTimersByTimeAsync(2500));
+    await act(async () => pending[0].resolve(json(apiBody("whoami"))));
+    expect(result.current.fetchState.kind).toBe("ok");
+    expect(result.current.view.data).toEqual({ src: "api" });
+  });
+
+  it("falls back with reason 503 on a 503", async () => {
+    vi.stubGlobal("fetch", vi.fn(async () => json({}, 503)));
+    const { result } = render();
+    await act(() => vi.advanceTimersByTimeAsync(0));
+    expect(result.current.fetchState).toEqual({ kind: "fallback", reason: 503 });
+    expect(result.current.view).toEqual(fallback.whoami);
+  });
+
+  it("falls back with reason 'invalid' on a malformed 200", async () => {
+    vi.stubGlobal("fetch", vi.fn(async () => json({ nope: true })));
+    const { result } = render();
+    await act(() => vi.advanceTimersByTimeAsync(0));
+    expect(result.current.fetchState).toEqual({ kind: "fallback", reason: "invalid" });
+    expect(result.current.view).toEqual(fallback.whoami);
+  });
+
+  it("only the last of four quick selections paints", async () => {
+    const { f, pending } = deferredFetch();
+    vi.stubGlobal("fetch", f);
+    const { result } = render();
+    const picks: ProfileSection[] = ["stack", "availability", "drops", "stack"];
+    // pending[0] is the mount request; the four selections are pending[1..4].
+    act(() => picks.forEach((s) => result.current.select(s)));
+    expect(result.current.section).toBe("stack");
+    for (const i of [4, 3, 2, 1, 0]) {
+      const section = sectionOf(f.mock.calls[i]![0]);
+      await act(async () => pending[i].resolve(json(apiBody(section))));
+    }
+    expect(result.current.section).toBe("stack");
+    expect(result.current.view.headline[0]).toBe("api stack 1");
+    expect(result.current.fetchState.kind).toBe("ok");
+  });
+
+  it("ignores an in-flight answer after lang changes", async () => {
+    const { f, pending } = deferredFetch();
+    vi.stubGlobal("fetch", f);
+    const { result, rerender } = render("en");
+    rerender({ lang: "es" });
+    expect(f).toHaveBeenCalledTimes(2);
+    expect(String(f.mock.calls[1]![0])).toContain("lang=es");
+    await act(async () => pending[0].resolve(json(apiBody("whoami", "en"))));
+    expect(result.current.view).toEqual(fallback.whoami);
+    expect(result.current.fetchState.kind).toBe("sending");
+    await act(async () => pending[1].resolve(json(apiBody("whoami", "es"))));
+    expect(result.current.fetchState.kind).toBe("ok");
+  });
+
+  describe("cache detection", () => {
+    const url = () => `${apiUrl()}/profile/whoami?lang=en`;
+    const run = async (entries: Partial<PerformanceResourceTiming>[]) => {
+      vi.stubGlobal("fetch", vi.fn(async () => json(apiBody("whoami"))));
+      vi.spyOn(performance, "getEntriesByName").mockImplementation((n) =>
+        n === url() ? (entries as PerformanceEntry[]) : [],
+      );
+      const { result } = render();
+      await act(() => vi.advanceTimersByTimeAsync(0));
+      return result.current.fetchState;
+    };
+
+    it("is cached when the last entry has transferSize 0 and a body", async () => {
+      const state = await run([
+        { transferSize: 300, decodedBodySize: 90 },
+        { transferSize: 0, decodedBodySize: 90 },
+      ]);
+      expect(state).toMatchObject({ kind: "ok", cached: true });
+    });
+
+    it("is not cached when both sizes are 0 (cross-origin without timing access)", async () => {
+      expect(await run([{ transferSize: 0, decodedBodySize: 0 }])).toMatchObject({ kind: "ok", cached: false });
+    });
+
+    it("is not cached when there is no entry", async () => {
+      expect(await run([])).toMatchObject({ kind: "ok", cached: false });
+    });
+  });
+});
