@@ -6,7 +6,7 @@ import type { Dictionary } from "@/i18n/get-dictionary";
 import { gsap } from "../gsap";
 import { useMotion } from "../MotionProvider";
 import s from "./Cursor.module.css";
-import { isFormField, isScrollZone, resolveCursorLabel } from "./resolveCursorLabel";
+import { isFormField, isScrollZone, isWandZone, resolveCursorLabel } from "./resolveCursorLabel";
 
 const LERP = 0.18;
 const OFFSET = 14;
@@ -53,7 +53,7 @@ export function Cursor({ dict }: { dict: Dictionary["cursor"] }) {
     let shown = false;
     let frame = 0;
 
-    // The native pointer always stays visible; the label only trails it, and hides over form fields.
+    // The native pointer always stays visible; the label only trails it, and hides over form fields and the wand.
     const show = (v: boolean) => {
       if (v !== shown) {
         shown = v;
@@ -61,7 +61,7 @@ export function Cursor({ dict }: { dict: Dictionary["cursor"] }) {
       }
     };
     const apply = (el: Element | null) => {
-      show(!isFormField(el));
+      show(!isFormField(el) && !isWandZone(el));
       const next = resolveCursorLabel(el, dict, isScrollZone(el));
       if (next !== current) {
         current = next;
@@ -98,7 +98,7 @@ export function Cursor({ dict }: { dict: Dictionary["cursor"] }) {
     const onEnter = (e: MouseEvent) => {
       inside = true;
       const el = e.target instanceof Element ? e.target : null;
-      if (seen && !isFormField(el)) show(true);
+      if (seen && !isFormField(el) && !isWandZone(el)) show(true);
     };
 
     const tick = () => {

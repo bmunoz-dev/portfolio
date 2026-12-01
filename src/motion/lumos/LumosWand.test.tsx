@@ -1,0 +1,106 @@
+import { act, fireEvent, render, screen } from "@testing-library/react";
+import { useRef } from "react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import en from "@/i18n/dictionaries/en.json";
+
+const motion = { reduced: false, finePointer: true, wide: true, full: true };
+vi.mock("../MotionProvider", () => ({ useMotion: () => motion }));
+
+import { LumosWand } from "./LumosWand";
+
+function Stage() {
+  const stageRef = useRef<HTMLElement>(null);
+  const xrayRef = useRef<HTMLDivElement>(null);
+  return (
+    <section ref={stageRef} data-wand>
+      <p>surface</p>
+      <button type="button">CV</button>
+      <div role="tab" tabIndex={0}>
+        /stack
+      </div>
+      <div ref={xrayRef} data-testid="xray" />
+      <LumosWand stageRef={stageRef} xrayRef={xrayRef} dict={en} />
+    </section>
+  );
+}
+
+const radius = () => parseFloat(screen.getByTestId("xray").style.getPropertyValue("--lumos-r"));
+
+beforeEach(() => {
+  // jsdom lays nothing out; the stage is a 1440×900 desktop hero.
+  vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockReturnValue(DOMRect.fromRect({ width: 1440, height: 900 }));
+});
+afterEach(() => {
+  motion.reduced = false;
+  vi.useRealTimers();
+  vi.restoreAllMocks();
+  vi.unstubAllGlobals();
+  window.scrollY = 0;
+});
+
+describe("LumosWand", () => {
+  it("casts lumos maxima on a click on the stage", () => {
+    vi.useFakeTimers();
+    render(<Stage />);
+    act(() => vi.advanceTimersByTime(100));
+    expect(radius()).toBeLessThan(260);
+    fireEvent.pointerDown(screen.getByText("surface"));
+    act(() => vi.advanceTimersByTime(700));
+    expect(radius()).toBeGreaterThan(1000);
+    expect(screen.getByText(en.hero.lumos.maxima)).toHaveAttribute("opacity", "1");
+  });
+
+  it("lets the light settle back after 1.4 s", () => {
+    vi.useFakeTimers();
+    render(<Stage />);
+    fireEvent.pointerDown(screen.getByText("surface"));
+    act(() => vi.advanceTimersByTime(4000));
+    expect(radius()).toBeLessThan(260);
+  });
+
+  it("ignores clicks on buttons and route tabs", () => {
+    vi.useFakeTimers();
+    render(<Stage />);
+    fireEvent.pointerDown(screen.getByRole("button", { name: "CV" }));
+    act(() => vi.advanceTimersByTime(700));
+    expect(radius()).toBeLessThan(260);
+    fireEvent.pointerDown(screen.getByRole("tab"));
+    act(() => vi.advanceTimersByTime(700));
+    expect(radius()).toBeLessThan(260);
+  });
+
+  it("with reduced motion, draws once and schedules no frame until the pointer moves", () => {
+    motion.reduced = true;
+    const raf = vi.fn(() => 1);
+    vi.stubGlobal("requestAnimationFrame", raf);
+    vi.stubGlobal("cancelAnimationFrame", vi.fn());
+    render(<Stage />);
+    expect(radius()).toBe(216);
+    expect(raf).not.toHaveBeenCalled();
+    fireEvent.pointerMove(screen.getByText("surface"), { clientX: 300, clientY: 200 });
+    expect(raf).toHaveBeenCalledTimes(1);
+  });
+
+  it("with reduced motion, maxima is instant", () => {
+    motion.reduced = true;
+    vi.useFakeTimers();
+    render(<Stage />);
+    fireEvent.pointerDown(screen.getByText("surface"));
+    act(() => vi.advanceTimersByTime(20));
+    expect(radius()).toBeGreaterThan(1800);
+    act(() => vi.advanceTimersByTime(1400));
+    expect(radius()).toBe(216);
+  });
+
+  it("hides the wand and the revealed layer once the page scrolls", () => {
+    vi.useFakeTimers();
+    const { container } = render(<Stage />);
+    window.scrollY = 200;
+    fireEvent.scroll(window);
+    expect(container.querySelector("svg")).toHaveStyle({ opacity: "0" });
+    expect(screen.getByTestId("xray")).toHaveStyle({ opacity: "0" });
+    window.scrollY = 0;
+    fireEvent.scroll(window);
+    expect(container.querySelector("svg")).not.toHaveStyle({ opacity: "0" });
+  });
+});

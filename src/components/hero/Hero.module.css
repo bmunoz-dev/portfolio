@@ -1,20 +1,32 @@
-/* Mobile-first flow layout; from 768px up the hero follows variant D of
+/* Mobile-first stacked layout; from 768px up the hero follows variant D of
    docs/superpowers/specs/assets/hero-proposals.html: the request bar across the top, the status line under it,
    the headline centred in the space left over, tagline and CTA below, the foot last. Small text is sized in --su,
-   so it follows the page's type scale (1.2× at 1920, see tokens.css). */
+   so it follows the page's type scale (1.2× at 1920, see tokens.css). The rows are named so the revealed layer
+   (XrayLayer) can span them all as a subgrid and put its headline copy exactly over the real one. */
 
 .hero {
+  --hero-pt: 12px;
+  --hero-pb: 18px;
   position: relative;
   overflow: hidden;
-  display: flex;
-  flex-direction: column;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas: "req" "status" "title" "bottom" "foot";
   gap: 18px;
-  padding: 12px var(--gutter) 18px;
+  padding: var(--hero-pt) var(--gutter) var(--hero-pb);
+}
+
+/* With a fine pointer the wand is the cursor; controls keep their own. */
+@media (hover: hover) and (pointer: fine) {
+  .hero {
+    cursor: crosshair;
+  }
 }
 
 /* ---------- Request bar ---------- */
 
 .req {
+  grid-area: req;
   display: flex;
   align-items: stretch;
   min-width: 0;
@@ -114,6 +126,7 @@
 /* ---------- Status line ---------- */
 
 .status {
+  grid-area: status;
   margin: 0;
   min-height: 18px;
   font-family: var(--font-mono);
@@ -160,6 +173,7 @@
 /* ---------- Headline ---------- */
 
 .title {
+  grid-area: title;
   position: relative;
   min-width: 0;
 }
@@ -223,9 +237,119 @@
   pointer-events: none;
 }
 
+/* ---------- Revealed layer (under the wand's light) ---------- */
+
+/* Covers the whole stage (the negative margins undo the hero's padding, the padding puts it back for the subgrid's
+   items), above the headline and below the bar, tagline and foot. Its mask is the wand's light; with no light yet
+   (no JS, or before the wand loads) the circle has no radius and nothing shows. */
+.xray {
+  --lumos-x: -9999px;
+  --lumos-y: -9999px;
+  --lumos-r: 0px;
+  grid-row: req-start / foot-end;
+  grid-column: 1;
+  display: grid;
+  grid-template-rows: subgrid;
+  grid-template-columns: subgrid;
+  margin: calc(-1 * var(--hero-pt)) calc(-1 * var(--gutter)) calc(-1 * var(--hero-pb));
+  padding: var(--hero-pt) var(--gutter) var(--hero-pb);
+  position: relative;
+  z-index: 1;
+  overflow: hidden;
+  pointer-events: none;
+  background-color: #0d0b14;
+  background-image:
+    linear-gradient(#9b6bff12 1px, transparent 1px), linear-gradient(90deg, #9b6bff12 1px, transparent 1px);
+  background-size: 20px 20px;
+  -webkit-mask-image: radial-gradient(
+    circle var(--lumos-r) at var(--lumos-x) var(--lumos-y),
+    #000 30%,
+    rgba(0, 0, 0, 0.55) 62%,
+    transparent 100%
+  );
+  mask-image: radial-gradient(
+    circle var(--lumos-r) at var(--lumos-x) var(--lumos-y),
+    #000 30%,
+    rgba(0, 0, 0, 0.55) 62%,
+    transparent 100%
+  );
+  transition: opacity 0.2s ease;
+}
+
+/* The code and the response body, centred on the stage behind the headline copy. */
+.xcode {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  max-height: 100%;
+  transform: translateY(-50%);
+  margin: 0;
+  padding: 22px var(--gutter);
+  overflow: hidden;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  line-height: 1.7;
+  color: #76679e;
+  /* Long lines wrap inside their column instead of running into the next one. */
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  columns: 3 360px;
+  column-gap: 40px;
+}
+
+.xkey {
+  color: var(--acc-2);
+  font-weight: 500;
+}
+
+.xval {
+  color: #a593d6;
+}
+
+.xtitle {
+  grid-area: title;
+  min-width: 0;
+  position: relative;
+}
+
+/* The headline as a wireframe: every letter outlined in lavender, the dot too. */
+.xhead {
+  color: transparent;
+  -webkit-text-stroke: 1px var(--acc-2);
+}
+
+.xline {
+  position: relative;
+}
+
+.xline::before,
+.xline::after {
+  content: "";
+  position: absolute;
+  left: -0.2em;
+  right: -0.2em;
+}
+
+.xline::before {
+  top: 0.07em;
+  border-top: 1px dashed #9b6bff55;
+}
+
+.xline::after {
+  bottom: 0.07em;
+  border-bottom: 1px dashed #9b6bff99;
+}
+
+/* Letter boxes like the real headline's, so both get the same (unkerned) spacing. */
+.xchar {
+  display: inline-block;
+}
+
 /* ---------- Tagline, availability pill + CV button ---------- */
 
 .bottom {
+  grid-area: bottom;
   display: flex;
   flex-direction: column;
   gap: 18px;
@@ -280,6 +404,7 @@
 }
 
 .foot {
+  grid-area: foot;
   position: relative;
   z-index: 2; /* above the drifting letters: the live status stays readable */
   display: flex;
@@ -294,12 +419,11 @@
 /* From 768px up: a viewport-tall grid under the fixed nav. The headline row takes the spare height. */
 @media (min-width: 768px) {
   .hero {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
+    --hero-pt: calc(var(--nav-h) + 24 * var(--su));
+    --hero-pb: calc(18 * var(--su));
     grid-template-rows: auto auto 1fr auto auto;
     gap: calc(16 * var(--su));
     min-height: 100svh;
-    padding: calc(var(--nav-h) + 24 * var(--su)) var(--gutter) calc(18 * var(--su));
   }
 
   .req {
@@ -335,8 +459,13 @@
     font-size: calc(12 * var(--su));
   }
 
-  .title {
+  .title,
+  .xtitle {
     align-self: center;
+  }
+
+  .xcode {
+    font-size: calc(12 * var(--su));
   }
 
   .headline {

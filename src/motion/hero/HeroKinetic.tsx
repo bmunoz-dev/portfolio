@@ -1,6 +1,6 @@
 "use client";
 
-import { useLayoutEffect, useRef, type ComponentProps } from "react";
+import { useLayoutEffect, useRef, type ComponentProps, type RefObject } from "react";
 import { gsap, ScrollTrigger } from "../gsap";
 import { useMotion } from "../MotionProvider";
 import { buildHeroEntrance, buildHeroTimeline } from "./heroTimeline";
@@ -11,12 +11,17 @@ type Mode = "full" | "simple" | "off";
  * The hero's <section>, with the kinetic typography attached on the client.
  * full → pinned scroll scrub; simple (touch / narrow) → one entrance stagger; reduced → nothing at all.
  * Server HTML is untouched until the effect runs, and every mode or `rebuildKey` change (the headline's letters were
- * replaced) reverts the previous build first.
+ * replaced) reverts the previous build first. Pass `ref` to share the section with siblings (the Lumos wand reads it).
  */
-export function HeroKinetic({ rebuildKey, ...props }: ComponentProps<"section"> & { rebuildKey: string }) {
+export function HeroKinetic({
+  rebuildKey,
+  ref: sharedRef,
+  ...props
+}: Omit<ComponentProps<"section">, "ref"> & { rebuildKey: string; ref?: RefObject<HTMLElement | null> }) {
   const { reduced, full } = useMotion();
   const mode: Mode = reduced ? "off" : full ? "full" : "simple";
-  const ref = useRef<HTMLElement>(null);
+  const ownRef = useRef<HTMLElement>(null);
+  const ref = sharedRef ?? ownRef;
 
   // Layout effect: on unmount the pin-spacer must be removed before React detaches the section.
   useLayoutEffect(() => {
@@ -59,7 +64,7 @@ export function HeroKinetic({ rebuildKey, ...props }: ComponentProps<"section"> 
       alive = false;
       ctx.revert();
     };
-  }, [mode, rebuildKey]);
+  }, [mode, rebuildKey, ref]);
 
   return <section ref={ref} {...props} />;
 }
