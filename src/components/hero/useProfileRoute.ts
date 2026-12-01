@@ -12,9 +12,11 @@ const WAKING_AFTER_MS = 2500;
  * Served from the HTTP cache: the API is cross-origin, so without Timing-Allow-Origin both sizes read 0, which
  * proves nothing; only an empty transfer with a non-empty body counts.
  */
-function wasCached(url: string): boolean {
+function wasCached(url: string, startedAt: number): boolean {
   if (typeof performance === "undefined" || typeof performance.getEntriesByName !== "function") return false;
-  const entry = performance.getEntriesByName(url).at(-1) as PerformanceResourceTiming | undefined;
+  const entry = (performance.getEntriesByName(url) as PerformanceResourceTiming[])
+    .filter((e) => e.startTime >= startedAt)
+    .at(-1);
   return !!entry && entry.transferSize === 0 && entry.decodedBodySize > 0;
 }
 
@@ -47,10 +49,10 @@ export function useProfileRoute(lang: Locale, fallback: Record<ProfileSection, H
 
       latest.current.section = target;
       setSection(target);
+      setView(local[target]);
       setFetchState({ kind: "sending" });
       wakingTimer.current = setTimeout(() => {
         if (!isCurrent()) return;
-        setView(local[target]);
         setFetchState({ kind: "waking" });
       }, WAKING_AFTER_MS);
 
@@ -61,7 +63,7 @@ export function useProfileRoute(lang: Locale, fallback: Record<ProfileSection, H
           const ms = performance.now() - startedAt;
           clearTimeout(wakingTimer.current);
           setView({ headline: res.headline, data: res.data });
-          setFetchState({ kind: "ok", code: 200, ms, cached: wasCached(apiUrl() + profilePath(target, requestLang)) });
+          setFetchState({ kind: "ok", code: 200, ms, cached: wasCached(apiUrl() + profilePath(target, requestLang), startedAt) });
         },
         (error: unknown) => {
           if (!isCurrent()) return;

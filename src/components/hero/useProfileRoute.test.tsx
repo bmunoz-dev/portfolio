@@ -20,10 +20,12 @@ const apiBody = (section: string, lang = "en") => ({
 const json = (b: unknown, status = 200) => new Response(JSON.stringify(b), { status });
 const sectionOf = (url: unknown) => String(url).match(/\/profile\/(\w+)/)![1];
 
+const callUrl = (f: { mock: { calls: unknown[] } }, i: number) => String((f.mock.calls[i] as unknown[])[0]);
+
 type Deferred = { resolve: (r: Response) => void };
 function deferredFetch() {
   const pending: Deferred[] = [];
-  const f = vi.fn((...[,]: [string]) => new Promise<Response>((resolve) => pending.push({ resolve })));
+  const f = vi.fn(() => new Promise<Response>((resolve) => pending.push({ resolve })));
   return { f, pending };
 }
 
@@ -36,8 +38,13 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
+const fallbackEs = Object.fromEntries(
+  PROFILE_SECTIONS.map((s) => [s, { headline: [`local es ${s} 1`, `local es ${s} 2`], data: { src: "local-es" } }]),
+) as unknown as Record<ProfileSection, HeroSectionView>;
+const fallbackFor = (lang: Locale) => (lang === "es" ? fallbackEs : fallback);
+
 const render = (lang: Locale = "en") =>
-  renderHook(({ lang }) => useProfileRoute(lang, fallback), { initialProps: { lang } });
+  renderHook(({ lang }) => useProfileRoute(lang, fallbackFor(lang)), { initialProps: { lang } });
 
 describe("useProfileRoute", () => {
   it("starts on whoami with the local view and checking", () => {
@@ -64,6 +71,7 @@ describe("useProfileRoute", () => {
     const { result } = render();
     await act(() => vi.advanceTimersByTimeAsync(2499));
     expect(result.current.fetchState.kind).toBe("sending");
+    expect(result.current.view).toEqual(fallback.whoami);
     await act(() => vi.advanceTimersByTimeAsync(1));
     expect(result.current.fetchState.kind).toBe("waking");
     expect(result.current.view).toEqual(fallback.whoami);
@@ -98,7 +106,7 @@ describe("useProfileRoute", () => {
     act(() => picks.forEach((s) => result.current.select(s)));
     expect(result.current.section).toBe("stack");
     for (const i of [4, 3, 2, 1, 0]) {
-      const section = sectionOf(f.mock.calls[i]![0]);
+      const section = sectionOf(callUrl(f, i));
       await act(async () => pending[i].resolve(json(apiBody(section))));
     }
     expect(result.current.section).toBe("stack");
@@ -106,15 +114,30 @@ describe("useProfileRoute", () => {
     expect(result.current.fetchState.kind).toBe("ok");
   });
 
-  it("ignores an in-flight answer after lang changes", async () => {
+  it("shows the local view of the target section immediately on select, while sending", async () => {
+    const { f, pending } = deferredFetch();
+    vi.stubGlobal("fetch", f);
+    const { result } = render();
+    act(() => result.current.select("stack"));
+    expect(result.current.section).toBe("stack");
+    expect(result.current.view).toEqual(fallback.stack);
+    expect(result.current.fetchState.kind).toBe("sending");
+    await act(async () => pending[1].resolve(json(apiBody("stack"))));
+    expect(result.current.view.headline[0]).toBe("api stack 1");
+  });
+
+  it("switches to the new language's local view at once and ignores the old answer", async () => {
     const { f, pending } = deferredFetch();
     vi.stubGlobal("fetch", f);
     const { result, rerender } = render("en");
+    expect(result.current.view).toEqual(fallback.whoami);
     rerender({ lang: "es" });
     expect(f).toHaveBeenCalledTimes(2);
-    expect(String(f.mock.calls[1]![0])).toContain("lang=es");
+    expect(callUrl(f, 1)).toContain("lang=es");
+    expect(result.current.view).toEqual(fallbackEs.whoami);
+    expect(result.current.fetchState.kind).toBe("sending");
     await act(async () => pending[0].resolve(json(apiBody("whoami", "en"))));
-    expect(result.current.view).toEqual(fallback.whoami);
+    expect(result.current.view).toEqual(fallbackEs.whoami);
     expect(result.current.fetchState.kind).toBe("sending");
     await act(async () => pending[1].resolve(json(apiBody("whoami", "es"))));
     expect(result.current.fetchState.kind).toBe("ok");
@@ -134,14 +157,21 @@ describe("useProfileRoute", () => {
 
     it("is cached when the last entry has transferSize 0 and a body", async () => {
       const state = await run([
-        { transferSize: 300, decodedBodySize: 90 },
-        { transferSize: 0, decodedBodySize: 90 },
+        { transferSize: 300, decodedBodySize: 90, startTime: 5 },
+        { transferSize: 0, decodedBodySize: 90, startTime: 10 },
       ]);
       expect(state).toMatchObject({ kind: "ok", cached: true });
     });
 
     it("is not cached when both sizes are 0 (cross-origin without timing access)", async () => {
-      expect(await run([{ transferSize: 0, decodedBodySize: 0 }])).toMatchObject({ kind: "ok", cached: false });
+      expect(await run([{ transferSize: 0, decodedBodySize: 0, startTime: 10 }])).toMatchObject({ kind: "ok", cached: false });
+    });
+
+    it("ignores entries from before this request", async () => {
+      expect(await run([{ transferSize: 0, decodedBodySize: 90, startTime: -50 }])).toMatchObject({
+        kind: "ok",
+        cached: false,
+      });
     });
 
     it("is not cached when there is no entry", async () => {
