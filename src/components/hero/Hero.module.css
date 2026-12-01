@@ -54,8 +54,9 @@
   display: none;
 }
 
+/* Dimmed against the host, but still 4.5:1 on the bar (--ink-3 is only 3.8:1 there). */
 .scheme {
-  color: var(--ink-3);
+  color: var(--ink-2);
 }
 
 .route {
