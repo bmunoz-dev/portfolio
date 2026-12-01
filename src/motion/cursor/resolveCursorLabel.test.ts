@@ -42,6 +42,12 @@ describe("isWandZone", () => {
     expect(isWandZone(document.getElementById("out"))).toBe(false);
     expect(isWandZone(null)).toBe(false);
   });
+  it("is false over the request bar, not only its buttons", () => {
+    document.body.innerHTML =
+      '<section data-wand><div data-wand-skip><span id="verb">GET</span><span><b id="url">whoami</b></span></div></section>';
+    expect(isWandZone(document.getElementById("verb"))).toBe(false);
+    expect(isWandZone(document.getElementById("url"))).toBe(false);
+  });
   it("is false over links and anything with its own cursor label", () => {
     document.body.innerHTML = '<section data-wand><a href="/cv" id="a">cv</a><div data-cursor="open"><i id="i">x</i></div></section>';
     expect(isWandZone(document.getElementById("a"))).toBe(false);

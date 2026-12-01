@@ -72,7 +72,8 @@ export function RequestBar({ section, onSelect, status, lang, dict }: Props) {
 
   return (
     <>
-      <div className={s.req}>
+      {/* data-wand-skip: the site cursor comes back over the whole bar, not only over its tabs. */}
+      <div className={s.req} data-wand-skip>
         <span className={s.verb}>GET</span>
         <span className={s.url} aria-hidden="true">
           <span className={s.scheme}>{scheme}</span>

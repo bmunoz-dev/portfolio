@@ -74,6 +74,17 @@ describe("LumosWand", () => {
     const raf = vi.fn(() => 1);
     vi.stubGlobal("requestAnimationFrame", raf);
     vi.stubGlobal("cancelAnimationFrame", vi.fn());
+    // Like a browser: a ResizeObserver reports the observed size once, right after observe().
+    vi.stubGlobal(
+      "ResizeObserver",
+      class {
+        constructor(private cb: ResizeObserverCallback) {}
+        observe() {
+          this.cb([], this as unknown as ResizeObserver);
+        }
+        disconnect() {}
+      },
+    );
     render(<Stage />);
     expect(radius()).toBe(216);
     expect(raf).not.toHaveBeenCalled();
@@ -90,6 +101,21 @@ describe("LumosWand", () => {
     expect(radius()).toBeGreaterThan(1800);
     act(() => vi.advanceTimersByTime(1400));
     expect(radius()).toBe(216);
+  });
+
+  it("at maxima the flares grow in length, not in thickness", () => {
+    vi.useFakeTimers();
+    const { container } = render(<Stage />);
+    fireEvent.pointerDown(screen.getByText("surface"));
+    act(() => vi.advanceTimersByTime(700));
+    const scaleOf = (el: Element | null) => el?.parentElement?.getAttribute("transform") ?? "";
+    const [h, v] = [...container.querySelectorAll("rect[height='1.8'], rect[width='1.4']")];
+    const [sx, sy] = scaleOf(h).match(/scale\(([\d.]+) ([\d.]+)\)/)!.slice(1).map(Number);
+    expect(sx).toBeGreaterThan(3);
+    expect(sy).toBe(1);
+    const [vx, vy] = scaleOf(v).match(/scale\(([\d.]+) ([\d.]+)\)/)!.slice(1).map(Number);
+    expect(vx).toBe(1);
+    expect(vy).toBeGreaterThan(3);
   });
 
   it("hides the wand and the revealed layer once the page scrolls", () => {

@@ -239,6 +239,25 @@
 
 /* ---------- Revealed layer (under the wand's light) ---------- */
 
+/* Registered and not inherited: the wand writes them every frame on .xray, and only .xray restyles. */
+@property --lumos-x {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+
+@property --lumos-y {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+
+@property --lumos-r {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+
 /* Covers the whole stage (the negative margins undo the hero's padding, the padding puts it back for the subgrid's
    items), above the headline and below the bar, tagline and foot. Its mask is the wand's light; with no light yet
    (no JS, or before the wand loads) the circle has no radius and nothing shows. */
