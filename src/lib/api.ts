@@ -1,9 +1,10 @@
 import type * as z from "zod/mini";
 import type { Locale } from "../i18n/config";
 import {
-  type Activity,
-  activitySchema,
   type ProfileSectionResponse,
+  type ProjectActivity,
+  type ProjectStats,
+  projectActivitySchema,
   profileSectionSchema,
   type SystemStatus,
   systemStatusSchema,
@@ -11,7 +12,7 @@ import {
 import { apiUrl } from "./env";
 import type { ProfileSection } from "./profile-sections";
 
-export type { Activity, SystemStatus };
+export type { ProjectActivity, ProjectStats, SystemStatus };
 
 export type ContactBody = { name: string; email: string; message: string; website?: string };
 
@@ -95,7 +96,8 @@ async function fetchParsed<T>(
 
 export const getStatus = (): Promise<SystemStatus> => fetchParsed("/status", systemStatusSchema);
 
-export const getActivity = (): Promise<Activity> => fetchParsed("/activity", activitySchema);
+/** My commits per project for the About section; never carries a commit message. */
+export const getProjectActivity = (): Promise<ProjectActivity> => fetchParsed("/activity/projects", projectActivitySchema);
 
 export const profilePath = (section: ProfileSection, lang: Locale): string => `/profile/${section}?lang=${lang}`;
 
