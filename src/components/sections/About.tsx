@@ -1,16 +1,18 @@
 import Image from "next/image";
+import { ProjectsPanel } from "@/components/live/ProjectsPanel";
 import type { About as AboutContent } from "@/content/schemas";
-import { ActivityPanel } from "@/components/live/ActivityPanel";
+import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/get-dictionary";
 import s from "./About.module.css";
 import { SectionHeader, sectionClass } from "./SectionHeader";
 
-export function About({ about, dict }: { about: AboutContent; dict: Dictionary }) {
+export function About({ about, dict, lang }: { about: AboutContent; dict: Dictionary; lang: Locale }) {
+  const [lead, ...rest] = about.paragraphs;
   return (
     <section id="about" className={sectionClass} aria-labelledby="about-title" data-cursor="meet">
       <SectionHeader id="about-title" num="04" title="ABOUT" />
-      <div className={s.layout}>
-        <div className={about.photo ? `${s.text} ${s.withPhoto}` : s.text}>
+      <div className={s.intro}>
+        <div className={about.photo ? s.withPhoto : undefined}>
           {about.photo && (
             <figure className={s.photoCard}>
               <figcaption className={s.photoHead}>
@@ -20,17 +22,18 @@ export function About({ about, dict }: { about: AboutContent; dict: Dictionary }
               <Image className={s.photo} src={about.photo.src} alt={about.photo.alt} width={480} height={600} />
             </figure>
           )}
+          <p className={s.lead}>{lead}</p>
+        </div>
+        {rest.length > 0 && (
           <div className={s.paragraphs}>
-            {about.paragraphs.map((p, i) => (
-              <p key={i} className={i === 0 ? s.lead : undefined}>
-                {p}
-              </p>
+            {rest.map((p, i) => (
+              <p key={i}>{p}</p>
             ))}
           </div>
-        </div>
-        <div id="activity-slot" className={s.slot}>
-          <ActivityPanel dict={dict} />
-        </div>
+        )}
+      </div>
+      <div id="projects-slot">
+        <ProjectsPanel dict={dict} lang={lang} />
       </div>
     </section>
   );

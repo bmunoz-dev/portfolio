@@ -138,18 +138,23 @@
     "copyLabel": "Copy email address",
     "downloadCv": "Download PDF"
   },
-  "activity": {
-    "loading": "Loading activity…",
-    "offline": "ACTIVITY FEED OFFLINE",
+  "projects": {
+    "panelLabel": "GitHub activity per project",
+    "offline": "API OFFLINE",
     "cached": "CACHED",
-    "summary": "{total} contributions in the last 16 weeks",
-    "header": "contributions · last 16 weeks",
-    "panelLabel": "GitHub activity",
-    "statTotal": "CONTRIBUTIONS",
-    "statMax": "MAX / DAY",
-    "statStreak": "DAY STREAK",
-    "less": "LESS",
-    "more": "MORE"
+    "commits": "commits · 16 wk",
+    "active": "active",
+    "last": "last commit {ago}",
+    "linesIn": "Lines written in",
+    "areas": {
+      "code": "Code",
+      "tests": "Tests",
+      "docs": "Docs",
+      "styles": "Styles",
+      "config": "Config"
+    },
+    "testsRatio": "Test lines per line of code",
+    "link": "{commits} commits in the last 16 weeks. View the case"
   },
   "notFound": {
     "title": "Page not found",

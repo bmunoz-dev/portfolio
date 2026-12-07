@@ -1,7 +1,17 @@
-.layout {
+/* The first paragraph opens the section as a statement; the others sit beside it, the project cards below. */
+.intro {
   display: grid;
   grid-template-columns: 1fr;
-  gap: 2rem;
+  gap: 1.25rem;
+  margin-bottom: 2.5rem;
+}
+
+.lead {
+  margin: 0;
+  font-size: 1.5rem;
+  line-height: 1.3;
+  color: var(--ink);
+  max-width: 30ch;
 }
 
 .paragraphs p {
@@ -12,13 +22,8 @@
   max-width: 60ch;
 }
 
-/* The first paragraph opens the section as a statement, not as one more grey block. */
-.paragraphs .lead {
-  margin-bottom: 1.5rem;
-  font-size: 1.5rem;
-  line-height: 1.3;
-  color: var(--ink);
-  max-width: 30ch;
+.paragraphs p:last-child {
+  margin-bottom: 0;
 }
 
 /* Photo as a garment-tag card, like the SPEC and CONTACT cards. Only rendered when content has a photo. */
@@ -47,22 +52,19 @@
   filter: grayscale(1) contrast(1.1);
 }
 
-.slot:empty {
-  display: none;
-}
-
 @media (min-width: 1024px) {
-  .layout {
+  .intro {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     gap: calc(64 * var(--su));
-    align-items: stretch;
+    align-items: end;
+    margin-bottom: calc(48 * var(--su));
   }
 
   .withPhoto {
     display: grid;
-    grid-template-columns: calc(220 * var(--su)) minmax(0, 1fr);
-    gap: calc(32 * var(--su));
-    align-items: start;
+    grid-template-columns: calc(160 * var(--su)) minmax(0, 1fr);
+    gap: calc(28 * var(--su));
+    align-items: end;
   }
 
   .photoCard {
@@ -70,20 +72,14 @@
     max-width: none;
   }
 
-  .paragraphs p {
-    margin-bottom: calc(18 * var(--su));
-    font-size: calc(19 * var(--su));
-    max-width: 56ch;
-  }
-
-  .paragraphs .lead {
-    margin-bottom: calc(32 * var(--su));
+  .lead {
     font-size: calc(34 * var(--su));
     max-width: 26ch;
   }
 
-  /* The panel fills its column, so both columns share one bottom edge. */
-  .slot > * {
-    height: 100%;
+  .paragraphs p {
+    margin-bottom: calc(14 * var(--su));
+    font-size: calc(17 * var(--su));
+    max-width: 56ch;
   }
 }

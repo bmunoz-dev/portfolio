@@ -14,16 +14,30 @@ export const systemStatusSchema = z.object({
   }),
 });
 
-export const activitySchema = z.object({
-  username: z.string(),
-  totalContributions: z.number(),
-  days: z.array(z.object({ date: z.string(), count: z.number(), level: z.literal([0, 1, 2, 3, 4]) })),
+export const projectActivitySchema = z.object({
+  windowDays: z.number(),
+  projects: z.array(
+    z.object({
+      id: z.string(),
+      repo: z.string(),
+      commits: z.number(),
+      lastCommitAt: z.nullable(z.string()),
+      additions: z.number(),
+      deletions: z.number(),
+      days: z.array(z.object({ date: z.string(), count: z.number(), level: z.literal([0, 1, 2, 3, 4]) })),
+      types: z.object({ feat: z.number(), fix: z.number(), docs: z.number(), test: z.number(), other: z.number() }),
+      areas: z.object({ code: z.number(), tests: z.number(), docs: z.number(), styles: z.number(), config: z.number() }),
+      languages: z.array(z.object({ ext: z.string(), lines: z.number() })),
+      detailedCommits: z.number(),
+    }),
+  ),
   fetchedAt: z.string(),
   stale: z.boolean(),
 });
 
 export type SystemStatus = z.infer<typeof systemStatusSchema>;
-export type Activity = z.infer<typeof activitySchema>;
+export type ProjectActivity = z.infer<typeof projectActivitySchema>;
+export type ProjectStats = ProjectActivity["projects"][number];
 
 export const profileSectionSchema = z.object({
   section: z.enum(PROFILE_SECTIONS),

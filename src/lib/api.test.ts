@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { ApiError, fetchJson, getActivity, getProfileSection, getStatus, postContact } from "./api";
+import { ApiError, fetchJson, getProfileSection, getProjectActivity, getStatus, postContact } from "./api";
 
 afterEach(() => {
   vi.useRealTimers();
@@ -13,10 +13,23 @@ const validStatus = {
   timestamp: "2026-11-27T10:00:00.000Z",
   dependencies: { database: { status: "up", latencyMs: 3 }, github: { status: "unknown", lastSyncAt: null } },
 };
-const validActivity = {
-  username: "x",
-  totalContributions: 3,
-  days: [{ date: "2026-11-27", count: 3, level: 2 }],
+const validProjects = {
+  windowDays: 112,
+  projects: [
+    {
+      id: "anderp",
+      repo: "bmunoz-dev/andERP",
+      commits: 3,
+      lastCommitAt: "2026-11-27T10:00:00.000Z",
+      additions: 10,
+      deletions: 2,
+      days: [{ date: "2026-11-27", count: 3, level: 2 }],
+      types: { feat: 2, fix: 1, docs: 0, test: 0, other: 0 },
+      areas: { code: 8, tests: 2, docs: 0, styles: 0, config: 0 },
+      languages: [{ ext: "ts", lines: 10 }],
+      detailedCommits: 3,
+    },
+  ],
   fetchedAt: "2026-11-27T10:00:00.000Z",
   stale: false,
 };
@@ -67,7 +80,7 @@ describe("api client", () => {
 
   it("maps non-2xx to ApiError(status)", async () => {
     vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response("{}", { status: 503 })));
-    await expect(getActivity()).rejects.toMatchObject({ status: 503 });
+    await expect(getProjectActivity()).rejects.toMatchObject({ status: 503 });
   });
 
   it("returns parsed JSON and uses the base URL fallback", async () => {
@@ -91,21 +104,22 @@ describe("api client", () => {
 });
 
 describe("response validation", () => {
-  it("getActivity resolves a valid body", async () => {
-    vi.stubGlobal("fetch", ok(JSON.stringify(validActivity)));
-    await expect(getActivity()).resolves.toEqual(validActivity);
+  it("getProjectActivity resolves a valid body", async () => {
+    vi.stubGlobal("fetch", ok(JSON.stringify(validProjects)));
+    await expect(getProjectActivity()).resolves.toEqual(validProjects);
   });
 
-  it("getActivity rejects a 200 {} with ApiError('invalid')", async () => {
+  it("getProjectActivity rejects a 200 {} with ApiError('invalid')", async () => {
     vi.stubGlobal("fetch", ok("{}"));
-    const err = await getActivity().catch((e) => e);
+    const err = await getProjectActivity().catch((e) => e);
     expect(err).toBeInstanceOf(ApiError);
     expect(err.status).toBe("invalid");
   });
 
-  it("getActivity rejects a day with an out-of-range level", async () => {
-    vi.stubGlobal("fetch", ok(JSON.stringify({ ...validActivity, days: [{ date: "d", count: 1, level: 7 }] })));
-    await expect(getActivity()).rejects.toMatchObject({ status: "invalid" });
+  it("getProjectActivity rejects a day with an out-of-range level", async () => {
+    const bad = { ...validProjects.projects[0], days: [{ date: "d", count: 1, level: 7 }] };
+    vi.stubGlobal("fetch", ok(JSON.stringify({ ...validProjects, projects: [bad] })));
+    await expect(getProjectActivity()).rejects.toMatchObject({ status: "invalid" });
   });
 
   it("getStatus rejects an unknown status value", async () => {
@@ -122,7 +136,7 @@ describe("response validation", () => {
     vi.stubGlobal("fetch", ok(""));
     await expect(getStatus()).rejects.toMatchObject({ status: "invalid" });
     vi.stubGlobal("fetch", ok(""));
-    await expect(getActivity()).rejects.toMatchObject({ status: "invalid" });
+    await expect(getProjectActivity()).rejects.toMatchObject({ status: "invalid" });
   });
 
   it("rejects a 200 body that is not JSON", async () => {

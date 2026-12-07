@@ -138,18 +138,23 @@
     "copyLabel": "Copiar dirección de correo",
     "downloadCv": "Descargar PDF"
   },
-  "activity": {
-    "loading": "Cargando actividad…",
-    "offline": "FEED DE ACTIVIDAD SIN CONEXIÓN",
+  "projects": {
+    "panelLabel": "Actividad por proyecto en GitHub",
+    "offline": "SIN CONEXIÓN CON LA API",
     "cached": "EN CACHÉ",
-    "summary": "{total} contribuciones en las últimas 16 semanas",
-    "header": "contribuciones · últimas 16 semanas",
-    "panelLabel": "Actividad en GitHub",
-    "statTotal": "CONTRIBUCIONES",
-    "statMax": "MÁX / DÍA",
-    "statStreak": "DÍAS DE RACHA",
-    "less": "MENOS",
-    "more": "MÁS"
+    "commits": "commits · 16 sem",
+    "active": "activo",
+    "last": "último commit {ago}",
+    "linesIn": "Líneas escritas en",
+    "areas": {
+      "code": "Código",
+      "tests": "Tests",
+      "docs": "Docs",
+      "styles": "Estilos",
+      "config": "Config"
+    },
+    "testsRatio": "Tests por línea de código",
+    "link": "{commits} commits en las últimas 16 semanas. Ver el caso"
   },
   "notFound": {
     "title": "Página no encontrada",
