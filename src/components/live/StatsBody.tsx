@@ -7,6 +7,8 @@ import s from "./ProjectsPanel.module.css";
 
 const HEAT = ["#ffffff12", "#3a2d5c", "#5d43a3", "#8b5cf6", "#c9b2ff"];
 const AREA_COLOR = { code: "#9b6bff", tests: "#5fd39a", docs: "#6aa8ff", styles: "#ff9466", config: "#55555c" };
+/** The personal cards' 16 weeks. A calendar with fewer columns keeps their cell size instead of stretching. */
+const MIN_COLUMNS = 16;
 
 export type StatsBodyProps = {
   /** The commit count, or "—" while there is none. */
@@ -32,6 +34,7 @@ export function StatsBody({ big, label, status, additions, deletions, calendar, 
   const shares = areas ? areaShares(areas) : null;
   const langs = topLanguages(languages);
   const ratio = areas ? testsRatio(areas) : null;
+  const cols = Math.max(MIN_COLUMNS, Math.ceil(calendar.cells.length / calendar.rows));
   return (
     <div className={s.body} aria-hidden="true">
       <div className={s.top}>
@@ -51,7 +54,7 @@ export function StatsBody({ big, label, status, additions, deletions, calendar, 
             className={s.heat}
             data-mode={calendar.mode}
             data-offline={offline ? true : undefined}
-            style={{ "--rows": calendar.rows } as CSSProperties}
+            style={{ "--rows": calendar.rows, "--cols": cols } as CSSProperties}
           >
             {calendar.cells.map((c, i) =>
               c === null ? <i key={i} data-cell data-empty /> : <i key={i} data-cell style={{ background: HEAT[c] }} />,
