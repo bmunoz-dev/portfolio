@@ -1,0 +1,215 @@
+{
+  "generatedAt": "2026-12-08T16:12:13.689Z",
+  "groups": [
+    {
+      "id": "identity",
+      "repos": 3,
+      "prs": 19,
+      "commits": 53,
+      "additions": 13329,
+      "deletions": 2987,
+      "days": [
+        {
+          "date": "2026-08-13",
+          "count": 1
+        },
+        {
+          "date": "2026-08-14",
+          "count": 1
+        },
+        {
+          "date": "2026-09-14",
+          "count": 3
+        },
+        {
+          "date": "2026-09-16",
+          "count": 5
+        },
+        {
+          "date": "2026-09-24",
+          "count": 3
+        },
+        {
+          "date": "2026-09-25",
+          "count": 2
+        },
+        {
+          "date": "2026-09-28",
+          "count": 3
+        },
+        {
+          "date": "2026-10-02",
+          "count": 6
+        },
+        {
+          "date": "2026-10-05",
+          "count": 2
+        },
+        {
+          "date": "2026-10-06",
+          "count": 2
+        },
+        {
+          "date": "2026-10-08",
+          "count": 2
+        },
+        {
+          "date": "2026-10-09",
+          "count": 4
+        },
+        {
+          "date": "2026-10-13",
+          "count": 1
+        },
+        {
+          "date": "2026-10-14",
+          "count": 3
+        },
+        {
+          "date": "2026-10-30",
+          "count": 3
+        },
+        {
+          "date": "2026-11-02",
+          "count": 2
+        },
+        {
+          "date": "2026-11-05",
+          "count": 2
+        },
+        {
+          "date": "2026-11-11",
+          "count": 3
+        },
+        {
+          "date": "2026-11-12",
+          "count": 3
+        },
+        {
+          "date": "2026-11-13",
+          "count": 2
+        }
+      ],
+      "areas": {
+        "code": 4101,
+        "tests": 5102,
+        "docs": 1267,
+        "styles": 0,
+        "config": 2859
+      },
+      "languages": [
+        {
+          "ext": "ts",
+          "lines": 9146
+        },
+        {
+          "ext": "yml",
+          "lines": 2683
+        },
+        {
+          "ext": "md",
+          "lines": 1193
+        },
+        {
+          "ext": "sql",
+          "lines": 126
+        },
+        {
+          "ext": "json",
+          "lines": 29
+        },
+        {
+          "ext": "js",
+          "lines": 4
+        }
+      ]
+    },
+    {
+      "id": "erp",
+      "repos": 1,
+      "prs": 10,
+      "commits": 22,
+      "additions": 2256,
+      "deletions": 388,
+      "days": [
+        {
+          "date": "2026-09-18",
+          "count": 1
+        },
+        {
+          "date": "2026-09-28",
+          "count": 3
+        },
+        {
+          "date": "2026-10-02",
+          "count": 1
+        },
+        {
+          "date": "2026-10-07",
+          "count": 1
+        },
+        {
+          "date": "2026-10-08",
+          "count": 1
+        },
+        {
+          "date": "2026-10-09",
+          "count": 1
+        },
+        {
+          "date": "2026-10-13",
+          "count": 2
+        },
+        {
+          "date": "2026-10-15",
+          "count": 2
+        },
+        {
+          "date": "2026-10-20",
+          "count": 3
+        },
+        {
+          "date": "2026-10-22",
+          "count": 3
+        },
+        {
+          "date": "2026-10-27",
+          "count": 4
+        }
+      ],
+      "areas": {
+        "code": 1228,
+        "tests": 635,
+        "docs": 115,
+        "styles": 73,
+        "config": 205
+      },
+      "languages": [
+        {
+          "ext": "py",
+          "lines": 1249
+        },
+        {
+          "ext": "js",
+          "lines": 362
+        },
+        {
+          "ext": "xml",
+          "lines": 252
+        },
+        {
+          "ext": "yml",
+          "lines": 124
+        },
+        {
+          "ext": "md",
+          "lines": 115
+        },
+        {
+          "ext": "css",
+          "lines": 73
+        }
+      ]
+    }
+  ]
+}

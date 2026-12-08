@@ -124,7 +124,7 @@ Lee la lista de frentes y repos de `scripts/work-stats.local.json`, que está en
 
 Por cada repo de cada frente:
 
-1. Lista los PRs cuyo autor es `author`, en todos los estados (abiertos, fusionados y cerrados). Es la regla con que se contaron los 53 commits de Identidad y accesos y los 38 de ERP sobre Odoo el 2026-12-08 (sección 6.1).
+1. Lista los PRs cuyo autor es `author`, en todos los estados (abiertos, fusionados y cerrados). Ver las cifras de referencia en la sección 6.1.
 2. Por cada PR, lista sus commits y se queda con los de `author` (el login vinculado por GitHub) que no son merges (más de un padre). Los commits se identifican por sha y no se repiten dentro del frente, aunque aparezcan en varios PRs. Los squash merges de la rama principal no se cuentan: repiten el trabajo de los commits del PR.
 3. Pide los archivos de cada commit (REST, un pedido por commit) y los clasifica con las reglas de `portfolio-api/src/activity/projects/classify.ts`, copiadas al script. Diferencia: `.xml` cuenta como código y como lenguaje `xml`, porque en Odoo las vistas son XML.
 4. Agrega por frente: commits, PRs, líneas agregadas y borradas (solo de archivos que cuentan), commits por día, áreas (líneas agregadas) y lenguajes.
@@ -135,7 +135,7 @@ Escribe `content/work-stats.json` y muestra en la terminal un resumen por frente
 
 ### 6.1 Cifras de referencia
 
-El 2026-12-08, contando a mano con esta misma regla, salieron 53 commits en 19 PRs y 3 repos para Identidad y accesos, y 38 commits en 10 PRs y 1 repo para ERP sobre Odoo. La primera corrida del script debe dar esas cifras o un poco más si hubo commits nuevos. Si da menos, el script tiene un error.
+El 2026-12-08 la primera corrida del script dio 53 commits en 19 PRs y 3 repos para Identidad y accesos, y 22 commits en 10 PRs y 1 repo para ERP sobre Odoo. El conteo a mano previo daba 38 en ERP porque no descartaba los merges: 16 de esos commits son merges de sincronización con la rama de desarrollo, que el script deja fuera a propósito (paso 2). Una corrida posterior debe dar esas cifras o más.
 
 ### 6.2 La primera foto y el merge
 
