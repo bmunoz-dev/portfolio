@@ -51,12 +51,12 @@ export function Experience({ work, dict, lang }: { work: WorkView; dict: Diction
             <StatsBody
               big={String(stats.commits)}
               label={fill(e.commits, { prs: stats.prs })}
+              status={<span className={cards.k}>{fill(e.asOf, { date: asOf })}</span>}
               additions={stats.additions}
               deletions={stats.deletions}
               calendar={workCalendar(stats.days, range.from, range.to)}
               areas={stats.areas}
               languages={stats.languages}
-              foot={<span className={cards.k}>{fill(e.asOf, { date: asOf })}</span>}
               p={dict.projects}
             />
           </article>
