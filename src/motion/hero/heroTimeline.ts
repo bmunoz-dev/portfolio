@@ -10,6 +10,9 @@ import { getScatter, setScatter } from "./scatterStore";
  *   0.00–1.00  scatter 0 → 1 (the point cloud opens out to the edges and fades, see scatterStore).
  *   0.10–0.45  the prompt, tabs and brief fade out and drift up 24px.
  *   0.30–0.85  the headline rises 80px; from 0.55 it fades out.
+ * Over the first 0.6 of it the x-ray lens opens over the whole frame (XrayLens reads the scatter), so the hero ends
+ * as its own source: the revealed code drifts up 30vh across the whole timeline, and its wireframe headline rises
+ * and fades with the real one.
  */
 
 /** Every letter the headline renders, in reading order. The final dot is one of them (it carries `.char` too). */
@@ -24,6 +27,8 @@ export function getHeroGlyphs(root: HTMLElement): HTMLElement[] {
 export function buildHeroScatter(root: HTMLElement): gsap.core.Timeline {
   const title = root.querySelector<HTMLElement>("[data-hero-title]");
   const fade = [...root.querySelectorAll<HTMLElement>("[data-hero-fade]")];
+  const code = root.querySelector<HTMLElement>("[data-xray-code]");
+  const xhead = root.querySelector<HTMLElement>("[data-xray-head]");
   // Written through a setter, not an onUpdate callback: a ScrollTrigger refresh moves the timeline with callbacks
   // suppressed, and the store must follow it all the same.
   const proxy = {
@@ -41,9 +46,11 @@ export function buildHeroScatter(root: HTMLElement): gsap.core.Timeline {
   const tl = gsap.timeline({ defaults: { ease: "none" } });
   tl.fromTo(proxy, { scatter: 0 }, { scatter: 1, duration: 1 }, 0);
   if (fade.length) tl.fromTo(fade, { opacity: 1, y: 0 }, { opacity: 0, y: -24, duration: 0.35 }, 0.1);
-  if (title) {
-    tl.fromTo(title, { y: 0 }, { y: -80, duration: 0.55 }, 0.3).fromTo(title, { opacity: 1 }, { opacity: 0, duration: 0.3 }, 0.55);
+  for (const head of [title, xhead]) {
+    if (head) tl.fromTo(head, { y: 0 }, { y: -80, duration: 0.55 }, 0.3).fromTo(head, { opacity: 1 }, { opacity: 0, duration: 0.3 }, 0.55);
   }
+  // A function value, so a refresh (resize) re-measures the viewport.
+  if (code) tl.fromTo(code, { y: 0 }, { y: () => -0.3 * window.innerHeight, duration: 1 }, 0);
   return tl;
 }
 
