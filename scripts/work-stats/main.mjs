@@ -5,7 +5,7 @@
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { aggregateGroup, collectGroup, findDenied, nextLink } from "./lib.mjs";
+import { aggregateGroup, collectGroup, findDenied, nextLink, parseConfig, snapshotProblem } from "./lib.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
 const configFile = join(root, "scripts", "work-stats.local.json");
@@ -27,7 +27,12 @@ if (!existsSync(configFile)) {
       JSON.stringify({ author: "<login>", owner: "<org>", groups: { identity: ["<repo>", "<repo>"], erp: ["<repo>"] } }, null, 2),
   );
 }
-const config = JSON.parse(readFileSync(configFile, "utf8"));
+let config;
+try {
+  config = parseConfig(readFileSync(configFile, "utf8"));
+} catch (e) {
+  fail(e.message);
+}
 for (const id of GROUPS) {
   if (!Array.isArray(config.groups?.[id]) || config.groups[id].length === 0) fail(`work-stats.local.json: groups.${id} needs at least one repo`);
 }
@@ -59,6 +64,10 @@ try {
 } catch (e) {
   fail(`Nothing written: ${e.message}`);
 }
+
+const previous = existsSync(outFile) ? JSON.parse(readFileSync(outFile, "utf8")) : null;
+const problem = snapshotProblem(groups, previous);
+if (problem) fail(`Nothing written: ${problem}`);
 
 const out = { generatedAt: new Date().toISOString(), groups };
 const json = `${JSON.stringify(out, null, 2)}\n`;

@@ -150,3 +150,29 @@ export async function collectGroup(gh, owner, repos, author) {
   }
   return { repos: withPrs, prs, commits };
 }
+
+/** The local config; a syntax error is reported without the file's text, which holds the real names. */
+export function parseConfig(text) {
+  try {
+    return JSON.parse(text);
+  } catch {
+    throw new Error("work-stats.local.json is not valid JSON");
+  }
+}
+
+/**
+ * Why a new snapshot must not be written, or null. An area with no commits means a wrong author or token; fewer
+ * commits or PRs than the saved snapshot means the run lost something, since history only grows.
+ * @param {{ id: string, commits: number, prs: number }[]} groups
+ * @param {{ groups: { id: string, commits: number, prs: number }[] } | null} previous
+ */
+export function snapshotProblem(groups, previous) {
+  for (const g of groups) {
+    if (g.commits === 0) return `${g.id} has no commits: check the author login and the token`;
+    const before = previous?.groups.find((p) => p.id === g.id);
+    if (before && (g.commits < before.commits || g.prs < before.prs)) {
+      return `${g.id} has fewer commits or PRs than the saved snapshot (${g.commits}/${g.prs} < ${before.commits}/${before.prs})`;
+    }
+  }
+  return null;
+}
