@@ -20,7 +20,8 @@
     border-color 0.2s;
 }
 
-.card:hover {
+/* Only a card that opens something lifts; the work cards are static. */
+a.card:hover {
   transform: translateY(-2px);
   border-color: var(--ink-3);
 }

@@ -17,6 +17,9 @@ for (const lang of ["es", "en"]) {
     await expect(page.locator("[data-drop]").nth(2)).toContainText("DROP 03 · CASE STUDY");
     await expect(page.locator("[data-changelog] [data-changelog-entry]").first()).toBeVisible();
     await expect(page.locator("#about #projects-slot")).toBeAttached();
+    // The job block sits above the personal projects: one static card per area, never a link.
+    await expect(page.locator("#about #experience article")).toHaveCount(2);
+    await expect(page.locator("#about #experience a")).toHaveCount(0);
     await expect(page.locator("#contact #contact-form-slot")).toBeAttached();
   });
 }

@@ -156,6 +156,18 @@
     "testsRatio": "Tests por línea de código",
     "link": "{commits} commits en las últimas 16 semanas. Ver el caso"
   },
+  "experience": {
+    "present": "HOY",
+    "personal": "Proyectos personales",
+    "personalMeta": "Repos públicos · últimas 16 semanas",
+    "private": "Privado · {n} repos",
+    "privateOne": "Privado · 1 repo",
+    "commits": "commits · {prs} PRs",
+    "asOf": "Datos al {date}",
+    "label": "Trabajo en {company}",
+    "summary": "{commits} commits en {prs} pull requests, en {repos} repositorios privados. Datos al {date}.",
+    "summaryOne": "{commits} commits en {prs} pull requests, en un repositorio privado. Datos al {date}."
+  },
   "notFound": {
     "title": "Página no encontrada",
     "description": "Esta página no existe o todavía no sale.",
