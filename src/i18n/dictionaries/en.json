@@ -160,13 +160,33 @@
     "present": "PRESENT",
     "personal": "Personal projects",
     "personalMeta": "Public repos · last 16 weeks",
-    "private": "Private · {n} repos",
-    "privateOne": "Private · 1 repo",
-    "commits": "commits · {prs} PRs",
     "asOf": "Data as of {date}",
     "label": "Work at {company}",
-    "summary": "{commits} commits in {prs} pull requests, across {repos} private repositories. Data as of {date}.",
-    "summaryOne": "{commits} commits in {prs} pull requests, in one private repository. Data as of {date}."
+    "private": {
+      "one": "Private · 1 repo",
+      "other": "Private · {n} repos"
+    },
+    "commitWord": {
+      "one": "commit",
+      "other": "commits"
+    },
+    "prs": {
+      "one": "1 PR",
+      "other": "{n} PRs"
+    },
+    "summary": "{commits} in {prs}, {repos}. Data as of {date}.",
+    "summaryCommits": {
+      "one": "1 commit",
+      "other": "{n} commits"
+    },
+    "summaryPrs": {
+      "one": "1 pull request",
+      "other": "{n} pull requests"
+    },
+    "summaryRepos": {
+      "one": "in one private repository",
+      "other": "across {n} private repositories"
+    }
   },
   "notFound": {
     "title": "Page not found",
