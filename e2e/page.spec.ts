@@ -17,12 +17,32 @@ for (const lang of ["es", "en"]) {
     await expect(page.locator("[data-drop]").nth(2)).toContainText("DROP 03 · CASE STUDY");
     await expect(page.locator("[data-changelog] [data-changelog-entry]").first()).toBeVisible();
     await expect(page.locator("#about #projects-slot")).toBeAttached();
-    // The job block sits above the personal projects: one static card per area, never a link.
-    await expect(page.locator("#about #experience article")).toHaveCount(2);
+    // The job block sits above the personal projects: one row per area, never a link; only the first row is open.
+    await expect(page.locator("#about #experience [data-group]")).toHaveCount(2);
+    await expect(page.locator("#about [data-open]")).toHaveCount(1);
+    await expect(page.locator("#about [data-group]").first()).toHaveAttribute("data-open", "");
     await expect(page.locator("#about #experience a")).toHaveCount(0);
     await expect(page.locator("#contact #contact-form-slot")).toBeAttached();
   });
 }
+
+test("About opens one project row at a time", async ({ page }) => {
+  await page.goto("/en");
+  const about = page.locator("#about");
+  await expect(about.getByRole("heading", { level: 4 })).toHaveCount(6);
+  const nexus = about.getByRole("button", { name: "Nexus Soft" });
+  await nexus.scrollIntoViewIfNeeded();
+  // Clicking the row's line, not only its name, opens it: the button covers the whole head.
+  await page.locator('[data-project="nexus-soft"]').getByText("Multi-tenant software").click();
+  await expect(nexus).toHaveAttribute("aria-expanded", "true");
+  await expect(about.getByRole("button", { name: "Identity and access" })).toHaveAttribute("aria-expanded", "false");
+  await expect(page.locator("#about [data-open]")).toHaveCount(1);
+  await expect(about.getByRole("link", { name: "View the case: Nexus Soft" })).toBeVisible();
+  await nexus.click();
+  await expect(page.locator("#about [data-open]")).toHaveCount(0);
+  // A closed panel keeps its link out of reach.
+  await expect(about.getByRole("link", { name: "View the case: Nexus Soft" })).toHaveCount(0);
+});
 
 const NAV = {
   es: ["Trabajo", "Experiencia", "Sobre mí", "Contacto"],

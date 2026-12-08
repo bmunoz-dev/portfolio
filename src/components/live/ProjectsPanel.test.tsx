@@ -58,10 +58,13 @@ beforeEach(() => {
 });
 afterEach(() => vi.unstubAllGlobals());
 
+const IDS = ["nexus-soft", "anderp", "portfolio", "portfolio-api"];
 const card = (id: string) => document.querySelector(`[data-project="${id}"]`)!;
+/** The state line of a project's closed row. */
+const rowState = (id: string) => card(id).querySelector("[data-row-status]")!.textContent!.trim();
 
 describe("ProjectsPanel", () => {
-  it("renders the four cards with names and links before any data", () => {
+  it("renders the four rows with names, lines and links before any data, all closed", () => {
     render(<ProjectsPanel dict={en} lang="en" />);
     const links = screen.getAllByRole("link");
     expect(links.map((l) => l.getAttribute("href"))).toEqual([
@@ -72,7 +75,21 @@ describe("ProjectsPanel", () => {
     ]);
     expect(card("portfolio").textContent).toContain("Portfolio");
     expect(card("nexus-soft").textContent).toContain("—");
+    expect(card("anderp").textContent).toContain("A system to manage expenses, fees, service providers and credentials.");
     expect(document.querySelectorAll("[data-cell]")).toHaveLength(4 * 112);
+    expect(screen.getAllByRole("button").map((b) => b.getAttribute("aria-expanded"))).toEqual(["false", "false", "false", "false"]);
+  });
+
+  it("numbers the rows after the ones above them and draws one bar per week", async () => {
+    getProjectActivity.mockResolvedValue(data());
+    render(<ProjectsPanel dict={en} lang="en" offset={2} />);
+    await act(async () => observe!([{ isIntersecting: true }]));
+    expect([...document.querySelectorAll("[data-project]")].map((x) => x.textContent!.slice(0, 2))).toEqual(["03", "04", "05", "06"]);
+    const bars = card("nexus-soft").firstElementChild!.querySelectorAll("i");
+    expect(bars).toHaveLength(16);
+    // Only the first day has commits: the first week has a bar, the others sit flat.
+    expect(bars[0].hasAttribute("data-zero")).toBe(false);
+    expect([...bars].slice(1).every((b) => b.hasAttribute("data-zero"))).toBe(true);
   });
 
   it("does not fetch until scrolled into view, then fetches once and fills the cards", async () => {
@@ -90,9 +107,11 @@ describe("ProjectsPanel", () => {
     expect(nexus.textContent).toContain(".tsx38%");
     expect(nexus.textContent).not.toContain(".sql");
     expect(nexus.textContent).toContain("0.13");
-    expect(nexus.textContent).toContain("active");
-    expect(card("anderp").textContent).toMatch(/last commit \d+ days ago/);
-    expect(screen.getByRole("link", { name: "Nexus Soft 42 commits in the last 16 weeks. View the case" })).toBe(nexus);
+    // The state shows on the closed row, without opening it.
+    expect(rowState("nexus-soft")).toBe("active");
+    expect(rowState("anderp")).toMatch(/^last commit \d+ days ago$/);
+    expect(nexus.firstElementChild!.textContent).toContain("42 commits in the last 16 weeks.");
+    expect(screen.getByRole("link", { name: "View the case: Nexus Soft" })).toHaveAttribute("href", "/en/drops/nexus-soft");
     expect(screen.queryByText("CACHED")).toBeNull();
   });
 
@@ -101,21 +120,25 @@ describe("ProjectsPanel", () => {
     render(<ProjectsPanel dict={en} lang="en" />);
     await act(async () => observe!([{ isIntersecting: true }]));
     expect(card("anderp").textContent).toContain("—");
-    expect(screen.getByRole("link", { name: "andERP" })).toBe(card("anderp"));
+    expect(screen.getByRole("link", { name: "View the case: andERP" })).toHaveAttribute("href", "/en/drops/anderp");
+    expect(card("anderp").firstElementChild!.textContent).not.toContain("commits in the last");
   });
 
   it("shows CACHED when stale", async () => {
     getProjectActivity.mockResolvedValue(data(true));
     render(<ProjectsPanel dict={en} lang="en" />);
     await act(async () => observe!([{ isIntersecting: true }]));
+    // On the closed row, beside the commit's age: stale numbers never pass for live ones.
     expect(screen.getAllByText(en.projects.cached)).toHaveLength(4);
+    for (const id of IDS) expect(rowState(id)).toContain(en.projects.cached);
   });
 
   it("shows the offline note on error", async () => {
     getProjectActivity.mockRejectedValue(new ApiError(503));
     render(<ProjectsPanel dict={en} lang="en" />);
     await act(async () => observe!([{ isIntersecting: true }]));
-    expect(screen.getAllByText("API OFFLINE")).toHaveLength(4);
+    // Said on every closed row, not only over the calendar inside it.
+    for (const id of IDS) expect(rowState(id)).toBe("API OFFLINE");
   });
 
   it("re-fetches once when the backend recovers after a failed fetch", async () => {
@@ -160,7 +183,8 @@ describe("ProjectsPanel i18n", () => {
     render(<ProjectsPanel dict={es} lang="es" />);
     await act(async () => observe!([{ isIntersecting: true }]));
     expect(card("portfolio").textContent).toContain("Portafolio");
-    expect(card("portfolio").getAttribute("href")).toBe("/es/drops/portfolio");
+    expect(card("portfolio").querySelector("a")!.getAttribute("href")).toBe("/es/drops/portfolio");
+    expect(screen.getByRole("link", { name: "Ver el caso: Portafolio" })).toBeInTheDocument();
     expect(screen.getAllByText("EN CACHÉ")).toHaveLength(4);
     expect(card("anderp").textContent).toMatch(/último commit hace \d+ días/);
   });

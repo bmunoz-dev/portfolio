@@ -154,7 +154,8 @@
       "config": "Config"
     },
     "testsRatio": "Test lines per line of code",
-    "link": "{commits} commits in the last 16 weeks. View the case"
+    "summary": "{commits} commits in the last 16 weeks.",
+    "view": "View the case"
   },
   "experience": {
     "present": "PRESENT",

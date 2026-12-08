@@ -5,7 +5,9 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/get-dictionary";
 import { getProjectActivity, type ProjectActivity, type ProjectStats } from "@/lib/api";
-import { isActive, PROJECTS, type ProjectMeta, projectName, timeAgo } from "@/lib/projects";
+import { ProjectRow, rowLinkClass, rowTagClass } from "@/components/sections/ProjectRow";
+import { isActive, PROJECTS, type ProjectMeta, projectDescription, projectName, timeAgo } from "@/lib/projects";
+import { weekTotals } from "@/lib/work-period";
 import s from "./ProjectsPanel.module.css";
 import { StatsBody } from "./StatsBody";
 import { useSystemStatus } from "./StatusProvider";
@@ -14,8 +16,11 @@ const DAYS = 112;
 
 type View = { kind: "idle" } | { kind: "ready"; data: ProjectActivity } | { kind: "offline" };
 
-/** One card per project with its commits of the last 16 weeks. Fetches once the section scrolls into view. */
-export function ProjectsPanel({ dict, lang }: { dict: Dictionary; lang: Locale }) {
+/**
+ * One row per project with its commits of the last 16 weeks, numbered after the `offset` rows above it. Fetches once
+ * the section scrolls into view.
+ */
+export function ProjectsPanel({ dict, lang, offset = 0 }: { dict: Dictionary; lang: Locale; offset?: number }) {
   const ref = useRef<HTMLDivElement>(null);
   const [view, setView] = useState<View>({ kind: "idle" });
   const status = useSystemStatus();
@@ -76,10 +81,11 @@ export function ProjectsPanel({ dict, lang }: { dict: Dictionary; lang: Locale }
   // Read the clock only once data is here, so the server render and the first client render agree.
   const now = data ? new Date() : null;
   return (
-    <div ref={ref} className={s.cards} role="group" aria-label={dict.projects.panelLabel}>
-      {PROJECTS.map((meta) => (
+    <div ref={ref} role="group" aria-label={dict.projects.panelLabel}>
+      {PROJECTS.map((meta, i) => (
         <ProjectCard
           key={meta.id}
+          index={offset + i + 1}
           meta={meta}
           stats={data?.projects.find((p) => p.id === meta.id) ?? null}
           stale={data?.stale ?? false}
@@ -94,6 +100,7 @@ export function ProjectsPanel({ dict, lang }: { dict: Dictionary; lang: Locale }
 }
 
 type CardProps = {
+  index: number;
   meta: ProjectMeta;
   stats: ProjectStats | null;
   stale: boolean;
@@ -103,38 +110,54 @@ type CardProps = {
   lang: Locale;
 };
 
-// Same markup in every state (dashes until data arrives), so a card never changes height.
-function ProjectCard({ meta, stats, stale, offline, now, dict, lang }: CardProps) {
+// Same markup in every state (dashes until data arrives), so a row never changes height.
+function ProjectCard({ index, meta, stats, stale, offline, now, dict, lang }: CardProps) {
   const p = dict.projects;
   const name = projectName(meta, lang);
   const active = stats && now ? isActive(stats.lastCommitAt, now) : false;
-  const last = stats?.lastCommitAt && now ? p.last.replace("{ago}", timeAgo(stats.lastCommitAt, now, lang)) : " ";
-  // The link is named by its own text: the project name, then this summary for screen readers.
-  const summary = stats ? p.link.replace("{commits}", String(stats.commits)) : null;
+  const last = stats?.lastCommitAt && now ? p.last.replace("{ago}", timeAgo(stats.lastCommitAt, now, lang)) : " ";
+  const calendar = { mode: "day" as const, rows: 7, cells: Array.from({ length: DAYS }, (_, i) => stats?.days[i]?.level ?? 0) };
   return (
-    <Link className={s.card} href={`/${lang}/drops/${meta.drop}`} data-project={meta.id} data-cursor="viewDrop">
-      <p className={s.strip}>
-        <span>
-          {name}
-          {stale && stats && <b className={s.tag}>{p.cached}</b>}
-        </span>
-        <span className={s.repo} aria-hidden="true">
-          {meta.repo}
-        </span>
-      </p>
-      {summary && <span className={s.sr}>{summary}</span>}
+    <ProjectRow
+      data-project={meta.id}
+      id={`project-${meta.id}`}
+      index={index}
+      name={name}
+      description={projectDescription(meta, lang)}
+      status={
+        offline ? (
+          p.offline
+        ) : stats && now ? (
+          <>
+            {active ? <span className={s.live}>{p.active}</span> : last}
+            {stale && <b className={rowTagClass}>{p.cached}</b>}
+          </>
+        ) : (
+          "\u00a0"
+        )
+      }
+      count={stats ? String(stats.commits) : "—"}
+      weeks={weekTotals(calendar)}
+      spoken={stats ? p.summary.replace("{commits}", String(stats.commits)) : null}
+      where={meta.repo}
+      action={
+        <Link className={rowLinkClass} href={`/${lang}/drops/${meta.drop}`} data-cursor="viewDrop" aria-label={`${p.view}: ${name}`}>
+          {p.view} →
+        </Link>
+      }
+    >
       <StatsBody
         big={stats ? String(stats.commits) : "—"}
         label={p.commits}
         status={active ? <span className={s.live}>{p.active}</span> : <span className={s.k}>{last}</span>}
         additions={stats?.additions ?? null}
         deletions={stats?.deletions ?? null}
-        calendar={{ mode: "day", rows: 7, cells: Array.from({ length: DAYS }, (_, i) => stats?.days[i]?.level ?? 0) }}
+        calendar={calendar}
         offline={offline ? p.offline : undefined}
         areas={stats?.areas ?? null}
         languages={stats?.languages ?? []}
         p={p}
       />
-    </Link>
+    </ProjectRow>
   );
 }

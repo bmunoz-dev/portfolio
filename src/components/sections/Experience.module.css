@@ -41,30 +41,6 @@
   color: var(--ink-2);
 }
 
-/* The area's name heads its card; it keeps the strip's look. */
-.area {
-  margin: 0;
-  font: inherit;
-  letter-spacing: inherit;
-}
-
-/* What the area does, between the strip and the numbers. */
-.desc {
-  margin: 0;
-  padding: 1rem 1.25rem 0;
-  font-family: var(--font-text);
-  font-size: 0.875rem;
-  line-height: 1.5;
-  color: var(--ink-2);
-}
-
-/* Side by side, two lines for every description keep both cards' numbers on one line. */
-@media (min-width: 900px) {
-  .desc {
-    min-height: calc(2 * 1.5em + 1rem);
-  }
-}
-
 @media (min-width: 1024px) {
   .block {
     margin-bottom: calc(56 * var(--su));

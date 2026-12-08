@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { asOfLabel, level, periodLabel, periodRange, workCalendar } from "./work-period";
+import { asOfLabel, level, periodLabel, periodRange, weekTotals, workCalendar } from "./work-period";
 
 describe("periodLabel", () => {
   it("says the open period up to today", () => {
@@ -95,5 +95,20 @@ describe("workCalendar", () => {
   it("leaves out days outside the period", () => {
     const c = workCalendar([{ date: "2028-04-02", count: 9 }, { date: "2026-06-30", count: 9 }], "2026-07-01", "2028-03-31");
     expect(c.cells.every((x) => x === null || x === 0)).toBe(true);
+  });
+});
+
+describe("weekTotals", () => {
+  it("adds up the days of each week, blanks as nothing", () => {
+    const cells = [null, null, 1, 0, 2, 0, 0, 4, 4, 0, 0, 0, 0, 1] as const;
+    expect(weekTotals({ mode: "day", rows: 7, cells: [...cells] })).toEqual([3, 9]);
+  });
+
+  it("keeps a short last week", () => {
+    expect(weekTotals({ mode: "day", rows: 7, cells: [1, 1, 1, 1, 1, 1, 1, 2, 2] })).toEqual([7, 4]);
+  });
+
+  it("takes each week's own level when the calendar goes by week", () => {
+    expect(weekTotals({ mode: "week", rows: 5, cells: [1, 0, 4, 2, null, 3, 3, 0, 1, 1] })).toEqual([1, 0, 4, 2, 3, 3, 0, 1, 1]);
   });
 });

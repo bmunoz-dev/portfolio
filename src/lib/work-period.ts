@@ -87,3 +87,16 @@ function scale(raw: (number | null)[]): (Level | null)[] {
   const max = Math.max(0, ...raw.map((c) => c ?? 0));
   return raw.map((c) => (c === null ? null : level(c, max)));
 }
+
+/**
+ * One activity total per week of a calendar, oldest first: the levels of a week's seven days added up, or the week's
+ * own level when the calendar goes by week. Cells outside the period count as nothing.
+ */
+export function weekTotals(calendar: Calendar): number[] {
+  if (calendar.mode === "week") return calendar.cells.filter((c) => c !== null);
+  const weeks: number[] = [];
+  for (let i = 0; i < calendar.cells.length; i += 7) {
+    weeks.push(calendar.cells.slice(i, i + 7).reduce<number>((sum, c) => sum + (c ?? 0), 0));
+  }
+  return weeks;
+}
