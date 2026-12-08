@@ -8,6 +8,7 @@ import {
   findDenied,
   nextLink,
   parseConfig,
+  periodBounds,
   snapshotProblem,
 } from "./lib.mjs";
 
@@ -178,8 +179,8 @@ const routes: Record<string, unknown> = {
   "repos/org/r2/pulls?state=all&per_page=100": [{ number: 9, user: { login: "other" } }],
 };
 const fakeGh = async (path: string) => {
-  const files = /^repos\/org\/r1\/commits\/(\w+)$/.exec(path);
-  if (files) return { files: [{ filename: `src/${files[1]}.ts`, additions: 3, deletions: 1 }] };
+  const files = /^repos\/org\/r1\/commits\/(\w+)\?per_page=100&page=(\d+)$/.exec(path);
+  if (files) return { files: files[2] === "1" ? [{ filename: `src/${files[1]}.ts`, additions: 3, deletions: 1 }] : [] };
   if (path in routes) return routes[path];
   throw Object.assign(new Error(`unexpected ${path}`), { status: 500 });
 };
@@ -251,5 +252,80 @@ describe("snapshotProblem", () => {
     expect(snapshotProblem([g("identity", 53, 19), g("erp", 21, 10)], previous)).toMatch(/erp.*fewer/);
     expect(snapshotProblem([g("identity", 53, 18), g("erp", 22, 10)], previous)).toMatch(/identity.*fewer/);
     expect(snapshotProblem([g("identity", 60, 20), g("erp", 22, 10)], previous)).toBeNull();
+  });
+});
+
+describe("collectGroup, past GitHub's page sizes", () => {
+  const big = (n: number, from = 0) =>
+    Array.from({ length: n }, (_, i) => ({ filename: `src/f${from + i}.ts`, additions: 1, deletions: 0 }));
+
+  it("follows the pages of a commit's files", async () => {
+    const gh = async (path: string) => {
+      if (path.endsWith("pulls?state=all&per_page=100")) return [{ number: 1, user: { login: "me" }, created_at: "2026-10-01T00:00:00Z" }];
+      if (path.endsWith("pulls/1/commits?per_page=100")) return [pc("a", "me")];
+      if (path.endsWith("commits/a?per_page=100&page=1")) return { files: big(100) };
+      if (path.endsWith("commits/a?per_page=100&page=2")) return { files: big(100, 100) };
+      if (path.endsWith("commits/a?per_page=100&page=3")) return { files: big(30, 200) };
+      throw Object.assign(new Error(`unexpected ${path}`), { status: 500 });
+    };
+    const out = await collectGroup(gh, "org", ["r1"], "me");
+    expect(out.commits[0].files).toHaveLength(230);
+  });
+
+  it("warns, without the repo name, when a PR hits the 250 commits GitHub lists", async () => {
+    const gh = async (path: string) => {
+      if (path.endsWith("pulls?state=all&per_page=100")) return [{ number: 1, user: { login: "me" }, created_at: "2026-10-01T00:00:00Z" }];
+      if (path.endsWith("pulls/1/commits?per_page=100")) return Array.from({ length: 250 }, (_, i) => pc(`c${i}`, "me"));
+      if (path.includes("/commits/c")) return { files: [] };
+      throw Object.assign(new Error(`unexpected ${path}`), { status: 500 });
+    };
+    const out = await collectGroup(gh, "org", ["secret-repo"], "me");
+    expect(out.warnings).toHaveLength(1);
+    expect(out.warnings[0]).toMatch(/250/);
+    expect(out.warnings[0]).not.toContain("secret-repo");
+  });
+
+  it("names a rate limit as a rate limit, not as a hidden repo", async () => {
+    const gh = async () => {
+      throw Object.assign(new Error("Forbidden"), { status: 403, rateLimited: true });
+    };
+    await expect(collectGroup(gh, "org", ["r1"], "me")).rejects.toThrow(/rate limit/);
+  });
+
+  it("leaves out PRs opened after the period's end", async () => {
+    const gh = async (path: string) => {
+      if (path.endsWith("pulls?state=all&per_page=100"))
+        return [
+          { number: 1, user: { login: "me" }, created_at: "2028-03-31T23:00:00Z" },
+          { number: 2, user: { login: "me" }, created_at: "2028-04-02T15:00:00Z" },
+        ];
+      if (path.endsWith("pulls/1/commits?per_page=100")) return [pc("a", "me")];
+      if (path.includes("commits/a?")) return { files: [] };
+      throw Object.assign(new Error(`unexpected ${path}`), { status: 500 });
+    };
+    // 2028-03-31T23:00Z is still March 31 in Bogota; April 2 is past the end.
+    const out = await collectGroup(gh, "org", ["r1"], "me", { until: "2028-03-31" });
+    expect(out.prs).toBe(1);
+  });
+});
+
+describe("aggregateGroup within a period", () => {
+  it("counts only the commits whose Bogota day falls in the period", () => {
+    const c = (sha: string, at: string) => ({ sha, at, files: [{ path: "a.ts", additions: 1, deletions: 0 }] });
+    const g = aggregateGroup(
+      "erp",
+      { repos: 1, prs: 1, commits: [c("a", "2028-03-31T23:00:00Z"), c("b", "2028-04-01T15:00:00Z"), c("z", "2026-06-30T15:00:00Z")] },
+      { from: "2026-07-01", to: "2028-03-31" },
+    );
+    expect(g.commits).toBe(1);
+    expect(g.additions).toBe(1);
+    expect(g.days).toEqual([{ date: "2028-03-31", count: 1 }]);
+  });
+});
+
+describe("periodBounds", () => {
+  it("turns work.json's months into the days the snapshot counts", () => {
+    expect(periodBounds({ start: "2026-07", end: null })).toEqual({ from: "2026-07-01", to: null });
+    expect(periodBounds({ start: "2026-07", end: "2028-02" })).toEqual({ from: "2026-07-01", to: "2028-02-29" });
   });
 });
