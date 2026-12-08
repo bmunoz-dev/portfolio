@@ -88,4 +88,19 @@ describe("Experience", () => {
     expect(erp.textContent).not.toContain("NaN");
     expect(erp.textContent).toContain("—");
   });
+
+  it("keeps the cells as small as the personal cards' when the calendar goes by week", () => {
+    // Jul 2026 to Dec 2026 closed: 27 Monday columns, so one column per month.
+    render(<Experience work={view({ end: "2026-12" })} dict={es} lang="es" />);
+    const heat = screen.getAllByRole("article")[0].querySelector<HTMLElement>("[data-mode]");
+    expect(heat?.getAttribute("data-mode")).toBe("week");
+    // 6 months would stretch into 6 huge squares; the grid keeps room for 16 columns, like the personal cards.
+    expect(heat?.style.getPropertyValue("--cols")).toBe("16");
+  });
+
+  it("sizes a long calendar by its own columns", () => {
+    render(<Experience work={view({ end: "2028-12" })} dict={es} lang="es" />);
+    const heat = screen.getAllByRole("article")[0].querySelector<HTMLElement>("[data-mode]");
+    expect(heat?.style.getPropertyValue("--cols")).toBe("30");
+  });
 });
