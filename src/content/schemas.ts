@@ -98,3 +98,45 @@ export const heroContentSchema = z.object({
   }),
 });
 export type HeroContent = z.infer<typeof heroContentSchema>;
+
+const month = z.string().regex(/^\d{4}-(0[1-9]|1[0-2])$/, "expected YYYY-MM");
+
+/** content/<lang>/work.json: the text of the job block in About. The order of `groups` is the order of the cards. */
+export const workSchema = z.object({
+  company: z.string().min(1),
+  start: month,
+  end: month.nullable(),
+  summary: z.string().min(1),
+  groups: z
+    .array(z.object({ id: z.string().min(1), name: z.string().min(1), description: z.string().min(1) }))
+    .min(1),
+});
+export type Work = z.infer<typeof workSchema>;
+
+/**
+ * content/work-stats.json, written by `pnpm work-stats`. Strict on purpose: an unexpected key (a repo name, a sha)
+ * fails the build instead of reaching the public site.
+ */
+export const workGroupStatsSchema = z.strictObject({
+  id: z.string().min(1),
+  repos: z.number().int().nonnegative(),
+  prs: z.number().int().nonnegative(),
+  commits: z.number().int().nonnegative(),
+  additions: z.number().int().nonnegative(),
+  deletions: z.number().int().nonnegative(),
+  days: z.array(z.strictObject({ date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/), count: z.number().int().positive() })),
+  areas: z.strictObject({
+    code: z.number().nonnegative(),
+    tests: z.number().nonnegative(),
+    docs: z.number().nonnegative(),
+    styles: z.number().nonnegative(),
+    config: z.number().nonnegative(),
+  }),
+  languages: z.array(z.strictObject({ ext: z.string().min(1), lines: z.number().nonnegative() })).max(6),
+});
+export const workStatsSchema = z.strictObject({
+  generatedAt: z.iso.datetime(),
+  groups: z.array(workGroupStatsSchema),
+});
+export type WorkGroupStats = z.infer<typeof workGroupStatsSchema>;
+export type WorkStats = z.infer<typeof workStatsSchema>;

@@ -1,0 +1,10 @@
+{
+  "company": "Home Power Colombia",
+  "start": "2026-07",
+  "end": null,
+  "summary": "Sample text: a summary of the experience.",
+  "groups": [
+    { "id": "identity", "name": "Identity and access", "description": "Sample text: what the identity area does." },
+    { "id": "erp", "name": "ERP on Odoo", "description": "Sample text: what the ERP area does." }
+  ]
+}
