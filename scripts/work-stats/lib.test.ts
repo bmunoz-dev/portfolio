@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { aggregateGroup, bogotaDate, classifyFile, fileLanguage, findDenied } from "./lib.mjs";
+import { aggregateGroup, bogotaDate, classifyFile, collectGroup, fileLanguage, findDenied, nextLink } from "./lib.mjs";
 
 describe("classifyFile", () => {
   it.each([
@@ -135,5 +135,70 @@ describe("aggregateGroup", () => {
 describe("findDenied", () => {
   it("finds denied terms case-insensitively", () => {
     expect(findDenied("Hello ACME world", ["acme", "", "zeta"])).toEqual(["acme"]);
+  });
+});
+
+describe("nextLink", () => {
+  it("parses the next page", () => {
+    expect(
+      nextLink('<https://api.github.com/x?page=2>; rel="next", <https://api.github.com/x?page=5>; rel="last"'),
+    ).toBe("https://api.github.com/x?page=2");
+    expect(nextLink('<https://api.github.com/x?page=1>; rel="prev"')).toBeNull();
+    expect(nextLink(null)).toBeNull();
+  });
+});
+
+type Commit = { sha: string; author: { login: string } | null; parents: { sha: string }[]; commit: { author: { date: string } } };
+const pc = (sha: string, login: string | null, parents = 1): Commit => ({
+  sha,
+  author: login ? { login } : null,
+  parents: Array.from({ length: parents }, (_, i) => ({ sha: `${sha}p${i}` })),
+  commit: { author: { date: "2026-10-01T15:00:00Z" } },
+});
+
+const routes: Record<string, unknown> = {
+  "repos/org/r1/pulls?state=all&per_page=100": [
+    { number: 1, user: { login: "me" } },
+    { number: 2, user: { login: "me" } },
+    { number: 3, user: { login: "other" } },
+  ],
+  "repos/org/r1/pulls/1/commits?per_page=100": [pc("a", "me"), pc("m", "me", 2), pc("x", "other"), pc("n", null)],
+  "repos/org/r1/pulls/2/commits?per_page=100": [pc("a", "me"), pc("b", "me")],
+  "repos/org/r1/pulls/3/commits?per_page=100": [pc("z", "other")],
+  "repos/org/r2/pulls?state=all&per_page=100": [{ number: 9, user: { login: "other" } }],
+};
+const fakeGh = async (path: string) => {
+  const files = /^repos\/org\/r1\/commits\/(\w+)$/.exec(path);
+  if (files) return { files: [{ filename: `src/${files[1]}.ts`, additions: 3, deletions: 1 }] };
+  if (path in routes) return routes[path];
+  throw Object.assign(new Error(`unexpected ${path}`), { status: 500 });
+};
+
+describe("collectGroup", () => {
+  it("collects authored, non-merge commits once", async () => {
+    const out = await collectGroup(fakeGh, "org", ["r1", "r2"], "me");
+    expect(out.prs).toBe(2);
+    expect(out.repos).toBe(1);
+    expect(out.commits.map((c: { sha: string }) => c.sha).sort()).toEqual(["a", "b"]);
+    expect(out.commits[0]).toEqual({
+      sha: expect.any(String),
+      at: "2026-10-01T15:00:00Z",
+      files: [{ path: expect.stringMatching(/^src\/\w\.ts$/), additions: 3, deletions: 1 }],
+    });
+  });
+
+  it("matches the author login ignoring case", async () => {
+    const out = await collectGroup(fakeGh, "org", ["r1"], "ME");
+    expect(out.prs).toBe(2);
+  });
+
+  it.each([401, 403, 404])("fails loudly, without the repo name, when the token cannot see a repo (%s)", async (status) => {
+    const gh = async () => {
+      throw Object.assign(new Error("Not Found"), { status });
+    };
+    const err = await collectGroup(gh, "org", ["secret-repo"], "me").catch((e: Error) => e);
+    expect(err).toBeInstanceOf(Error);
+    expect((err as Error).message).toMatch(/not visible with this token/);
+    expect((err as Error).message).not.toContain("secret-repo");
   });
 });

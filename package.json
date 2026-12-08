@@ -12,7 +12,8 @@
     "test": "vitest run",
     "e2e": "playwright test",
     "typecheck": "tsc --noEmit",
-    "cv": "node scripts/build-cv.mjs"
+    "cv": "node scripts/build-cv.mjs",
+    "work-stats": "node scripts/work-stats/main.mjs"
   },
   "dependencies": {
     "gray-matter": "^4.0.3",

@@ -83,3 +83,70 @@ export function findDenied(text, terms) {
   const hay = text.toLowerCase();
   return terms.filter((t) => t.trim() !== "" && hay.includes(t.trim().toLowerCase()));
 }
+
+/** The `rel="next"` URL of a GitHub `Link` header, or null on the last page. */
+export function nextLink(header) {
+  if (!header) return null;
+  for (const part of header.split(",")) {
+    const m = /<([^>]+)>;\s*rel="next"/.exec(part);
+    if (m) return m[1];
+  }
+  return null;
+}
+
+/** Runs `fn` over `items`, at most `limit` at a time, keeping their order. */
+async function pool(items, limit, fn) {
+  const out = new Array(items.length);
+  let next = 0;
+  const worker = async () => {
+    while (next < items.length) {
+      const i = next++;
+      out[i] = await fn(items[i]);
+    }
+  };
+  await Promise.all(Array.from({ length: Math.min(limit, items.length) }, worker));
+  return out;
+}
+
+const HIDDEN = new Set([401, 403, 404]);
+
+/**
+ * My commits in one area: every PR I opened in `repos` (any state), the commits in them that GitHub links to my
+ * login and that are not merges, each sha once, with its files.
+ * `gh(path)` returns a listing with all its pages joined, or one object; it throws an Error with `status` on failure.
+ * Errors never carry the repo name, so it cannot reach a log.
+ */
+export async function collectGroup(gh, owner, repos, author) {
+  const me = author.toLowerCase();
+  const mine = (login) => typeof login === "string" && login.toLowerCase() === me;
+  const call = async (path) => {
+    try {
+      return await gh(path);
+    } catch (e) {
+      if (HIDDEN.has(e?.status)) throw new Error(`a repo is not visible with this token (${e.status}); use the company account's token`);
+      throw new Error(`GitHub request failed (${e?.status ?? "network"})`);
+    }
+  };
+
+  let prs = 0;
+  let withPrs = 0;
+  const commits = [];
+  for (const repo of repos) {
+    const pulls = (await call(`repos/${owner}/${repo}/pulls?state=all&per_page=100`)).filter((p) => mine(p.user?.login));
+    if (pulls.length === 0) continue;
+    withPrs++;
+    prs += pulls.length;
+    const seen = new Map();
+    for (const pr of pulls) {
+      for (const c of await call(`repos/${owner}/${repo}/pulls/${pr.number}/commits?per_page=100`)) {
+        if (mine(c.author?.login) && c.parents.length === 1 && !seen.has(c.sha)) seen.set(c.sha, c.commit.author.date);
+      }
+    }
+    const detailed = await pool([...seen], 4, async ([sha, at]) => {
+      const { files = [] } = await call(`repos/${owner}/${repo}/commits/${sha}`);
+      return { sha, at, files: files.map((f) => ({ path: f.filename, additions: f.additions, deletions: f.deletions })) };
+    });
+    commits.push(...detailed);
+  }
+  return { repos: withPrs, prs, commits };
+}
