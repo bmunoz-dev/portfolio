@@ -42,6 +42,8 @@ const view = ({ end = null, emptyErp = false }: { end?: string | null; emptyErp?
   ],
 });
 
+const rows = () => [...document.querySelectorAll<HTMLElement>("[data-group]")];
+
 describe("Experience", () => {
   it("titles the block with the company and the open period", () => {
     render(<Experience work={view()} dict={es} lang="es" />);
@@ -54,10 +56,9 @@ describe("Experience", () => {
     expect(screen.queryByText(/PRESENT/)).toBeNull();
   });
 
-  it("shows one article per area, in content order, never a link nor ACTIVO", () => {
+  it("shows one row per area, in content order, never a link nor ACTIVO", () => {
     render(<Experience work={view()} dict={es} lang="es" />);
-    const cards = screen.getAllByRole("article");
-    expect(cards.map((c) => c.getAttribute("data-group"))).toEqual(["identity", "erp"]);
+    expect(rows().map((r) => r.getAttribute("data-group"))).toEqual(["identity", "erp"]);
     expect(screen.queryAllByRole("link")).toHaveLength(0);
     expect(screen.queryByText(/activo/i)).toBeNull();
     expect(screen.getByText("Privado · 3 repos")).toBeInTheDocument();
@@ -65,6 +66,16 @@ describe("Experience", () => {
     expect(screen.getAllByText("commits · 19 PRs")).toHaveLength(2);
     expect(screen.getAllByText("Datos al 8 dic 2026")).toHaveLength(2);
     expect(screen.getByText("What Identidad y accesos does.")).toBeInTheDocument();
+  });
+
+  it("opens the first area on load and keeps the rest closed", () => {
+    render(<Experience work={view()} dict={es} lang="es" />);
+    expect(screen.getAllByRole("button").map((b) => b.getAttribute("aria-expanded"))).toEqual(["true", "false"]);
+    expect(rows().map((r) => r.hasAttribute("data-open"))).toEqual([true, false]);
+    // The closed row says what it is: its number, name, line, weeks and count.
+    const head = rows()[1].firstElementChild!;
+    expect(head.textContent).toMatch(/^02ERP sobre OdooWhat ERP sobre Odoo does\.53/);
+    expect(head.querySelectorAll("i")).toHaveLength(24);
   });
 
   it("tells screen readers the numbers of each card", () => {
@@ -76,7 +87,7 @@ describe("Experience", () => {
 
   it("draws the calendar of the whole period", () => {
     render(<Experience work={view()} dict={es} lang="es" />);
-    const heat = screen.getAllByRole("article")[0].querySelector("[data-mode]");
+    const heat = rows()[0].querySelector("[data-mode]");
     expect(heat?.getAttribute("data-mode")).toBe("day");
     // Jul 1 to Dec 8, 2026, from Monday Jun 29: two blanks and 161 days.
     expect(heat?.querySelectorAll("[data-cell]")).toHaveLength(163);
@@ -84,7 +95,7 @@ describe("Experience", () => {
 
   it("shows dashes, not NaN, for an area with no detail", () => {
     render(<Experience work={view({ emptyErp: true })} dict={es} lang="es" />);
-    const erp = screen.getAllByRole("article")[1];
+    const erp = rows()[1];
     expect(erp.textContent).not.toContain("NaN");
     expect(erp.textContent).toContain("—");
   });
@@ -92,7 +103,7 @@ describe("Experience", () => {
   it("keeps the cells as small as the personal cards' when the calendar goes by week", () => {
     // Jul 2026 to Dec 2026 closed: 27 Monday columns, so one column per month.
     render(<Experience work={view({ end: "2026-12" })} dict={es} lang="es" />);
-    const heat = screen.getAllByRole("article")[0].querySelector<HTMLElement>("[data-mode]");
+    const heat = rows()[0].querySelector<HTMLElement>("[data-mode]");
     expect(heat?.getAttribute("data-mode")).toBe("week");
     // 6 months would stretch into 6 huge squares; the grid keeps room for 16 columns, like the personal cards.
     expect(heat?.style.getPropertyValue("--cols")).toBe("16");
@@ -100,7 +111,7 @@ describe("Experience", () => {
 
   it("sizes a long calendar by its own columns", () => {
     render(<Experience work={view({ end: "2028-12" })} dict={es} lang="es" />);
-    const heat = screen.getAllByRole("article")[0].querySelector<HTMLElement>("[data-mode]");
+    const heat = rows()[0].querySelector<HTMLElement>("[data-mode]");
     expect(heat?.style.getPropertyValue("--cols")).toBe("30");
   });
 
@@ -120,9 +131,12 @@ describe("Experience", () => {
     expect(screen.getByText("53 commits in 19 pull requests, in one private repository. Data as of Dec 8, 2026.")).toBeInTheDocument();
   });
 
-  it("names each card by its area, as a heading under the block's", () => {
+  it("names each row by its area, as a heading under the block's", () => {
     render(<Experience work={view()} dict={es} lang="es" />);
     expect(screen.getAllByRole("heading", { level: 4 }).map((h) => h.textContent)).toEqual(["Identidad y accesos", "ERP sobre Odoo"]);
-    expect(screen.getByRole("article", { name: "ERP sobre Odoo" })).toHaveAttribute("data-group", "erp");
+    // Each heading holds the button that opens its row, named by the area alone.
+    const button = screen.getByRole("button", { name: "ERP sobre Odoo" });
+    expect(button.closest("h4")).toBe(screen.getByRole("heading", { level: 4, name: "ERP sobre Odoo" }));
+    expect(button.closest("[data-group]")).toHaveAttribute("data-group", "erp");
   });
 });

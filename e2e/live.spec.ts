@@ -80,7 +80,7 @@ test("project cards fill in with each project's commits", async ({ page }) => {
   await showProjects(page, "+1.2k");
   await expect(page.locator('#projects-slot [data-project="nexus-soft"]')).toContainText("123");
   await expect(page.locator("#projects-slot [data-cell]")).toHaveCount(4 * 112);
-  await expect(page.locator('#projects-slot [data-project="anderp"]')).toHaveAttribute("href", "/en/drops/anderp");
+  await expect(page.locator('#projects-slot [data-project="anderp"] a')).toHaveAttribute("href", "/en/drops/anderp");
 });
 
 test("project cards show an offline note on 503", async ({ page }) => {

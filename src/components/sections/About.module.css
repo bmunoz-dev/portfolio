@@ -1,4 +1,4 @@
-/* The first paragraph opens the section as a statement; the others sit beside it, the project cards below. */
+/* The first paragraph opens the section as a statement; the others sit beside it, the project rows below. */
 .intro {
   display: grid;
   grid-template-columns: 1fr;

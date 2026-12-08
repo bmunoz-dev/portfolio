@@ -3,8 +3,9 @@ import { StatsBody } from "@/components/live/StatsBody";
 import type { WorkView } from "@/content/work";
 import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/get-dictionary";
-import { asOfLabel, periodLabel, periodRange, workCalendar } from "@/lib/work-period";
+import { asOfLabel, periodLabel, periodRange, weekTotals, workCalendar } from "@/lib/work-period";
 import s from "./Experience.module.css";
+import { ProjectRow } from "./ProjectRow";
 
 const fill = (template: string, values: Record<string, string | number>) =>
   template.replace(/\{(\w+)\}/g, (_, k: string) => String(values[k] ?? `{${k}}`));
@@ -24,8 +25,8 @@ export function BlockHead({ title, meta }: { title: string; meta: string }) {
 }
 
 /**
- * The job block of About: the company and its period, one line on the work, and one card per area with the numbers
- * of the last snapshot. The cards are not links: there is no public case to open.
+ * The job block of About: the company and its period, one line on the work, and one row per area with the numbers
+ * of the last snapshot. The first area opens on load. Nothing links out: there is no public case to open.
  */
 export function Experience({ work, dict, lang }: { work: WorkView; dict: Dictionary; lang: Locale }) {
   const e = dict.experience;
@@ -36,37 +37,42 @@ export function Experience({ work, dict, lang }: { work: WorkView; dict: Diction
     <div id="experience" className={s.block} role="group" aria-label={fill(e.label, { company: work.company })}>
       <BlockHead title={work.company} meta={period} />
       <p className={s.summary}>{work.summary}</p>
-      <div className={cards.cards}>
-        {work.groups.map(({ id, name, description, stats }) => (
-          <article key={id} className={cards.card} data-group={id} aria-labelledby={`work-${id}`}>
-            <div className={cards.strip}>
-              <h4 id={`work-${id}`} className={s.area}>
-                {name}
-              </h4>
-              <span className={cards.repo}>{count(e.private, stats.repos, lang)}</span>
-            </div>
-            <p className={s.desc}>{description}</p>
-            <span className={cards.sr}>
-              {fill(e.summary, {
+      <div>
+        {work.groups.map(({ id, name, description, stats }, i) => {
+          const calendar = workCalendar(stats.days, range.from, range.to);
+          return (
+            <ProjectRow
+              key={id}
+              data-group={id}
+              index={i + 1}
+              id={`work-${id}`}
+              defaultOpen={i === 0}
+              name={name}
+              description={description}
+              count={String(stats.commits)}
+              weeks={weekTotals(calendar)}
+              spoken={fill(e.summary, {
                 commits: count(e.summaryCommits, stats.commits, lang),
                 prs: count(e.summaryPrs, stats.prs, lang),
                 repos: count(e.summaryRepos, stats.repos, lang),
                 date: asOf,
               })}
-            </span>
-            <StatsBody
-              big={String(stats.commits)}
-              label={`${count(e.commitWord, stats.commits, lang)} · ${count(e.prs, stats.prs, lang)}`}
-              status={<span className={cards.k}>{fill(e.asOf, { date: asOf })}</span>}
-              additions={stats.additions}
-              deletions={stats.deletions}
-              calendar={workCalendar(stats.days, range.from, range.to)}
-              areas={stats.areas}
-              languages={stats.languages}
-              p={dict.projects}
-            />
-          </article>
-        ))}
+              where={count(e.private, stats.repos, lang)}
+            >
+              <StatsBody
+                big={String(stats.commits)}
+                label={`${count(e.commitWord, stats.commits, lang)} · ${count(e.prs, stats.prs, lang)}`}
+                status={<span className={cards.k}>{fill(e.asOf, { date: asOf })}</span>}
+                additions={stats.additions}
+                deletions={stats.deletions}
+                calendar={calendar}
+                areas={stats.areas}
+                languages={stats.languages}
+                p={dict.projects}
+              />
+            </ProjectRow>
+          );
+        })}
       </div>
     </div>
   );
