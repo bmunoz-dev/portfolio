@@ -1,9 +1,11 @@
 import Image from "next/image";
 import { ProjectsPanel } from "@/components/live/ProjectsPanel";
+import { getWork } from "@/content/load";
 import type { About as AboutContent } from "@/content/schemas";
 import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/get-dictionary";
 import s from "./About.module.css";
+import { BlockHead, Experience } from "./Experience";
 import { SectionHeader, sectionClass } from "./SectionHeader";
 
 export function About({ about, dict, lang }: { about: AboutContent; dict: Dictionary; lang: Locale }) {
@@ -32,6 +34,8 @@ export function About({ about, dict, lang }: { about: AboutContent; dict: Dictio
           </div>
         )}
       </div>
+      <Experience work={getWork(lang)} dict={dict} lang={lang} />
+      <BlockHead title={dict.experience.personal} meta={dict.experience.personalMeta} />
       <div id="projects-slot">
         <ProjectsPanel dict={dict} lang={lang} />
       </div>

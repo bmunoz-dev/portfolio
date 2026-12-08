@@ -1,0 +1,91 @@
+import { render, screen } from "@testing-library/react";
+import { describe, expect, it } from "vitest";
+import type { WorkView } from "@/content/work";
+import en from "@/i18n/dictionaries/en.json";
+import es from "@/i18n/dictionaries/es.json";
+import { Experience } from "./Experience";
+
+const group = (id: string, name: string, repos: number, over: Partial<WorkView["groups"][number]["stats"]> = {}) => ({
+  id,
+  name,
+  description: `What ${name} does.`,
+  stats: {
+    id,
+    repos,
+    prs: 19,
+    commits: 53,
+    additions: 12_400,
+    deletions: 3_100,
+    days: [{ date: "2026-10-02", count: 5 }],
+    areas: { code: 600, tests: 300, docs: 50, styles: 0, config: 50 },
+    languages: [{ ext: "ts", lines: 900 }],
+    ...over,
+  },
+});
+
+const view = ({ end = null, emptyErp = false }: { end?: string | null; emptyErp?: boolean } = {}): WorkView => ({
+  company: "Home Power Colombia",
+  start: "2026-07",
+  end,
+  summary: "Backends and Odoo modules.",
+  generatedAt: "2026-12-08T15:00:00.000Z",
+  groups: [
+    group("identity", "Identidad y accesos", 3),
+    group(
+      "erp",
+      "ERP sobre Odoo",
+      1,
+      emptyErp
+        ? { commits: 0, prs: 0, additions: 0, deletions: 0, days: [], areas: { code: 0, tests: 0, docs: 0, styles: 0, config: 0 }, languages: [] }
+        : {},
+    ),
+  ],
+});
+
+describe("Experience", () => {
+  it("titles the block with the company and the open period", () => {
+    render(<Experience work={view()} dict={es} lang="es" />);
+    expect(screen.getByRole("heading", { level: 3, name: /home power colombia · jul 2026–hoy/i })).toBeInTheDocument();
+  });
+
+  it("closes the period when end is set", () => {
+    render(<Experience work={view({ end: "2028-03" })} dict={en} lang="en" />);
+    expect(screen.getByRole("heading", { level: 3, name: /JUL 2026–MAR 2028/ })).toBeInTheDocument();
+    expect(screen.queryByText(/PRESENT/)).toBeNull();
+  });
+
+  it("shows one article per area, in content order, never a link nor ACTIVO", () => {
+    render(<Experience work={view()} dict={es} lang="es" />);
+    const cards = screen.getAllByRole("article");
+    expect(cards.map((c) => c.getAttribute("data-group"))).toEqual(["identity", "erp"]);
+    expect(screen.queryAllByRole("link")).toHaveLength(0);
+    expect(screen.queryByText(/activo/i)).toBeNull();
+    expect(screen.getByText("Privado · 3 repos")).toBeInTheDocument();
+    expect(screen.getByText("Privado · 1 repo")).toBeInTheDocument();
+    expect(screen.getAllByText("commits · 19 PRs")).toHaveLength(2);
+    expect(screen.getAllByText("Datos al 8 dic 2026")).toHaveLength(2);
+    expect(screen.getByText("What Identidad y accesos does.")).toBeInTheDocument();
+  });
+
+  it("tells screen readers the numbers of each card", () => {
+    render(<Experience work={view()} dict={es} lang="es" />);
+    expect(
+      screen.getAllByText("53 commits en 19 pull requests, en 3 repositorios privados. Datos al 8 dic 2026.")[0],
+    ).toBeInTheDocument();
+  });
+
+  it("draws the calendar of the whole period", () => {
+    render(<Experience work={view()} dict={es} lang="es" />);
+    const heat = screen.getAllByRole("article")[0].querySelector("[data-mode]");
+    expect(heat?.getAttribute("data-mode")).toBe("day");
+    // Jul 1 to Dec 8, 2026, from Monday Jun 29: two blanks and 161 days.
+    expect(heat?.querySelectorAll("[data-cell]")).toHaveLength(163);
+  });
+
+  it("shows dashes, not NaN, for an area with no detail", () => {
+    render(<Experience work={view({ emptyErp: true })} dict={es} lang="es" />);
+    const erp = screen.getAllByRole("article")[1];
+    expect(erp.textContent).not.toContain("NaN");
+    expect(erp.textContent).toContain("—");
+  });
+});
