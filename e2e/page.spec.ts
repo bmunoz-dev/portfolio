@@ -32,8 +32,8 @@ test("About opens one project row at a time", async ({ page }) => {
   await expect(about.getByRole("heading", { level: 4 })).toHaveCount(6);
   const nexus = about.getByRole("button", { name: "Nexus Soft" });
   await nexus.scrollIntoViewIfNeeded();
-  // Clicking the row's line, not only its name, opens it: the button covers the whole head.
-  await page.locator('[data-project="nexus-soft"]').getByText("Multi-tenant software").click();
+  // Clicking the row's head, not only its name, opens it: the button covers the whole head.
+  await page.locator('[data-project="nexus-soft"] > :first-child').click({ position: { x: 400, y: 40 } });
   await expect(nexus).toHaveAttribute("aria-expanded", "true");
   await expect(about.getByRole("button", { name: "Identity and access" })).toHaveAttribute("aria-expanded", "false");
   await expect(page.locator("#about [data-open]")).toHaveCount(1);
