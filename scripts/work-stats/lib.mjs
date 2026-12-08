@@ -44,8 +44,10 @@ export const bogotaDate = (iso) => bogota.format(new Date(iso));
  * @param {{ repos: number, prs: number, commits: { sha: string, at: string, files: { path: string, additions: number, deletions: number }[] }[] }} input
  * @param {{ from?: string | null, to?: string | null }} [range] days as YYYY-MM-DD, both ends included
  */
-export function aggregateGroup(id, { repos, prs, commits: all }, range = {}) {
-  const inRange = (day) => (!range.from || day >= range.from) && (!range.to || day <= range.to);
+export function aggregateGroup(id, { repos, prs, commits: all }, range) {
+  const from = range?.from ?? null;
+  const to = range?.to ?? null;
+  const inRange = (day) => (!from || day >= from) && (!to || day <= to);
   const commits = all.filter((c) => inRange(bogotaDate(c.at)));
   const areas = Object.fromEntries(AREAS.map((a) => [a, 0]));
   const langs = new Map();
@@ -124,7 +126,8 @@ const FILES_PAGE = 100;
  * `rateLimited` when GitHub said so) on failure. With `until`, PRs opened after that Bogota day are left out.
  * Errors and warnings never carry the repo name, so it cannot reach a log.
  */
-export async function collectGroup(gh, owner, repos, author, { until = null } = {}) {
+export async function collectGroup(gh, owner, repos, author, options) {
+  const until = options?.until ?? null;
   const me = author.toLowerCase();
   const mine = (login) => typeof login === "string" && login.toLowerCase() === me;
   const call = async (path) => {
