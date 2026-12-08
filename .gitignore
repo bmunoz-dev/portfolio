@@ -19,6 +19,9 @@ next-env.d.ts
 # Locally installed agent skills (not part of the site)
 .agents/
 .claude/skills/
+# Local Claude Code files: launch config and personal settings
+.claude/launch.json
+.claude/settings.local.json
 skills-lock.json
 
 # Local work snapshot config and name guard (company names never enter the repo)
