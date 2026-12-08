@@ -51,6 +51,13 @@
   color: var(--ink-2);
 }
 
+/* Side by side, two lines for every description keep both cards' numbers on one line. */
+@media (min-width: 900px) {
+  .desc {
+    min-height: calc(2 * 1.5em + 1rem);
+  }
+}
+
 @media (min-width: 1024px) {
   .block {
     margin-bottom: calc(56 * var(--su));
