@@ -103,4 +103,26 @@ describe("Experience", () => {
     const heat = screen.getAllByRole("article")[0].querySelector<HTMLElement>("[data-mode]");
     expect(heat?.style.getPropertyValue("--cols")).toBe("30");
   });
+
+  it("speaks of one PR, one commit and one repo in the singular", () => {
+    const one = view();
+    one.groups[1].stats = { ...one.groups[1].stats, commits: 1, prs: 1, repos: 1 };
+    render(<Experience work={one} dict={es} lang="es" />);
+    expect(screen.getByText("commit · 1 PR")).toBeInTheDocument();
+    expect(screen.getByText("1 commit en 1 pull request, en un repositorio privado. Datos al 8 dic 2026.")).toBeInTheDocument();
+  });
+
+  it("speaks English plurals too", () => {
+    render(<Experience work={view()} dict={en} lang="en" />);
+    expect(screen.getAllByText("commits · 19 PRs")).toHaveLength(2);
+    expect(screen.getByText("Private · 3 repos")).toBeInTheDocument();
+    expect(screen.getByText("53 commits in 19 pull requests, across 3 private repositories. Data as of Dec 8, 2026.")).toBeInTheDocument();
+    expect(screen.getByText("53 commits in 19 pull requests, in one private repository. Data as of Dec 8, 2026.")).toBeInTheDocument();
+  });
+
+  it("names each card by its area, as a heading under the block's", () => {
+    render(<Experience work={view()} dict={es} lang="es" />);
+    expect(screen.getAllByRole("heading", { level: 4 }).map((h) => h.textContent)).toEqual(["Identidad y accesos", "ERP sobre Odoo"]);
+    expect(screen.getByRole("article", { name: "ERP sobre Odoo" })).toHaveAttribute("data-group", "erp");
+  });
 });

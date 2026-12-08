@@ -160,13 +160,33 @@
     "present": "HOY",
     "personal": "Proyectos personales",
     "personalMeta": "Repos públicos · últimas 16 semanas",
-    "private": "Privado · {n} repos",
-    "privateOne": "Privado · 1 repo",
-    "commits": "commits · {prs} PRs",
     "asOf": "Datos al {date}",
     "label": "Trabajo en {company}",
-    "summary": "{commits} commits en {prs} pull requests, en {repos} repositorios privados. Datos al {date}.",
-    "summaryOne": "{commits} commits en {prs} pull requests, en un repositorio privado. Datos al {date}."
+    "private": {
+      "one": "Privado · 1 repo",
+      "other": "Privado · {n} repos"
+    },
+    "commitWord": {
+      "one": "commit",
+      "other": "commits"
+    },
+    "prs": {
+      "one": "1 PR",
+      "other": "{n} PRs"
+    },
+    "summary": "{commits} en {prs}, {repos}. Datos al {date}.",
+    "summaryCommits": {
+      "one": "1 commit",
+      "other": "{n} commits"
+    },
+    "summaryPrs": {
+      "one": "1 pull request",
+      "other": "{n} pull requests"
+    },
+    "summaryRepos": {
+      "one": "en un repositorio privado",
+      "other": "en {n} repositorios privados"
+    }
   },
   "notFound": {
     "title": "Página no encontrada",
