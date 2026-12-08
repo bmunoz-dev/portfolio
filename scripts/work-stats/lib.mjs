@@ -39,10 +39,14 @@ export const bogotaDate = (iso) => bogota.format(new Date(iso));
 
 /**
  * One area's numbers for content/work-stats.json: counts and lines only, never a sha, message, path or repo name.
+ * With a `range`, only the commits whose Bogota day falls in it count, so the totals match the calendar.
  * @param {string} id
  * @param {{ repos: number, prs: number, commits: { sha: string, at: string, files: { path: string, additions: number, deletions: number }[] }[] }} input
+ * @param {{ from?: string | null, to?: string | null }} [range] days as YYYY-MM-DD, both ends included
  */
-export function aggregateGroup(id, { repos, prs, commits }) {
+export function aggregateGroup(id, { repos, prs, commits: all }, range = {}) {
+  const inRange = (day) => (!range.from || day >= range.from) && (!range.to || day <= range.to);
+  const commits = all.filter((c) => inRange(bogotaDate(c.at)));
   const areas = Object.fromEntries(AREAS.map((a) => [a, 0]));
   const langs = new Map();
   const days = new Map();
@@ -109,20 +113,25 @@ async function pool(items, limit, fn) {
 }
 
 const HIDDEN = new Set([401, 403, 404]);
+/** GitHub lists at most this many commits of one PR, even across pages. */
+const PR_COMMITS_CAP = 250;
+const FILES_PAGE = 100;
 
 /**
  * My commits in one area: every PR I opened in `repos` (any state), the commits in them that GitHub links to my
  * login and that are not merges, each sha once, with its files.
- * `gh(path)` returns a listing with all its pages joined, or one object; it throws an Error with `status` on failure.
- * Errors never carry the repo name, so it cannot reach a log.
+ * `gh(path)` returns a listing with all its pages joined, or one object; it throws an Error with `status` (and
+ * `rateLimited` when GitHub said so) on failure. With `until`, PRs opened after that Bogota day are left out.
+ * Errors and warnings never carry the repo name, so it cannot reach a log.
  */
-export async function collectGroup(gh, owner, repos, author) {
+export async function collectGroup(gh, owner, repos, author, { until = null } = {}) {
   const me = author.toLowerCase();
   const mine = (login) => typeof login === "string" && login.toLowerCase() === me;
   const call = async (path) => {
     try {
       return await gh(path);
     } catch (e) {
+      if (e?.rateLimited) throw new Error("GitHub rate limit reached; wait a few minutes and run it again");
       if (HIDDEN.has(e?.status)) throw new Error(`a repo is not visible with this token (${e.status}); use the company account's token`);
       throw new Error(`GitHub request failed (${e?.status ?? "network"})`);
     }
@@ -131,24 +140,35 @@ export async function collectGroup(gh, owner, repos, author) {
   let prs = 0;
   let withPrs = 0;
   const commits = [];
+  const warnings = [];
   for (const repo of repos) {
-    const pulls = (await call(`repos/${owner}/${repo}/pulls?state=all&per_page=100`)).filter((p) => mine(p.user?.login));
+    const pulls = (await call(`repos/${owner}/${repo}/pulls?state=all&per_page=100`)).filter(
+      (p) => mine(p.user?.login) && (!until || !p.created_at || bogotaDate(p.created_at) <= until),
+    );
     if (pulls.length === 0) continue;
     withPrs++;
     prs += pulls.length;
     const seen = new Map();
     for (const pr of pulls) {
-      for (const c of await call(`repos/${owner}/${repo}/pulls/${pr.number}/commits?per_page=100`)) {
+      const listed = await call(`repos/${owner}/${repo}/pulls/${pr.number}/commits?per_page=100`);
+      if (listed.length >= PR_COMMITS_CAP) warnings.push(`a PR lists ${PR_COMMITS_CAP} commits, GitHub's cap: later ones are not counted`);
+      for (const c of listed) {
         if (mine(c.author?.login) && c.parents.length === 1 && !seen.has(c.sha)) seen.set(c.sha, c.commit.author.date);
       }
     }
     const detailed = await pool([...seen], 4, async ([sha, at]) => {
-      const { files = [] } = await call(`repos/${owner}/${repo}/commits/${sha}`);
+      // A commit's files come in pages too; a full page means there may be another.
+      const files = [];
+      for (let page = 1; ; page++) {
+        const { files: part = [] } = await call(`repos/${owner}/${repo}/commits/${sha}?per_page=${FILES_PAGE}&page=${page}`);
+        files.push(...part);
+        if (part.length < FILES_PAGE) break;
+      }
       return { sha, at, files: files.map((f) => ({ path: f.filename, additions: f.additions, deletions: f.deletions })) };
     });
     commits.push(...detailed);
   }
-  return { repos: withPrs, prs, commits };
+  return { repos: withPrs, prs, commits, warnings };
 }
 
 /** The local config; a syntax error is reported without the file's text, which holds the real names. */
@@ -175,4 +195,12 @@ export function snapshotProblem(groups, previous) {
     }
   }
   return null;
+}
+
+/** The days a snapshot counts, from work.json's months: its first day, and the end month's last day or none. */
+export function periodBounds({ start, end }) {
+  const from = `${start}-01`;
+  if (!end) return { from, to: null };
+  const [y, m] = end.split("-").map(Number);
+  return { from, to: new Date(Date.UTC(y, m, 0)).toISOString().slice(0, 10) };
 }
