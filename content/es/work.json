@@ -1,0 +1,10 @@
+{
+  "company": "Home Power Colombia",
+  "start": "2026-07",
+  "end": null,
+  "summary": "Mantengo y amplío backends en NestJS y módulos sobre Odoo: rastreo cada bug hasta su causa, diseño lo que falta y lo entrego probado, por pull request.",
+  "groups": [
+    { "id": "identity", "name": "Identidad y accesos", "description": "Servicios de autenticación, autorización y gestión de usuarios que comparten las aplicaciones de la empresa." },
+    { "id": "erp", "name": "ERP sobre Odoo", "description": "Módulos a medida sobre Odoo para la operación de proyectos y ventas." }
+  ]
+}

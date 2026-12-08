@@ -1,0 +1,10 @@
+{
+  "company": "Home Power Colombia",
+  "start": "2026-07",
+  "end": null,
+  "summary": "Texto de ejemplo: resumen de la experiencia.",
+  "groups": [
+    { "id": "identity", "name": "Identidad y accesos", "description": "Texto de ejemplo: qué hace el frente de identidad." },
+    { "id": "billing", "name": "ERP sobre Odoo", "description": "Texto de ejemplo: qué hace el frente de ERP." }
+  ]
+}

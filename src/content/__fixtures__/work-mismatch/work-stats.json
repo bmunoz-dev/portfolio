@@ -1,0 +1,41 @@
+{
+  "generatedAt": "2026-12-08T15:00:00.000Z",
+  "groups": [
+    {
+      "id": "identity",
+      "repos": 3,
+      "prs": 20,
+      "commits": 40,
+      "additions": 4000,
+      "deletions": 1000,
+      "days": [
+        { "date": "2026-08-14", "count": 3 },
+        { "date": "2026-10-02", "count": 5 },
+        { "date": "2026-11-12", "count": 2 }
+      ],
+      "areas": { "code": 2400, "tests": 1200, "docs": 200, "styles": 0, "config": 200 },
+      "languages": [
+        { "ext": "ts", "lines": 3600 },
+        { "ext": "md", "lines": 200 },
+        { "ext": "yml", "lines": 200 }
+      ]
+    },
+    {
+      "id": "erp",
+      "repos": 1,
+      "prs": 10,
+      "commits": 30,
+      "additions": 3000,
+      "deletions": 600,
+      "days": [
+        { "date": "2026-10-07", "count": 4 },
+        { "date": "2026-10-20", "count": 6 }
+      ],
+      "areas": { "code": 2400, "tests": 300, "docs": 100, "styles": 0, "config": 200 },
+      "languages": [
+        { "ext": "py", "lines": 1800 },
+        { "ext": "xml", "lines": 900 }
+      ]
+    }
+  ]
+}
