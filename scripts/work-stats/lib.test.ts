@@ -1,5 +1,15 @@
 import { describe, expect, it } from "vitest";
-import { aggregateGroup, bogotaDate, classifyFile, collectGroup, fileLanguage, findDenied, nextLink } from "./lib.mjs";
+import {
+  aggregateGroup,
+  bogotaDate,
+  classifyFile,
+  collectGroup,
+  fileLanguage,
+  findDenied,
+  nextLink,
+  parseConfig,
+  snapshotProblem,
+} from "./lib.mjs";
 
 describe("classifyFile", () => {
   it.each([
@@ -200,5 +210,46 @@ describe("collectGroup", () => {
     expect(err).toBeInstanceOf(Error);
     expect((err as Error).message).toMatch(/not visible with this token/);
     expect((err as Error).message).not.toContain("secret-repo");
+  });
+});
+
+describe("parseConfig", () => {
+  it("reads a valid config", () => {
+    expect(parseConfig('{"author":"me","owner":"org","groups":{"identity":["a"],"erp":["b"]}}')).toEqual({
+      author: "me",
+      owner: "org",
+      groups: { identity: ["a"], erp: ["b"] },
+    });
+  });
+
+  it("never echoes the file when it is not valid JSON", () => {
+    const err = (() => {
+      try {
+        parseConfig('{"owner":"secret-org","groups":{"erp":["secret-repo",]}}');
+      } catch (e) {
+        return e as Error;
+      }
+    })();
+    expect(err?.message).toBe("work-stats.local.json is not valid JSON");
+    expect(String(err?.stack)).not.toContain("secret");
+  });
+});
+
+describe("snapshotProblem", () => {
+  const g = (id: string, commits: number, prs = 5) => ({ id, commits, prs });
+
+  it("accepts a first snapshot with commits in every area", () => {
+    expect(snapshotProblem([g("identity", 53), g("erp", 22)], null)).toBeNull();
+  });
+
+  it("refuses an area with no commits (a wrong author or token)", () => {
+    expect(snapshotProblem([g("identity", 53), g("erp", 0, 0)], null)).toMatch(/erp.*no commits/);
+  });
+
+  it("refuses fewer commits or PRs than the snapshot already saved", () => {
+    const previous = { groups: [g("identity", 53, 19), g("erp", 22, 10)] };
+    expect(snapshotProblem([g("identity", 53, 19), g("erp", 21, 10)], previous)).toMatch(/erp.*fewer/);
+    expect(snapshotProblem([g("identity", 53, 18), g("erp", 22, 10)], previous)).toMatch(/identity.*fewer/);
+    expect(snapshotProblem([g("identity", 60, 20), g("erp", 22, 10)], previous)).toBeNull();
   });
 });
