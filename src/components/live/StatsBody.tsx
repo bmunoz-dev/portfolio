@@ -15,7 +15,7 @@ export type StatsBodyProps = {
   big: string;
   /** What the count is: "commits · 16 sem", "commits · 19 PRs". */
   label: string;
-  /** Under the label: ACTIVO or the last commit; the work cards leave it out. */
+  /** Under the label: ACTIVO or the last commit on the live cards, the snapshot's date on the work cards. */
   status?: ReactNode;
   additions: number | null;
   deletions: number | null;
@@ -24,13 +24,11 @@ export type StatsBodyProps = {
   offline?: string;
   areas: ProjectStats["areas"] | null;
   languages: ProjectStats["languages"];
-  /** Extra line in the foot ("Datos al …" on the work cards). */
-  foot?: ReactNode;
   p: Dictionary["projects"];
 };
 
 /** The numbers of a card, under its strip: same markup for live and static cards, so they look the same. */
-export function StatsBody({ big, label, status, additions, deletions, calendar, offline, areas, languages, foot, p }: StatsBodyProps) {
+export function StatsBody({ big, label, status, additions, deletions, calendar, offline, areas, languages, p }: StatsBodyProps) {
   const shares = areas ? areaShares(areas) : null;
   const langs = topLanguages(languages);
   const ratio = areas ? testsRatio(areas) : null;
@@ -91,7 +89,6 @@ export function StatsBody({ big, label, status, additions, deletions, calendar, 
         <span className={s.k}>
           {p.testsRatio} <b className={s.ratio}>{ratio ?? "—"}</b>
         </span>
-        {foot}
       </div>
     </div>
   );
