@@ -33,8 +33,10 @@ const fallback = Object.fromEntries(
   PROFILE_SECTIONS.map((s): [ProfileSection, HeroSectionView] => [s, { headline: headlines[s], data: { section: s } }]),
 ) as Record<ProfileSection, HeroSectionView>;
 
+const xray = Object.fromEntries(PROFILE_SECTIONS.map((s) => [s, `// ${s}.controller.ts`])) as Record<ProfileSection, string>;
+
 const hero = (dict: Dictionary = dictEn, lang: Locale = "en") => (
-  <Hero profile={profileFixture} dict={dict} lang={lang} fallback={fallback} />
+  <Hero profile={profileFixture} dict={dict} lang={lang} fallback={fallback} xray={xray} />
 );
 
 // The hero asks the API on mount; keep that request pending so every test sees the local view.
@@ -208,7 +210,7 @@ describe("Hero", () => {
   it("shows whoami's prompt, facts from its response, the tagline and both buttons", () => {
     const data = { role: "Backend developer", city: "Medellín, CO", experience: "Home Power, since Jul 2026" };
     const local = { ...fallback, whoami: { headline: headlines.whoami, data } };
-    const { container } = render(<Hero profile={profileFixture} dict={dictEn} lang="en" fallback={local} />);
+    const { container } = render(<Hero profile={profileFixture} dict={dictEn} lang="en" fallback={local} xray={xray} />);
     expect(container.querySelector("[data-hero-prompt]")).toHaveTextContent(
       `${dictEn.hero.copy.whoami.qStrong} ${dictEn.hero.copy.whoami.q}`,
     );
@@ -228,7 +230,7 @@ describe("Hero", () => {
       ...fallback,
       availability: { headline: headlines.availability, data: { available: true, modes: ["on-site", "hybrid"], city: "Medellín" } },
     };
-    const { container } = render(<Hero profile={profileFixture} dict={dictEn} lang="en" fallback={local} />);
+    const { container } = render(<Hero profile={profileFixture} dict={dictEn} lang="en" fallback={local} xray={xray} />);
     fireEvent.click(screen.getByRole("tab", { name: "/availability" }));
     const copy = dictEn.hero.copy.availability;
     expect(container.querySelector("[data-hero-prompt]")).toHaveTextContent(copy.qStrong);
