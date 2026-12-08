@@ -14,7 +14,7 @@ export default defineConfig({
         test: {
           name: "node",
           environment: "node",
-          include: ["src/**/*.test.ts"],
+          include: ["src/**/*.test.ts", "scripts/**/*.test.ts"],
           // Only acts in files that opt into jsdom with the @vitest-environment docblock.
           setupFiles: ["./vitest.match-media.ts"],
         },
