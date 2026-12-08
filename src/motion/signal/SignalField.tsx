@@ -145,7 +145,9 @@ export function SignalField({ section, className }: Props) {
       canvas.height = Math.round(h * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       measuredAt = -Infinity;
-      if (reduced) draw();
+      // Setting the canvas size wipes it. With no animation loop running (before the spin starts, or under reduced
+      // motion) nothing would paint it again, so draw the frame now.
+      if (!raf) draw();
     };
 
     const draw = () => {
