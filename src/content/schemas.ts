@@ -47,17 +47,21 @@ export const aboutSchema = z.object({
 });
 export type About = z.infer<typeof aboutSchema>;
 
+const squash = (s: string) => s.replace(/\s+/g, "").toLowerCase();
+
 export const dropMetaSchema = z.object({
   slug: z.string().min(1),
   order: z.number(),
   status: z.enum(["coming-soon", "published"]),
   kind: z.enum(["case-study", "side-project"]),
   title: z.string().min(1),
+  /** How the name breaks into rows on its card, for a name that has no spaces to break at (andERP → and / ERP). */
+  rows: z.array(z.string().min(1)).min(1).optional(),
   summary: z.string().min(1),
   metric: z.object({ value: z.string().min(1), label: z.string().min(1) }).optional(),
   stack: z.array(z.string()).optional(),
   links: z.object({ repo: z.string().optional(), demo: z.string().optional() }).optional(),
-});
+}).refine((d) => !d.rows || squash(d.rows.join("")) === squash(d.title), { message: "rows must spell the title", path: ["rows"] });
 export type DropMeta = z.infer<typeof dropMetaSchema>;
 
 const heroLine = z.string().min(1).max(14);

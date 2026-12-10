@@ -5,9 +5,9 @@ import { DropCard, dropLabel } from "./DropCard";
 import s from "./Drops.module.css";
 import { SectionHeader } from "./SectionHeader";
 
-type Props = { drops: DropMeta[]; lang: Locale };
+type Props = { drops: DropMeta[]; lang: Locale; viewLabel: string };
 
-export function Drops({ drops, lang }: Props) {
+export function Drops({ drops, lang, viewLabel }: Props) {
   return (
     <DropsStack
       id="work"
@@ -20,7 +20,7 @@ export function Drops({ drops, lang }: Props) {
     >
       <div className={s.grid}>
         {drops.map((d, i) => (
-          <DropCard key={d.slug} drop={d} index={i} lang={lang} />
+          <DropCard key={d.slug} drop={d} index={i} lang={lang} viewLabel={viewLabel} />
         ))}
       </div>
     </DropsStack>

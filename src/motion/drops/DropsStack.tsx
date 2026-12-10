@@ -4,7 +4,7 @@ import { useLayoutEffect, useRef, type ComponentProps, type ReactNode } from "re
 import { gsap, ScrollTrigger } from "../gsap";
 import { useMotion } from "../MotionProvider";
 import { scrollToY } from "../SmoothScroll";
-import { buildDropsTimeline } from "./dropsTimeline";
+import { buildDropsTimeline, clearDropsState } from "./dropsTimeline";
 import st from "./DropsStack.module.css";
 
 type Props = ComponentProps<"section"> & { heading: ReactNode; count: number; labels: string[] };
@@ -84,6 +84,7 @@ export function DropsStack({ heading, count, labels, children, ...props }: Props
       root.removeEventListener("focusin", onFocus);
       document.removeEventListener("click", onWorkLink, true);
       ctx.revert();
+      clearDropsState(root);
     };
   }, [full, count, labels]);
 

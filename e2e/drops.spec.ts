@@ -150,3 +150,117 @@ test("the Work menu link lands on the first card even when clicked from below th
   await expect.poll(async () => Math.max(...(await progress(page))), { timeout: 5000 }).toBeLessThan(0.05);
   await expect(page.locator("[data-drops-current]")).toHaveText("01");
 });
+
+/**
+ * How much of its box each row of a card's name fills (row width / rows-box width), and whether any row runs past
+ * its card. Waits until DropTitle has measured the name.
+ */
+async function rowFill(page: Page, index: number) {
+  const card = page.locator("[data-drop]").nth(index);
+  await expect(card.locator("h3[data-fit]")).toHaveCount(1);
+  return card.evaluate((article) => {
+    const box = article.querySelector<HTMLElement>("[data-rows]")!.getBoundingClientRect();
+    const a = article.getBoundingClientRect();
+    const rows = [...article.querySelectorAll<HTMLElement>("[data-row]")].map((r) => r.getBoundingClientRect());
+    const wd = [...article.querySelectorAll<HTMLElement>("[data-row]")].map((r) => Number(r.style.getPropertyValue("--wd")));
+    return {
+      wd,
+      fill: rows.map((r) => r.width / box.width),
+      spills: rows.some((r) => r.right > a.right + 0.5 || r.left < a.left - 0.5 || r.top < box.top - 0.5),
+    };
+  });
+}
+
+/** Each row runs edge to edge, unless it is already as wide as Anybody goes (a short row when the height binds). */
+const expectFilled = ({ fill, spills, wd }: { fill: number[]; spills: boolean; wd: number[] }) => {
+  expect(spills).toBe(false);
+  fill.forEach((f, i) => {
+    expect(f).toBeLessThanOrEqual(1.001);
+    if (wd[i] < 150) expect(f).toBeGreaterThan(0.95);
+  });
+};
+
+test("the card on top sets its name edge to edge; the covered one is drawn in outline", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/es");
+  await expect(dropsPin(page)).toHaveCount(1);
+  await scrollIntoPin(page, 0.05);
+  expectFilled(await rowFill(page, 0));
+  await scrollIntoPin(page, 0.55);
+  const [c1, c2] = [page.locator("[data-drop]").nth(0), page.locator("[data-drop]").nth(1)];
+  await expect(c1).toHaveAttribute("data-covered", "");
+  await expect(c2).not.toHaveAttribute("data-covered");
+  expect(await c1.locator("[data-row]").first().evaluate((r) => getComputedStyle(r).color)).toBe("rgba(0, 0, 0, 0)");
+  expectFilled(await rowFill(page, 1));
+});
+
+test("the name is fitted again after the window is resized", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/es");
+  await expect(dropsPin(page)).toHaveCount(1);
+  await scrollIntoPin(page, 0.05);
+  await page.setViewportSize({ width: 1024, height: 768 });
+  await page.waitForTimeout(600);
+  await scrollIntoPin(page, 0.05);
+  expectFilled(await rowFill(page, 0));
+});
+
+test("on a phone every card's name fills its box, fully open @mobile", async ({ page }) => {
+  await page.goto("/es");
+  for (let i = 0; i < 3; i++) expectFilled(await rowFill(page, i));
+});
+
+test("with reduced motion every card's name fills its box, fully open @reduced", async ({ page }) => {
+  await page.goto("/es");
+  for (let i = 0; i < 3; i++) expectFilled(await rowFill(page, i));
+});
+
+test("shrinking the window mid-stack keeps every card inside the stage and every name inside its card", async ({ page }) => {
+  await page.setViewportSize({ width: 1300, height: 850 });
+  await page.goto("/es");
+  await expect(dropsPin(page)).toHaveCount(1);
+  await scrollIntoPin(page, 0.85); // the first two cards are covered (scaled down) during the resize
+  await page.setViewportSize({ width: 1000, height: 760 });
+  await page.waitForTimeout(1000);
+  const sizes = await page.locator("[data-drop]").evaluateAll((cards) =>
+    cards.map((c) => {
+      const box = c.querySelector<HTMLElement>("[data-rows]")!;
+      const rows = [...c.querySelectorAll<HTMLElement>("[data-row]")];
+      return { card: (c as HTMLElement).offsetWidth, box: box.clientWidth, widest: Math.max(...rows.map((r) => r.offsetWidth)) };
+    }),
+  );
+  for (const s of sizes) {
+    expect(s.card).toBeLessThanOrEqual(1000);
+    expect(s.widest).toBeLessThanOrEqual(s.box + 1);
+  }
+  // Back to the first card: now on top at full scale, its name still fits.
+  await scrollIntoPin(page, 0.05);
+  expectFilled(await rowFill(page, 0));
+});
+
+for (const width of [375, 1000]) {
+  test(`before it is measured (no JS) the name already fits its box at ${width}px`, async ({ browser }) => {
+    const context = await browser.newContext({ javaScriptEnabled: false, viewport: { width, height: 800 } });
+    const page = await context.newPage();
+    await page.goto("/es");
+    const over = await page.locator("[data-drop]").evaluateAll((cards) =>
+      cards.flatMap((c) => {
+        const box = c.querySelector<HTMLElement>("[data-rows]")!;
+        const rows = [...c.querySelectorAll<HTMLElement>("[data-row]")];
+        const tall = rows.reduce((h, r) => h + r.offsetHeight, 0);
+        return rows.filter((r) => r.offsetWidth > box.clientWidth + 1).length || tall > box.clientHeight + 1 ? [c.textContent] : [];
+      }),
+    );
+    expect(over).toEqual([]);
+    await context.close();
+  });
+}
+
+test("the keyboard ring on a drop card stands clear of the card's cobalt border", async ({ page }) => {
+  await page.goto("/es");
+  const link = page.locator("[data-drop] a").first();
+  for (let i = 0; i < 40 && !(await link.evaluate((a) => a === document.activeElement)); i++) await page.keyboard.press("Tab");
+  await expect(link).toBeFocused();
+  const offset = await link.evaluate((a) => parseFloat(getComputedStyle(a).outlineOffset));
+  expect(offset).toBeGreaterThanOrEqual(6);
+});
