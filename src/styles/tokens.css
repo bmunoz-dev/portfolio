@@ -5,8 +5,11 @@
   --ink-2: #9a9aa0;
   --ink-3: #6e6e76;
   --line: #3a3a40;
-  --acc: #9b6bff;
-  --acc-2: #c9b2ff;
+  /* Cobalt, in three strengths: --acc fills (white text on it, 8.4:1), --acc-line strokes, borders and the
+     focus ring (3.6:1 on --bg), --acc-2 text and hovers on dark (7.9:1). */
+  --acc: #1f3cc4;
+  --acc-line: #2f54ff;
+  --acc-2: #8b9dff;
 
   /* Surfaces and small-text greys from the approved hero mockup
      (greys lifted just enough to pass WCAG AA on dark surfaces). */
@@ -15,7 +18,7 @@
   --rule: #1f1f24;
   --ink-label: #80808a;
   --ink-foot: #7a7a82;
-  --focus-ring: 2px solid var(--acc);
+  --focus-ring: 2px solid var(--acc-line);
 
   --font-display: var(--font-anton), "Anton", Impact, sans-serif;
   --font-text: var(--font-inter), "Inter", system-ui, sans-serif;
@@ -26,14 +29,14 @@
   --su: 0.0625rem;
   /* Side gutter shared with the hero's scaled composition (28 mockup px). */
   --gutter: 16px;
-  /* Height of the fixed nav bar. Phones keep the nav in the page flow, so nothing has to clear it. */
-  --nav-h: 0px;
+  /* Room the fixed top-right controls (ES/EN and MENÚ, see Nav) take: anchors and sticky parts clear it. */
+  --nav-h: 64px;
 }
 
 @media (min-width: 768px) {
   :root {
     --gutter: max(28px, calc(100vw * 28 / 1100));
-    --nav-h: calc(60 * var(--su));
+    --nav-h: 76px;
   }
 }
 

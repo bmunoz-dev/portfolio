@@ -1,6 +1,7 @@
 import { expect, test } from "@playwright/test";
 import en from "@/i18n/dictionaries/en.json";
 import es from "@/i18n/dictionaries/es.json";
+import { menuLinks, openMenu } from "./menu";
 
 test("shows VIEW DROP over a published drop", async ({ page }) => {
   await page.goto("/en");
@@ -19,21 +20,20 @@ test("shows COMING SOON over a coming-soon drop @fixtures", async ({ page }) => 
   await expect(page.getByTestId("cursor")).toHaveText(en.cursor.comingSoon);
 });
 
-test("shows SCROLL over the hero and SEND over a route tab", async ({ page }) => {
+test("shows SCROLL over the hero and a verb over its buttons", async ({ page }) => {
   await page.goto("/en");
   const cursor = page.getByTestId("cursor");
   await expect(cursor).toHaveCount(1);
-  const tab = page.getByRole("tab", { name: "/stack" });
-  await tab.hover();
-  await expect(cursor).toHaveText(en.cursor.send);
+  const cv = page.getByRole("link", { name: en.hero.cv });
+  await cv.hover();
+  await expect(cursor).toHaveText(en.cursor.cv);
   await expect(cursor).toHaveCSS("opacity", "1");
-  // Over the headline the hero invites a scroll.
+  // Over the name the hero invites a scroll.
   await page.locator("h1").hover();
   await expect(cursor).toHaveText(en.cursor.scroll);
   await expect(cursor).toHaveCSS("opacity", "1");
-  await tab.hover();
-  await expect(cursor).toHaveText(en.cursor.send);
-  await expect(cursor).toHaveCSS("opacity", "1");
+  await page.getByRole("link", { name: en.hero.projects }).hover();
+  await expect(cursor).toHaveText(en.cursor.open);
 });
 
 test("keeps SCROLL over the pinned drops stack, outside the cards", async ({ page }) => {
@@ -86,12 +86,12 @@ test("the native pointer is never hidden while the custom cursor shows", async (
   await page.goto("/en");
   const cursor = page.getByTestId("cursor");
   await expect(cursor).toHaveCount(1);
-  const tab = page.getByRole("tab", { name: "/stack" });
-  await tab.hover();
-  await expect(cursor).toHaveText(en.cursor.send);
+  const cv = page.getByRole("link", { name: en.hero.cv });
+  await cv.hover();
+  await expect(cursor).toHaveText(en.cursor.cv);
   await expect(cursor).toHaveCSS("opacity", "1");
-  const overTab = await tab.evaluate((el) => [getComputedStyle(document.body).cursor, getComputedStyle(el).cursor]);
-  for (const c of overTab) expect(c).not.toBe("none");
+  const overCv = await cv.evaluate((el) => [getComputedStyle(document.body).cursor, getComputedStyle(el).cursor]);
+  for (const c of overCv) expect(c).not.toBe("none");
   // Over the hero the label reads SCROLL, and the native pointer stays.
   await page.mouse.move(300, 300);
   await expect(cursor).toHaveText(en.cursor.scroll);
@@ -136,4 +136,15 @@ test("native cursor stays over form fields", async ({ page }) => {
 test("no custom cursor on touch devices @mobile", async ({ page }) => {
   await page.goto("/en");
   await expect(page.getByTestId("cursor")).toHaveCount(0);
+});
+
+test("the label keeps a ground of its own over the menu's white words", async ({ page }) => {
+  await page.setViewportSize({ width: 1920, height: 1080 });
+  await page.goto("/en");
+  await openMenu(page);
+  await menuLinks(page).filter({ hasText: "Contact" }).hover();
+  const label = page.getByTestId("cursor").locator("span");
+  await expect(label).toHaveText("OPEN");
+  // Without a ground, the light label vanishes where it crosses a glyph ("OPEN" read as "EN").
+  expect(await label.evaluate((el) => getComputedStyle(el).backgroundColor)).toBe("rgb(10, 10, 12)");
 });

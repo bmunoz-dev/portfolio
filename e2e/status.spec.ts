@@ -28,7 +28,6 @@ test("shows ONLINE + ALL SYSTEMS NOMINAL", async ({ page }) => {
   await expect(page.locator("[data-status-foot]")).toHaveText("ALL SYSTEMS NOMINAL");
   await expect(page.locator("[data-status-foot]")).toHaveAttribute("data-state", "online");
   await expect(page.locator("[data-status-dot]")).toHaveAttribute("data-state", "online");
-  await expect(page.locator("[data-status-text]")).toHaveText("ONLINE");
 });
 
 test("shows PARTIAL OUTAGE when DEGRADED", async ({ page }) => {

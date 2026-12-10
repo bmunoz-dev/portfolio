@@ -1,76 +1,178 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test } from "@playwright/test";
+import { controlsBottom, goViaMenu, menuButton, menuLinks, menuPanel, openMenu } from "./menu";
 
-const banner = (page: Page) => page.getByRole("banner");
-const navLinks = (page: Page) => banner(page).getByRole("navigation").getByRole("list").first().getByRole("link");
+// ---------- Menu ----------
 
-// ---------- Nav ----------
-
-test("the nav stays fixed at the top after scrolling on desktop", async ({ page }) => {
+test("the menu controls stay at the top right after scrolling on desktop", async ({ page }) => {
   await page.setViewportSize({ width: 1920, height: 1080 });
   await page.goto("/en");
   await page.evaluate(() => window.scrollTo(0, 4000));
   await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(3000);
-  const box = (await banner(page).boundingBox())!;
-  expect(Math.abs(box.y)).toBeLessThan(1);
-  expect(box.width).toBe(1920);
-  await expect(banner(page)).toBeInViewport({ ratio: 1 });
-  expect(await banner(page).evaluate((el) => getComputedStyle(el).position)).toBe("fixed");
+  await expect(menuButton(page)).toBeInViewport({ ratio: 1 });
+  const box = (await menuButton(page).boundingBox())!;
+  expect(box.y).toBeLessThan(30);
+  expect(box.x + box.width).toBeGreaterThan(1920 - 80);
+  // ES/EN sit beside the button from 768px up.
+  await expect(page.locator("header").getByRole("link", { name: "ES", exact: true }).first()).toBeVisible();
 });
 
-test("the nav scrolls away with the page on phones @mobile", async ({ page }) => {
+test("the menu stays reachable on phones @mobile", async ({ page }) => {
   await page.goto("/en");
   await page.evaluate(() => window.scrollTo(0, 1500));
   await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(1000);
-  const box = (await banner(page).boundingBox())!;
-  expect(box.y + box.height).toBeLessThan(0);
+  await expect(menuButton(page)).toBeInViewport({ ratio: 1 });
+  await openMenu(page);
+  await expect(menuLinks(page)).toHaveCount(4);
+  // On phones the language links live in the panel.
+  await expect(menuPanel(page).getByRole("link", { name: "ES", exact: true })).toBeVisible();
 });
 
-test("the nav marks the section in view, and none over the hero", async ({ page }) => {
+test("MENÚ opens a panel with the section links; Escape closes it and returns focus", async ({ page }) => {
+  await page.goto("/es");
+  await expect(menuButton(page)).toHaveAttribute("aria-expanded", "false");
+  await expect(menuPanel(page)).toBeHidden();
+  await menuButton(page).click();
+  await expect(menuButton(page)).toHaveAttribute("aria-expanded", "true");
+  await expect(menuButton(page)).toContainText("Cerrar");
+  await expect(menuPanel(page)).toBeVisible();
+  await expect(menuLinks(page)).toHaveText(["Trabajo", "Experiencia", "Sobre mí", "Contacto"]);
+  await expect(menuLinks(page).first()).toBeFocused();
+  // The page behind is inert while the panel is open (main sits inside the page-transition wrapper).
+  const mainInert = () => page.locator("main").evaluate((el) => !!el.closest("[inert]"));
+  expect(await mainInert()).toBe(true);
+  await page.keyboard.press("Escape");
+  await expect(menuPanel(page)).toBeHidden();
+  await expect(menuButton(page)).toBeFocused();
+  expect(await mainInert()).toBe(false);
+});
+
+test("the menu marks the section in view, and none over the hero", async ({ page }) => {
   await page.goto("/en");
   await expect(page.locator("html")).toHaveClass(/lenis/);
-  await expect(banner(page).locator("a[aria-current='location']")).toHaveCount(0);
-  await page.locator('header nav a[href="#changelog"]').click();
-  const experience = navLinks(page).filter({ hasText: "Experience" });
-  await expect(experience).toHaveAttribute("aria-current", "location");
-  await expect(banner(page).locator("a[aria-current='location']")).toHaveCount(1);
-  expect(await experience.evaluate((el) => getComputedStyle(el).color)).toBe("rgb(237, 237, 240)");
-  expect(await navLinks(page).filter({ hasText: "About" }).evaluate((el) => getComputedStyle(el).color)).toBe(
-    "rgb(154, 154, 160)",
-  );
-
-  // Let Lenis finish the anchor scroll (it would carry on past a scroll issued mid-flight), then go back up.
-  const nav = (await banner(page).boundingBox())!;
+  await expect(menuPanel(page).locator("a[aria-current='location']")).toHaveCount(0);
+  await goViaMenu(page, "#changelog");
+  // Let the anchor scroll finish: opening the menu holds the page still wherever it is.
   await expect
-    .poll(() => page.locator("#changelog").evaluate((el) => Math.round(el.getBoundingClientRect().top)), { timeout: 5000 })
-    .toBe(Math.round(nav.y + nav.height));
+    .poll(async () => page.locator("#changelog").evaluate((el) => Math.round(el.getBoundingClientRect().top)), { timeout: 5000 })
+    .toBeLessThan(120);
+  await page.waitForTimeout(300);
+  await openMenu(page);
+  const experience = menuLinks(page).filter({ hasText: "Experience" });
+  await expect(experience).toHaveAttribute("aria-current", "location");
+  await expect(menuPanel(page).locator("a[aria-current='location']")).toHaveCount(1);
+  expect(await experience.evaluate((el) => getComputedStyle(el).color)).toBe("rgb(139, 157, 255)");
+  expect(await menuLinks(page).filter({ hasText: "About" }).evaluate((el) => getComputedStyle(el).color)).toBe(
+    "rgb(237, 237, 240)",
+  );
+  await page.keyboard.press("Escape");
   await page.evaluate(() => window.scrollTo(0, 0));
   await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
-  await expect(banner(page).locator("a[aria-current='location']")).toHaveCount(0);
+  await expect(menuPanel(page).locator("a[aria-current='location']")).toHaveCount(0);
 });
 
-test("section headings land below the fixed nav", async ({ page }) => {
+test("the menu poster shows a note per section and the live cloud", async ({ page }) => {
+  await page.setViewportSize({ width: 1920, height: 1080 });
+  await page.goto("/es");
+  await openMenu(page);
+  await expect(menuPanel(page).locator("canvas[data-stars]")).toBeVisible();
+  await expect(menuPanel(page)).toContainText("3 drops");
+  await expect(menuPanel(page)).toContainText("bayrol.dev@gmail.com");
+  await expect(page.locator("html")).toHaveAttribute("data-menu-open", "");
+  await page.keyboard.press("Escape");
+  await expect(page.locator("html")).not.toHaveAttribute("data-menu-open");
+  await expect(menuPanel(page).locator("canvas[data-stars]")).toHaveCount(0);
+});
+
+test("keyboard focus on a menu word outlines the others", async ({ page }) => {
+  await page.setViewportSize({ width: 1920, height: 1080 });
+  await page.goto("/es");
+  await openMenu(page);
+  await expect(menuLinks(page).first()).toBeFocused();
+  const color = (n: number) => menuLinks(page).nth(n).evaluate((el) => getComputedStyle(el).color);
+  // Opened with the mouse, the poster rests with every word solid, though the first link holds the focus.
+  await page.mouse.move(0, page.viewportSize()!.height - 1);
+  await page.waitForTimeout(300);
+  expect(await color(1)).toBe("rgb(237, 237, 240)");
+  await page.keyboard.press("Tab");
+  await expect(menuLinks(page).nth(1)).toBeFocused();
+  await expect.poll(() => color(0)).toBe("rgba(0, 0, 0, 0)");
+  expect(await color(1)).not.toBe("rgba(0, 0, 0, 0)");
+});
+
+test("the menu poster speaks English on /en", async ({ page }) => {
+  await page.goto("/en");
+  await openMenu(page);
+  await expect(menuPanel(page)).toContainText("who is behind the API");
+});
+
+for (const [width, height] of [
+  [1024, 768],
+  [1280, 720],
+  [800, 1100],
+]) {
+  test(`the menu notes clear the top controls and each other at ${width}x${height}`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    await page.goto("/es");
+    await openMenu(page);
+    await page.waitForTimeout(900); // the entrance
+    const boxes = await page.evaluate(() => {
+      const r = (el: Element) => el.getBoundingClientRect();
+      const visible = (el: Element) => getComputedStyle(el).display !== "none";
+      const bar = r(document.querySelector("[data-menu-button]")!.parentElement!);
+      const notes = [...document.querySelectorAll("[data-menu-panel] nav li > span")].map(r);
+      const blocks = [...document.querySelectorAll("[data-menu-panel] > p")].filter(visible).map(r);
+      return { bar, notes, blocks };
+    });
+    type B = { left: number; right: number; top: number; bottom: number };
+    const hit = (a: B, b: B) => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
+    for (const n of boxes.notes) {
+      expect(hit(n, boxes.bar)).toBe(false);
+      for (const b of boxes.blocks) expect(hit(n, b)).toBe(false);
+    }
+    // Wherever a note lands on the cloud, it keeps a solid ground (AA over the bright core).
+    const grounds = await menuPanel(page)
+      .locator("nav li > span")
+      .evaluateAll((els) => els.map((el) => getComputedStyle(el).backgroundColor));
+    for (const g of grounds) expect(g).toBe("rgb(10, 10, 12)");
+  });
+}
+
+test("the menu words fit the screen on phones @mobile", async ({ page }) => {
+  await page.goto("/es");
+  await openMenu(page);
+  const width = page.viewportSize()!.width;
+  for (const link of await menuLinks(page).all()) {
+    const box = (await link.boundingBox())!;
+    expect(box.x + box.width).toBeLessThanOrEqual(width);
+  }
+  // The vertical strip is in the markup but hidden on phones.
+  const strip = menuPanel(page).getByText("06°15′N", { exact: false });
+  await expect(strip).toHaveCount(1);
+  await expect(strip).toBeHidden();
+});
+
+test("section headings land below the menu controls", async ({ page }) => {
   await page.setViewportSize({ width: 1920, height: 1080 });
   await page.goto("/en");
   await expect(page.locator("html")).toHaveClass(/lenis/);
-  await page.locator('header nav a[href="#about"]').click();
-  const nav = (await banner(page).boundingBox())!;
+  await goViaMenu(page, "#about");
+  const bottom = await controlsBottom(page);
   await expect
     .poll(async () => (await page.getByRole("heading", { level: 2, name: "04 ABOUT" }).boundingBox())!.y, { timeout: 5000 })
-    .toBeGreaterThanOrEqual(nav.y + nav.height);
+    .toBeGreaterThanOrEqual(bottom);
   await expect(page.getByRole("heading", { level: 2, name: "04 ABOUT" })).toBeInViewport({ ratio: 1 });
 });
 
-test("the pinned drops heading clears the fixed nav", async ({ page }) => {
+test("the pinned drops heading clears the menu controls", async ({ page }) => {
   await page.setViewportSize({ width: 1920, height: 1080 });
   await page.goto("/en");
   await expect(page.locator(".pin-spacer:has([data-drops])")).toHaveCount(1);
-  await page.locator('header nav a[href="#work"]').click();
+  await goViaMenu(page, "#work");
   await expect
     .poll(async () => page.locator("#work").evaluate((el) => Math.abs(el.getBoundingClientRect().top)), { timeout: 5000 })
     .toBeLessThan(4);
-  const nav = (await banner(page).boundingBox())!;
   const heading = (await page.getByRole("heading", { level: 2, name: "01 DROPS" }).boundingBox())!;
-  expect(heading.y).toBeGreaterThan(nav.y + nav.height);
+  expect(heading.y).toBeGreaterThan(await controlsBottom(page));
 });
 
 // ---------- Footer ----------
@@ -114,21 +216,21 @@ for (const [lang, home] of [
   ["en", "Back to home"],
   ["es", "Volver al inicio"],
 ] as const) {
-  test(`${lang}: the 404 has the nav, the footer and the API-style error body`, async ({ page }) => {
+  test(`${lang}: the 404 has the menu, the footer and the API-style error body`, async ({ page }) => {
     const path = `/${lang}/drops/does-not-exist`;
     const r = await page.goto(path);
     expect(r?.status()).toBe(404);
-    await expect(banner(page)).toBeVisible();
+    await expect(menuButton(page)).toBeVisible();
     await expect(page.getByRole("contentinfo")).toBeAttached();
     await expect(page.getByRole("contentinfo").locator("[data-footer-mark]")).toHaveText("END.");
     // Off the home page the section links go back to the locale's home, and none is current.
-    expect(await navLinks(page).evaluateAll((els) => els.map((a) => a.getAttribute("href")))).toEqual([
+    expect(await menuLinks(page).evaluateAll((els) => els.map((a) => a.getAttribute("href")))).toEqual([
       `/${lang}#work`,
       `/${lang}#changelog`,
       `/${lang}#about`,
       `/${lang}#contact`,
     ]);
-    await expect(banner(page).locator("a[aria-current='location']")).toHaveCount(0);
+    await expect(menuPanel(page).locator("a[aria-current='location']")).toHaveCount(0);
     const json = page.locator("[data-error-json]");
     await expect(json).toContainText('"statusCode": 404');
     await expect(json).toContainText(`"path": "${path}"`);
@@ -143,31 +245,29 @@ for (const [lang, home] of [
 test("the 404 is a two-column composition on wide screens", async ({ page }) => {
   await page.setViewportSize({ width: 1920, height: 1080 });
   await page.goto("/en/drops/does-not-exist");
-  const nav = (await banner(page).boundingBox())!;
   const label = (await page.getByText("ERROR 404 · PAGE NOT FOUND").boundingBox())!;
   const card = (await page.locator("[data-error-card]").boundingBox())!;
-  expect(label.y).toBeGreaterThan(nav.y + nav.height);
+  expect(label.y).toBeGreaterThan(await controlsBottom(page));
   expect(card.x).toBeGreaterThan(label.x + 1920 * 0.3);
   expect(await page.locator("[data-error-code]").evaluate((el) => getComputedStyle(el).webkitTextStrokeColor)).toBe(
-    "rgb(155, 107, 255)",
+    "rgb(47, 84, 255)",
   );
 });
 
-test("an unknown path also gets the nav and footer", async ({ page }) => {
+test("an unknown path also gets the menu and footer", async ({ page }) => {
   const r = await page.goto("/en/nope");
   expect(r?.status()).toBe(404);
-  await expect(banner(page)).toBeVisible();
+  await expect(menuButton(page)).toBeVisible();
   await expect(page.locator("[data-error-json]")).toContainText('"path": "/en/nope"');
 });
 
 // ---------- Case study ----------
 
-test("case study: back link clears the nav and the spec card carries the drop's facts @fixtures", async ({ page }) => {
+test("case study: back link clears the menu controls and the spec card carries the drop's facts @fixtures", async ({ page }) => {
   await page.setViewportSize({ width: 1920, height: 1080 });
   await page.goto("/en/drops/fixture-drop");
-  const nav = (await banner(page).boundingBox())!;
   const back = (await page.getByRole("link", { name: /All drops/ }).boundingBox())!;
-  expect(back.y).toBeGreaterThanOrEqual(nav.y + nav.height);
+  expect(back.y).toBeGreaterThanOrEqual(await controlsBottom(page));
 
   const spec = page.locator("[data-spec-card]");
   await expect(spec).toContainText("DROP 04");
@@ -199,16 +299,15 @@ test("case study: the TOC lists the sections and follows the one in view @fixtur
   for (const name of ["Results", "Architecture"]) {
     await toc.getByRole("link", { name, exact: true }).click();
     const heading = page.getByRole("heading", { level: 2, name, exact: true });
-    const nav = (await banner(page).boundingBox())!;
+    const bottom = await controlsBottom(page);
     await expect
       .poll(async () => (await heading.boundingBox())!.y, { timeout: 5000 })
-      .toBeGreaterThanOrEqual(nav.y + nav.height);
+      .toBeGreaterThanOrEqual(bottom);
     await expect(heading).toBeInViewport({ ratio: 1 });
     await expect(toc.getByRole("link", { name, exact: true })).toHaveAttribute("aria-current", "location");
     await expect(toc.locator("[aria-current]")).toHaveCount(1);
   }
-  // The TOC stays on screen while reading (sticky), clear of the nav.
+  // The TOC stays on screen while reading (sticky), clear of the menu controls.
   const tocBox = (await toc.boundingBox())!;
-  const nav = (await banner(page).boundingBox())!;
-  expect(tocBox.y).toBeGreaterThanOrEqual(nav.y + nav.height);
+  expect(tocBox.y).toBeGreaterThanOrEqual(await controlsBottom(page));
 });

@@ -80,13 +80,13 @@ describe("Cursor", () => {
     expect(screen.getByTestId("cursor").textContent).toBe("");
   });
 
-  it("shows its label over a route tab in the hero", () => {
+  it("shows its label over a button in the hero", () => {
     render(
       <>
         <section data-hero>
           <p>stage</p>
           <button type="button" data-cursor="send">
-            /stack
+            Send
           </button>
         </section>
         <Cursor dict={en.cursor} />
@@ -94,7 +94,7 @@ describe("Cursor", () => {
     );
     fireEvent.mouseMove(screen.getByText("stage"), { clientX: 40, clientY: 50 });
     expect(screen.getByTestId("cursor").className).toMatch(/visible/);
-    fireEvent.mouseMove(screen.getByText("/stack"), { clientX: 60, clientY: 20 });
+    fireEvent.mouseMove(screen.getByText("Send"), { clientX: 60, clientY: 20 });
     expect(screen.getByTestId("cursor")).toHaveTextContent(en.cursor.send);
   });
 

@@ -8,7 +8,7 @@
   color: var(--ink-label);
 }
 
-/* The hero's END.: purple outline with the glow on the stroke (drop-shadow, never text-shadow), solid dot. */
+/* The END.: cobalt outline with the glow on the stroke (drop-shadow, never text-shadow), solid dot. */
 .mark {
   margin: 0 0 2rem;
   font-family: var(--font-display);
@@ -21,12 +21,12 @@
 
 .outline {
   color: transparent;
-  -webkit-text-stroke: 1.5px var(--acc);
-  filter: drop-shadow(0 0 10px #9b6bff66);
+  -webkit-text-stroke: 1.5px var(--acc-line);
+  filter: drop-shadow(0 0 10px #2f54ff66);
 }
 
 .dot {
-  color: var(--acc);
+  color: var(--acc-2);
 }
 
 .cols {

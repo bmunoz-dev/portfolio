@@ -1,62 +1,86 @@
-import { GlassesLogo } from "@/components/brand/GlassesLogo";
 import { StatusFoot } from "@/components/live/StatusFoot";
+import { StatusDot } from "@/components/live/StatusDot";
 import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/get-dictionary";
-import { StatusDot, StatusText } from "@/components/live/StatusDot";
+import type { MenuFacts } from "@/lib/menu-facts";
+import { StarField } from "@/motion/stars/StarField";
 import { LangSwitch } from "./LangSwitch";
 import { MedellinClock } from "./MedellinClock";
 import { NavLinks } from "./NavLinks";
 import s from "./Nav.module.css";
+import { SiteMenu } from "./SiteMenu";
 
-type Props = { lang: Locale; dict: Dictionary };
+type Props = { lang: Locale; dict: Dictionary; facts: MenuFacts };
+
+/** Medellín, for the poster's vertical strip. */
+const COORDS = "06°15′N 75°34′W";
+/** The year of the profile's collection ("EDICIÓN 2026"), as the poster signs it. */
+const YEAR = "MMXXVI";
 
 /**
- * The site header, rendered once by the locale layout for every page. From 768px up it is fixed to the top
- * (see --nav-h); on phones it stays in the page flow. From 1100px up it reads as a row of small labelled cells:
- * Currently, Based in (with Medellín's local time), Status and Navigation. The section links work from any page.
+ * The site header, rendered once by the locale layout for every page: fixed top-right controls (ES/EN and MENÚ).
+ * The menu opens as a poster (design/brutalismo/menu-direcciones.html, option B): the section words stacked over the
+ * hero's live point cloud, a note beside each word, loose mono blocks, a vertical strip and a status foot.
  */
-export function Nav({ lang, dict }: Props) {
-  const meta = dict.nav.meta;
+export function Nav({ lang, dict, facts }: Props) {
+  const nav = dict.nav;
+  const langSwitch = <LangSwitch lang={lang} label={dict.langSwitch.label} />;
   return (
     <header className={s.header}>
       <a className={s.skip} href="#main">
         {dict.skipLink}
       </a>
-      <nav className={s.nav} aria-label={dict.nav.label}>
-        <a className={s.logo} href={`/${lang}`} data-cursor="open">
-          <GlassesLogo />
-          <span>BM® STUDIO</span>
-        </a>
-        <p className={`${s.cell} ${s.currently}`}>
-          <span className={s.label}>{meta.currently}</span>
-          <span>{meta.currentlyValue}</span>
+      <SiteMenu
+        openLabel={nav.menu}
+        closeLabel={nav.close}
+        langSwitch={langSwitch}
+        whileOpen={<StarField frame="menu" className={s.cloud} />}
+      >
+        <nav className={s.menuNav} aria-label={nav.label}>
+          <NavLinks
+            lang={lang}
+            labels={nav}
+            notes={{
+              work: (
+                <>
+                  {facts.drops}
+                  {/* A line break on desktop, " · " in the one-line note on phones. */}
+                  <span className={s.br}> · </span>
+                  {facts.dropTitles.join(" · ")}
+                </>
+              ),
+              ...(facts.latest ? { changelog: facts.latest } : {}),
+              about: nav.poster.aboutNote,
+              contact: facts.email,
+            }}
+          />
+        </nav>
+        <p className={`${s.block} ${s.blockName}`}>
+          {facts.displayName}
+          <br />
+          {nav.meta.currentlyValue}
         </p>
-        <p className={`${s.cell} ${s.based}`}>
-          <span className={s.label}>{meta.basedIn}</span>
-          <span>
-            {meta.basedInValue} (<MedellinClock />)
-          </span>
+        <p className={`${s.block} ${s.blockData}`}>{nav.poster.dataFirst}</p>
+        <p className={`${s.block} ${s.blockUnseen}`}>{nav.poster.unseen}</p>
+        <p className={s.strip}>
+          <span>{nav.poster.place}</span>
+          <i aria-hidden="true" />
+          <span>{COORDS}</span>
+          <i aria-hidden="true" />
+          <span>{facts.collection}</span>
         </p>
-        <p className={`${s.cell} ${s.status}`}>
-          <span className={s.label}>{meta.status}</span>
+        <div className={s.foot}>
+          <span>{facts.displayName}</span>
           <span className={s.statusRow}>
             <StatusDot />
-            <span className={s.short}>
-              <StatusText labels={dict.status} />
-            </span>
-            <span className={s.long}>
-              <StatusFoot labels={dict.statusFoot} />
-            </span>
+            <StatusFoot labels={dict.statusFoot} />
+            <span aria-hidden="true">·</span>
+            <MedellinClock />
           </span>
-        </p>
-        <div className={`${s.cell} ${s.navCell}`}>
-          <span className={s.label}>{meta.navigation}</span>
-          <div className={s.navRow}>
-            <NavLinks lang={lang} labels={dict.nav} />
-            <LangSwitch lang={lang} label={dict.langSwitch.label} />
-          </div>
+          <span>{YEAR}</span>
         </div>
-      </nav>
+        <div className={s.panelLang}>{langSwitch}</div>
+      </SiteMenu>
     </header>
   );
 }

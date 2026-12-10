@@ -2,8 +2,9 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Footer } from "@/components/layout/Footer";
 import { Nav } from "@/components/layout/Nav";
+import { menuFacts } from "@/lib/menu-facts";
 import { StatusProvider } from "@/components/live/StatusProvider";
-import { getProfile } from "@/content/load";
+import { getChangelog, getDrops, getProfile } from "@/content/load";
 import { getDictionary } from "@/i18n/get-dictionary";
 import { Cursor } from "@/motion/cursor/Cursor";
 import { MotionProvider } from "@/motion/MotionProvider";
@@ -66,7 +67,17 @@ export default async function RootLayout({
           <SmoothScroll />
           <Cursor dict={dict.cursor} />
           <StatusProvider>
-            <Nav lang={lang} dict={dict} />
+            <Nav
+              lang={lang}
+              dict={dict}
+              facts={menuFacts({
+                drops: getDrops(lang),
+                changelog: getChangelog(lang),
+                profile: getProfile(lang),
+                dropForms: dict.nav.poster.drops,
+                lang,
+              })}
+            />
             {children}
             <Footer dict={dict} profile={getProfile(lang)} />
           </StatusProvider>

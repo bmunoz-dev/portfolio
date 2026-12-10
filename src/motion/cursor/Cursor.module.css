@@ -19,9 +19,9 @@
   align-items: center;
   justify-content: center;
   overflow: hidden;
-  border: 1.5px solid #9b6bff;
+  border: 1.5px solid #2f54ff;
   background: transparent;
-  filter: drop-shadow(0 0 6px #9b6bff66);
+  filter: drop-shadow(0 0 6px #2f54ff66);
   transition:
     width 0.2s ease,
     height 0.2s ease;
@@ -33,5 +33,8 @@
   font-size: 11px;
   line-height: 1;
   letter-spacing: 0.14em;
-  color: #c9b2ff;
+  color: #8b9dff;
+  /* A ground of its own: over light type (the menu's words) a bare label vanishes where it crosses a glyph. */
+  padding: 3px 4px;
+  background: var(--bg);
 }

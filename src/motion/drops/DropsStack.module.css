@@ -37,12 +37,12 @@
   line-height: 0.85;
 }
 
-/* Same treatment as the hero's END.: purple outline, glow on the stroke (never text-shadow). */
+/* Same treatment as the footer's END.: cobalt outline, glow on the stroke (never text-shadow). */
 .current {
   font-size: calc(200 * var(--su));
   color: transparent;
-  -webkit-text-stroke: 1.5px var(--acc);
-  filter: drop-shadow(0 0 10px #9b6bff66);
+  -webkit-text-stroke: 1.5px var(--acc-line);
+  filter: drop-shadow(0 0 10px #2f54ff66);
   font-variant-numeric: tabular-nums;
 }
 

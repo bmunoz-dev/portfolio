@@ -103,7 +103,7 @@ tbody:first-of-type .groupRow th {
 /* Real-world development glows in the accent; own projects are solid ink; training is an outline. */
 .markWork {
   background: var(--acc);
-  box-shadow: 0 0 0.75rem #9b6bff66;
+  box-shadow: 0 0 0.75rem #2f54ff66;
 }
 
 .markProjects {
@@ -173,6 +173,7 @@ tbody:first-of-type .groupRow th {
 
   .colWork {
     background: var(--acc) !important;
+    color: #fff !important;
   }
 
   .colTitle,
@@ -191,7 +192,7 @@ tbody:first-of-type .groupRow th {
   }
 
   .colWork .colNote {
-    color: #1d1030;
+    color: #c8d0ff;
   }
 
   .row {
@@ -215,7 +216,7 @@ tbody:first-of-type .groupRow th {
   }
 
   .cellWork {
-    background: #9b6bff0d;
+    background: #2f54ff0d;
   }
 
   .cellLabel {
@@ -275,7 +276,7 @@ tbody:first-of-type .groupRow th {
   }
 
   .markWork {
-    box-shadow: 0 0 calc(12 * var(--su)) #9b6bff66;
+    box-shadow: 0 0 calc(12 * var(--su)) #2f54ff66;
   }
 
   .dash {

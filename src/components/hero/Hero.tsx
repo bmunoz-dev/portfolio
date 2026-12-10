@@ -1,29 +1,41 @@
 import type { Profile } from "@/content/schemas";
-import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/get-dictionary";
-import type { HeroSectionView, ProfileSection } from "@/lib/profile-sections";
-import { HeroStage } from "./HeroStage";
+import { StarField } from "@/motion/stars/StarField";
+import s from "./Hero.module.css";
+import { HeroName } from "./HeroName";
 
-type Props = {
-  profile: Profile;
-  dict: Dictionary;
-  lang: Locale;
-  /** Local copy of every route, so the first paint (and a dead API) never waits on the network. */
-  fallback: Record<ProfileSection, HeroSectionView>;
-  /** The code revealed behind each route (content/xray). Accepted here; the x-ray lens that renders it is not wired yet. */
-  xray: Record<ProfileSection, string>;
-};
+type Props = { profile: Profile; dict: Dictionary };
 
-/** Server half of the hero: picks what the client stage needs from the profile. */
-export function Hero({ profile, dict, lang, fallback }: Props) {
+/**
+ * The hero (design/brutalismo/hero-ola.html): a field of particles behind three hairlines, the role line top left,
+ * one button on each edge and the name across the full width at the bottom. The name's letters stretch to a soft
+ * boundary between its two rows, which rises under the pointer only while it hovers.
+ */
+export function Hero({ profile, dict }: Props) {
+  const t = dict.hero;
   return (
-    <HeroStage
-      lang={lang}
-      dict={dict}
-      fullName={profile.fullName}
-      tagline={profile.tagline}
-      cvUrl={profile.cvUrl}
-      fallback={fallback}
-    />
+    <section className={s.hero} aria-labelledby="hero-title" data-hero>
+      <StarField className={s.stars} />
+      <span className={`${s.axis} ${s.a1}`} aria-hidden="true" />
+      <span className={`${s.axis} ${s.a2}`} aria-hidden="true" />
+      <span className={`${s.axis} ${s.a3}`} aria-hidden="true" />
+      <div className={s.inner}>
+        <p className={`${s.tag} ${s.fade}`} data-hero-tag>
+          {t.tag.role} · {t.tag.place} · <b>{t.tag.available}</b> {t.tag.mode}
+        </p>
+        <div className={`${s.cta} ${s.fade}`} data-hero-cta>
+          <a className={`${s.btn} ${s.primary}`} href="#work" data-cursor="open">
+            {t.projects} <span className={s.arr} aria-hidden="true">→</span>
+          </a>
+          <a className={s.btn} href={profile.cvUrl} data-cursor="cv" download>
+            {t.cv} <span className={s.arr} aria-hidden="true">↓</span>
+          </a>
+        </div>
+        <h1 id="hero-title" className={s.title}>
+          <span className="visually-hidden">{`${profile.fullName} — ${t.role}`}</span>
+          <HeroName name={profile.fullName} />
+        </h1>
+      </div>
+    </section>
   );
 }

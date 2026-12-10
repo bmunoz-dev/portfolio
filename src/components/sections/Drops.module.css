@@ -21,7 +21,7 @@
 }
 
 .card:first-child {
-  box-shadow: 5px 5px 0 var(--acc);
+  box-shadow: 5px 5px 0 var(--acc-line);
 }
 
 .card[data-status="coming-soon"],
@@ -64,7 +64,7 @@
 }
 
 .metric b {
-  color: var(--acc);
+  color: var(--acc-2);
   font-weight: 500;
 }
 

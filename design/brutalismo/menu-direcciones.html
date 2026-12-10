@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Menú · tres direcciones</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Anybody:wdth,wght@50..150,400..900&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0a0c; --ink: #ededf0; --ink-2: #9a9aa0; --label: #80808a; --line: #3a3a40;
+    --acc: #1f3cc4; --acc-2: #8b9dff;
+    --paper: #d6d3cb; --paper-ink: #121214;
+    --mono: "JetBrains Mono", ui-monospace, monospace;
+    --disp: "Anybody", "Arial Black", sans-serif;
+    --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #1a1a1d; color: var(--ink); font-family: var(--mono); }
+  a { color: inherit; text-decoration: none; }
+  .page { max-width: 1320px; margin: 0 auto; padding: 32px 20px 80px; }
+  .intro h1 { font: 500 15px var(--mono); text-transform: uppercase; letter-spacing: .04em; margin: 0 0 8px; }
+  .intro p { font: 400 13px/1.6 var(--mono); color: var(--ink-2); margin: 0 0 40px; max-width: 760px; }
+  .opt { margin-bottom: 64px; }
+  .opt-head { display: flex; justify-content: space-between; align-items: end; gap: 24px; margin-bottom: 12px; }
+  .opt-head h2 { font: 900 28px var(--disp); font-variation-settings: "wdth" 120; text-transform: uppercase; margin: 0; }
+  .opt-head p { font: 400 12.5px/1.6 var(--mono); color: var(--ink-2); margin: 4px 0 0; max-width: 820px; }
+  .pick { flex: none; font: 500 12px var(--mono); text-transform: uppercase; padding: 12px 16px; border: 1px solid var(--ink); background: transparent; color: var(--ink); cursor: pointer; }
+  .pick:hover, .opt.selected .pick { background: var(--ink); color: var(--bg); }
+
+  /* Each mockup is a 16:9 screen; everything inside is sized in cqw (1cqw = 1% of the screen width). */
+  .screen { position: relative; width: 100%; aspect-ratio: 16 / 9; overflow: hidden; background: var(--bg); container-type: inline-size; outline: 1px solid #2a2a2e; }
+  .grain::after { content: ""; position: absolute; inset: 0; background: var(--grain); opacity: .22; mix-blend-mode: overlay; pointer-events: none; z-index: 9; }
+  .bar { position: absolute; top: 1.2cqw; right: 1.6cqw; display: flex; gap: 1cqw; align-items: center; font: 500 .75cqw var(--mono); z-index: 5; }
+  .bar .lng { color: var(--ink-2); } .bar .lng b { color: var(--ink); text-decoration: underline; text-underline-offset: .3cqw; font-weight: 500; }
+  .bar .close { border: 1px solid currentColor; padding: .8cqw 1cqw; text-transform: uppercase; }
+  .mono { font-family: var(--mono); }
+  .lbl { color: var(--label); text-transform: uppercase; }
+
+  /* ---------------- A · CARTA ---------------- */
+  .a .grid { position: absolute; top: 4.6cqw; left: 1.6cqw; right: 1.6cqw; bottom: 4.4cqw; display: grid; gap: .5cqw;
+    grid-template-columns: 1.5fr 1fr .62fr; grid-template-rows: 1fr 1fr; }
+  .a .tile { position: relative; background: var(--paper); color: var(--paper-ink); overflow: hidden; padding: 1.1cqw; transition: background .18s, color .18s; }
+  .a .tile::before { content: ""; position: absolute; inset: 0; background: var(--grain); opacity: .22; mix-blend-mode: multiply; pointer-events: none; }
+  .a .tile:hover { background: var(--acc); color: #fff; }
+  .a .tile:hover .note { color: #fff; }
+  .a .w { font-family: var(--disp); font-weight: 900; text-transform: uppercase; line-height: .8; margin: 0; }
+  .a .note { font: 400 .78cqw/1.55 var(--mono); color: var(--acc); text-transform: uppercase; letter-spacing: .02em; }
+  .a .idx { position: absolute; font: 500 .7cqw var(--mono); }
+  .a .t-work .w { font-size: 9.6cqw; font-variation-settings: "wdth" 72; transform: scaleY(1.5); transform-origin: top left; }
+  .a .t-work .list { position: absolute; left: 1.1cqw; right: 1.1cqw; bottom: 1.1cqw; display: grid; gap: .25cqw; font: 400 .78cqw/1.4 var(--mono); }
+  .a .t-work .list div { display: grid; grid-template-columns: 3cqw 12cqw 1fr; border-top: 1px solid currentColor; padding-top: .3cqw; }
+  .a .t-work .idx { top: 1.1cqw; right: 1.1cqw; }
+  .a .t-exp { grid-row: 1 / 3; grid-column: 3; }
+  .a .t-exp .w { position: absolute; top: 1.1cqw; right: .6cqw; writing-mode: vertical-rl; font-size: 5.6cqw; font-variation-settings: "wdth" 62; }
+  .a .t-exp .rows { position: absolute; left: 1.1cqw; top: 1.1cqw; width: 6cqw; display: grid; gap: 1.6cqw; font: 400 .78cqw/1.5 var(--mono); text-transform: uppercase; }
+  .a .t-exp .rows b { display: block; font-weight: 500; }
+  .a .t-exp .idx { bottom: 1.1cqw; left: 1.1cqw; }
+  .a .t-about { grid-column: 2; grid-row: 1; display: grid; grid-template-rows: auto 1fr auto; grid-template-columns: auto 1fr auto; }
+  .a .t-about .top, .a .t-about .bot { grid-column: 1 / 4; font-size: 2.3cqw; font-variation-settings: "wdth" 150; text-align: center; letter-spacing: .02em; }
+  .a .t-about .side { font-size: 1.6cqw; font-variation-settings: "wdth" 150; display: grid; align-content: space-around; line-height: 1; }
+  .a .t-about .mid { align-self: center; padding: 0 1cqw; font: 400 .82cqw/1.6 var(--mono); color: var(--acc); text-transform: uppercase; }
+  .a .tile:hover .mid { color: #fff; }
+  .a .t-contact { grid-column: 1 / 3; grid-row: 2; display: grid; grid-template-rows: auto 1fr; }
+  .a .t-contact .w { font-size: 8.5cqw; font-variation-settings: "wdth" 150; align-self: end; letter-spacing: -.01em; transform: scaleY(1.45); transform-origin: bottom left; }
+  .a .t-contact .side { display: grid; grid-template-columns: 6cqw 1fr auto; gap: 2cqw; font: 400 .8cqw/1.6 var(--mono); text-transform: uppercase; }
+  .a .t-contact .side .mail { font: 500 1.5cqw/1.2 var(--mono); text-transform: none; color: var(--acc); }
+  .a .tile:hover .mail { color: #fff; }
+  .a .t-contact .side .note { font-size: .8cqw; }
+  .a .foot { position: absolute; left: 1.6cqw; right: 1.6cqw; bottom: 1.2cqw; display: flex; justify-content: space-between; font: 400 .72cqw var(--mono); color: var(--ink); }
+  .a .foot span .lbl { margin-right: .6cqw; }
+  .dot { display: inline-block; width: .5cqw; height: .5cqw; border-radius: 50%; background: #3ddc84; margin-right: .5cqw; vertical-align: middle; }
+
+  /* ---------------- B · PÓSTER ---------------- */
+  .b .halo { position: absolute; right: 7cqw; top: 6cqw; width: 42cqw; height: 46cqw;
+    background: radial-gradient(circle, #ededf0 .09cqw, transparent .12cqw) 0 0 / .55cqw .55cqw;
+    -webkit-mask: radial-gradient(ellipse 50% 50% at 52% 48%, #000 0 30%, rgba(0,0,0,.5) 55%, transparent 72%);
+            mask: radial-gradient(ellipse 50% 50% at 52% 48%, #000 0 30%, rgba(0,0,0,.5) 55%, transparent 72%);
+    opacity: .55; transition: transform .6s cubic-bezier(.2,.7,0,1), opacity .3s; }
+  .b .words { position: absolute; left: 1.4cqw; top: 3cqw; margin: 0; padding: 0; list-style: none; z-index: 3; }
+  .b .words li { position: relative; }
+  .b .words a { display: block; font: 900 12.4cqw/.79 var(--disp); font-variation-settings: "wdth" 58; text-transform: uppercase; color: var(--ink);
+    transition: color .2s, -webkit-text-stroke-color .2s, font-variation-settings .35s cubic-bezier(.2,.7,0,1); }
+  .b .words a.cur { color: var(--acc-2); }
+  .b .words:hover a { color: transparent; -webkit-text-stroke: .1cqw var(--line); }
+  .b .words a:hover { color: var(--ink); -webkit-text-stroke-color: transparent; font-variation-settings: "wdth" 72; }
+  .b .words li .ann { position: absolute; top: 1.2cqw; left: calc(100% + 1.2cqw); white-space: nowrap; font: 400 .74cqw/1.5 var(--mono); color: var(--ink-2); text-transform: uppercase; opacity: .9; transition: color .2s; }
+  .b .words li:hover .ann { color: var(--acc-2); }
+  .b .words li .ann b { display: block; color: var(--ink); font-weight: 500; }
+  .b .words li:hover .ann b { color: var(--acc-2); }
+  .b .blk { position: absolute; font: 400 .74cqw/1.5 var(--mono); text-transform: uppercase; color: var(--ink); z-index: 4; }
+  .b .blk::after { content: ""; display: block; width: 1.6cqw; height: 1px; background: currentColor; margin-top: .6cqw; }
+  .b .b1 { top: 5.6cqw; left: 76cqw; }
+  .b .b2 { top: 24cqw; left: 78cqw; }
+  .b .b3 { top: 38cqw; left: 66cqw; }
+  .b .vert { position: absolute; right: 1.5cqw; top: 8cqw; bottom: 6cqw; writing-mode: vertical-rl; display: flex; justify-content: space-between; font: 400 .66cqw var(--mono); letter-spacing: .25em; color: var(--ink-2); text-transform: uppercase; }
+  .b .vert i { flex: 1; border-left: 1px solid var(--line); margin: 1cqw 0; font-style: normal; }
+  .b .foot { position: absolute; left: 1.6cqw; right: 1.6cqw; bottom: 1.2cqw; display: flex; justify-content: space-between; font: 400 .72cqw var(--mono); text-transform: uppercase; z-index: 4; }
+  .b .rule { position: absolute; left: 1.6cqw; right: 1.6cqw; bottom: 3.2cqw; height: 1px; background: var(--line); }
+
+  /* ---------------- C · COLUMNAS ---------------- */
+  .c .cols { position: absolute; top: 4.6cqw; left: 1.6cqw; right: 1.6cqw; bottom: 4.4cqw; display: flex; border-left: 1px solid var(--line); }
+  .c .col { position: relative; flex: 1 1 0; min-width: 0; border-right: 1px solid var(--line); overflow: hidden; transition: flex-grow .55s cubic-bezier(.7,0,.15,1), background .25s; }
+  .c .cols:hover .col { flex-grow: .75; }
+  .c .cols .col:hover { flex-grow: 3.2; background: var(--acc); }
+  .c .num { position: absolute; top: 1cqw; left: 1cqw; font: 500 .75cqw var(--mono); color: var(--ink-2); }
+  .c .col:hover .num { color: #fff; }
+  .c .w { position: absolute; left: .3cqw; bottom: .6cqw; margin: 0; writing-mode: vertical-rl; transform: rotate(180deg);
+    font: 900 12.6cqw/.8 var(--disp); font-variation-settings: "wdth" var(--wd, 50); text-transform: uppercase; color: var(--ink); white-space: nowrap;
+    transition: color .25s; }
+  .c .col.cur .w { color: var(--acc-2); }
+  .c .col:hover .w { color: #fff; }
+  .c .body { position: absolute; top: 1cqw; right: 1.2cqw; width: 22cqw; font: 400 .8cqw/1.6 var(--mono); text-transform: uppercase; color: #fff; opacity: 0; transform: translateY(1cqw); transition: opacity .2s, transform .35s; }
+  .c .col:hover .body { opacity: 1; transform: none; transition-delay: .22s; }
+  .c .body div { border-top: 1px solid rgba(255,255,255,.45); padding: .4cqw 0; display: grid; grid-template-columns: 2.6cqw 1fr; }
+  .c .body p { margin: 0 0 1cqw; text-transform: none; font-size: .95cqw; }
+  .c .foot { position: absolute; left: 1.6cqw; right: 1.6cqw; bottom: 1.2cqw; display: flex; justify-content: space-between; font: 400 .72cqw var(--mono); }
+  .c .foot .lbl { margin-right: .6cqw; }
+
+  .hint { font: 400 11.5px var(--mono); color: var(--label); margin-top: 10px; text-transform: uppercase; }
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="intro">
+    <h1>Menú del portafolio · tres direcciones</h1>
+    <p>Las tres usan la paleta del sitio (negro, tinta y cobalto) y tu contenido real. Pasa el cursor por encima de cada una: el movimiento es parte de la propuesta. Elige la que más te mueva, o dime qué tomarías de cada una.</p>
+  </div>
+
+  <!-- A -->
+  <section class="opt" data-choice="a-carta">
+    <div class="opt-head">
+      <div>
+        <h2>A · Carta</h2>
+        <p>De Brutø: el menú es una carta en rejilla. Cada sección es una ficha de papel con su palabra deformada para llenar la caja (alta, vertical, ancha, enmarcando) y su contenido real dentro: proyectos, versiones, la frase, el correo. Al pasar el cursor la ficha se vuelve cobalto.</p>
+      </div>
+      <button class="pick" data-choice="a-carta" onclick="toggleSelect(this.closest('.opt'))">Elijo esta</button>
+    </div>
+    <div class="screen a grain">
+      <div class="bar"><span class="lng"><b>ES</b>&nbsp;&nbsp;EN</span><span class="close">Cerrar ✕</span></div>
+      <div class="grid">
+        <a class="tile t-work" href="#">
+          <p class="w">Trabajo</p>
+                    <div class="list">
+            <span class="note" style="margin-bottom:.3cqw">§01 · 3 drops</span>
+            <div><span>01</span><span>andERP</span><span class="note">Egresos, honorarios y prestadores</span></div>
+            <div><span>02</span><span>Nexus Soft</span><span class="note">Agencia de viajes · Express + Prisma</span></div>
+            <div><span>03</span><span>Portafolio</span><span class="note">Next.js + NestJS · este sitio</span></div>
+          </div>
+        </a>
+        <a class="tile t-about" href="#">
+          <p class="w top">Sobre mí</p>
+          <p class="w side"><span>S</span><span>O</span><span>B</span></p>
+          <p class="mid">Empiezo por los datos: si el modelo está bien, la API casi se diseña sola.</p>
+          <p class="w side"><span>M</span><span>Í</span><span>·</span></p>
+          <p class="w bot">Sobre mí</p>
+        </a>
+        <a class="tile t-exp" href="#">
+          <div class="rows">
+            <span><b>v1.0</b>Backend NestJS<br>jul 2026 → hoy</span>
+            <span><b>v0.9</b>SENA · ADSO<br>en curso</span>
+            <span class="note">§02</span>
+          </div>
+          <p class="w">Experiencia</p>
+        </a>
+        <a class="tile t-contact" href="#">
+          <div class="side">
+            <span>§04</span>
+            <span>¿Un proyecto, una vacante<br>o solo una pregunta?</span>
+            <span style="text-align:right"><span class="mail">bayrol.dev@gmail.com</span><br>GitHub ↗ &nbsp; LinkedIn ↗</span>
+          </div>
+          <p class="w">Contacto</p>
+        </a>
+      </div>
+      <div class="foot">
+        <span><span class="lbl">Ahora</span>Desarrollador backend</span>
+        <span><span class="lbl">Desde</span>Medellín, CO (08:02)</span>
+        <span><span class="lbl">Estado</span><i class="dot"></i>TODOS LOS SISTEMAS OPERATIVOS</span>
+      </div>
+    </div>
+    <div class="hint">Pasa el cursor por cada ficha</div>
+  </section>
+
+  <!-- B -->
+  <section class="opt" data-choice="b-poster">
+    <div class="opt-head">
+      <div>
+        <h2>B · Póster</h2>
+        <p>De "Good Things Take Time": una sola composición. Las cuatro palabras apiladas, condensadas y apretadas, encima de la nube de puntos del hero (hace de "foto"). Alrededor, notas en mono como en un afiche: quién eres, la frase, coordenadas en vertical. Al pasar por una palabra, las demás quedan en contorno y su nota se ilumina.</p>
+      </div>
+      <button class="pick" data-choice="b-poster" onclick="toggleSelect(this.closest('.opt'))">Elijo esta</button>
+    </div>
+    <div class="screen b grain">
+      <div class="bar"><span class="lng"><b>ES</b>&nbsp;&nbsp;EN</span><span class="close">Cerrar ✕</span></div>
+      <div class="halo"></div>
+      <ul class="words">
+        <li><a href="#">Trabajo</a><span class="ann"><b>01</b>3 drops<br>andERP · Nexus<br>Portafolio</span></li>
+        <li><a href="#" class="cur">Experiencia</a><span class="ann"><b>02</b>v1.0 → hoy<br>backend NestJS</span></li>
+        <li><a href="#">Sobre mí</a><span class="ann"><b>03</b>quién está<br>detrás de la API</span></li>
+        <li><a href="#">Contacto</a><span class="ann"><b>04</b>bayrol.dev@<br>gmail.com</span></li>
+      </ul>
+      <div class="blk b1">Bayrol Muñoz<br>desarrollador<br>backend</div>
+      <div class="blk b2">Empiezo<br>por los<br>datos</div>
+      <div class="blk b3">Lo que nadie ve<br>y todos usan</div>
+      <div class="vert"><span>Medellín · CO</span><i></i><span>06°15′N 75°34′W</span><i></i><span>Edición 2026</span></div>
+      <div class="rule"></div>
+      <div class="foot"><span>B. Muñoz</span><span><i class="dot"></i>Todos los sistemas operativos · 08:02</span><span>MMXXVI</span></div>
+    </div>
+    <div class="hint">Pasa el cursor por cada palabra (Experiencia está en cobalto: es la sección actual)</div>
+  </section>
+
+  <!-- C -->
+  <section class="opt" data-choice="c-columnas">
+    <div class="opt-head">
+      <div>
+        <h2>C · Columnas</h2>
+        <p>Del póster "Brutalism" y de las palabras verticales de Brutø: cuatro columnas a todo lo alto, cada palabra en vertical. Al pasar el cursor la columna se abre, se pinta cobalto y su palabra se ensancha sobre el eje de ancho de Anybody, igual que juegan las letras del nombre en el hero, y aparece su contenido.</p>
+      </div>
+      <button class="pick" data-choice="c-columnas" onclick="toggleSelect(this.closest('.opt'))">Elijo esta</button>
+    </div>
+    <div class="screen c grain">
+      <div class="bar"><span class="lng"><b>ES</b>&nbsp;&nbsp;EN</span><span class="close">Cerrar ✕</span></div>
+      <div class="cols">
+        <a class="col" href="#"><span class="num">01</span><p class="w">Trabajo</p>
+          <div class="body"><p>Tres drops: lo que diseño y construyo por mi cuenta.</p><div><span>01</span>andERP</div><div><span>02</span>Nexus Soft</div><div><span>03</span>Portafolio</div></div></a>
+        <a class="col cur" href="#"><span class="num">02</span><p class="w">Experiencia</p>
+          <div class="body"><p>El changelog de mi carrera.</p><div><span>v1.0</span>Backend NestJS · jul 2026 → hoy</div><div><span>v0.9</span>SENA · ADSO · en curso</div></div></a>
+        <a class="col" href="#"><span class="num">03</span><p class="w">Sobre mí</p>
+          <div class="body"><p>Empiezo por los datos: si el modelo está bien, la API casi se diseña sola.</p></div></a>
+        <a class="col" href="#"><span class="num">04</span><p class="w">Contacto</p>
+          <div class="body"><p>¿Un proyecto, una vacante o una pregunta?</p><div><span>@</span>bayrol.dev@gmail.com</div><div><span>↗</span>GitHub · LinkedIn</div></div></a>
+      </div>
+      <div class="foot">
+        <span><span class="lbl">Ahora</span>Desarrollador backend</span>
+        <span><span class="lbl">Desde</span>Medellín, CO (08:02)</span>
+        <span><span class="lbl">Estado</span><i class="dot"></i>TODOS LOS SISTEMAS OPERATIVOS</span>
+      </div>
+    </div>
+    <div class="hint">Pasa el cursor por cada columna</div>
+  </section>
+</div>
+<script>
+  // C: every word fills the column's height by its width axis alone, like the name in the hero.
+  document.fonts.load('900 100px Anybody').then(() => document.fonts.ready).then(() => {
+    document.querySelectorAll('.c .col').forEach((col) => {
+      const w = col.querySelector('.w');
+      const target = col.clientHeight - col.clientWidth * 0.06;
+      let lo = 50, hi = 150;
+      for (let i = 0; i < 14; i++) {
+        const mid = (lo + hi) / 2;
+        w.style.setProperty('--wd', mid);
+        if (w.getBoundingClientRect().height > target) hi = mid; else lo = mid;
+      }
+      w.style.setProperty('--wd', lo);
+    });
+  });
+</script>
+</body>
+</html>

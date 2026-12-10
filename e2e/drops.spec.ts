@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { goViaMenu } from "./menu";
 
 const dropsPin = (page: Page) => page.locator(".pin-spacer:has([data-drops])");
 
@@ -92,11 +93,11 @@ test("the pinned stack is a two-column composition: heading and counter left, ca
   await expect(page.locator("[data-drops-counter]")).toBeInViewport({ ratio: 1 });
 });
 
-test("the Work nav link lands on the start of the drops stack", async ({ page }) => {
+test("the Work menu link lands on the start of the drops stack", async ({ page }) => {
   await page.goto("/en");
   await expect(page.locator("html")).toHaveClass(/lenis/);
   await expect(dropsPin(page)).toHaveCount(1);
-  await page.locator('header nav a[href="#work"]').click();
+  await goViaMenu(page, "#work");
   await expect
     .poll(async () => page.locator("#work").evaluate((el) => Math.abs(el.getBoundingClientRect().top)), { timeout: 5000 })
     .toBeLessThan(4);
@@ -136,12 +137,12 @@ test("all drops visible without pin @reduced", async ({ page }) => {
   await expect(page.locator(".pin-spacer")).toHaveCount(0);
 });
 
-test("the Work nav link lands on the first card even when clicked from below the stack", async ({ page }) => {
+test("the Work menu link lands on the first card even when clicked from below the stack", async ({ page }) => {
   await page.goto("/en");
   await expect(dropsPin(page)).toHaveCount(1);
   await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
   await page.waitForTimeout(800);
-  await page.locator('header nav a[href="#work"]').click();
+  await goViaMenu(page, "#work");
   await expect
     .poll(async () => page.locator("#work").evaluate((el) => Math.abs(el.getBoundingClientRect().top)), { timeout: 5000 })
     .toBeLessThan(4);

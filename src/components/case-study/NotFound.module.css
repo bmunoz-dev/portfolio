@@ -19,15 +19,15 @@
   color: var(--ink-2);
 }
 
-/* Same treatment as the hero's END.: purple outline, glow on the stroke (a drop-shadow filter, never text-shadow). */
+/* Same treatment as the footer's END.: cobalt outline, glow on the stroke (a drop-shadow filter, never text-shadow). */
 .code {
   margin: 0;
   font-family: var(--font-display);
   font-size: clamp(7.5rem, 30vw, 17.5rem);
   line-height: 0.9;
   color: transparent;
-  -webkit-text-stroke: 1.5px var(--acc);
-  filter: drop-shadow(0 0 10px #9b6bff66);
+  -webkit-text-stroke: 1.5px var(--acc-line);
+  filter: drop-shadow(0 0 10px #2f54ff66);
 }
 
 .title {

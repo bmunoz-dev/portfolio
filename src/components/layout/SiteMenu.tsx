@@ -1,0 +1,89 @@
+"use client";
+
+import { useEffect, useId, useRef, useState } from "react";
+import { lockScroll } from "@/motion/SmoothScroll";
+import { MENU_OPEN_ATTR } from "@/motion/stars/stars";
+import s from "./Nav.module.css";
+
+type Props = {
+  openLabel: string;
+  closeLabel: string;
+  /** The language links shown beside the button (from 768px up). */
+  langSwitch: React.ReactNode;
+  /** The panel's content: the section links, the live facts and, on phones, the language links. */
+  children: React.ReactNode;
+  /** Mounted only while the panel is open (the poster's live point cloud), so a closed menu costs nothing. */
+  whileOpen?: React.ReactNode;
+};
+
+/**
+ * The top-right controls of every page (design/brutalismo/hero-ola.html): ES/EN and a MENÚ button that opens a
+ * full-screen panel. While it is open the page behind is inert and holds still; Escape or a link closes it.
+ */
+export function SiteMenu({ openLabel, closeLabel, langSwitch, children, whileOpen }: Props) {
+  const [open, setOpen] = useState(false);
+  const id = useId();
+  const button = useRef<HTMLButtonElement>(null);
+  const panel = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!open) return;
+    const others = [...document.body.children].filter((el) => !el.contains(button.current));
+    others.forEach((el) => el.setAttribute("inert", ""));
+    // Tells the hero's point cloud it is covered, so it stops animating.
+    document.documentElement.setAttribute(MENU_OPEN_ATTR, "");
+    lockScroll(true);
+    panel.current?.querySelector<HTMLElement>("a[href]")?.focus();
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== "Escape") return;
+      setOpen(false);
+      button.current?.focus();
+    };
+    // A link closes the panel. Captured on window, ahead of every other click handler (the drops stack stops
+    // "#work" clicks on the document to scroll them itself), and the scroll lock goes first, so Lenis, the browser
+    // or that handler can follow the anchor.
+    const onLink = (e: MouseEvent) => {
+      const link = (e.target as Element | null)?.closest("a[href]");
+      if (!link || !panel.current?.contains(link)) return;
+      lockScroll(false);
+      setOpen(false);
+    };
+    window.addEventListener("keydown", onKey);
+    window.addEventListener("click", onLink, true);
+    return () => {
+      others.forEach((el) => el.removeAttribute("inert"));
+      document.documentElement.removeAttribute(MENU_OPEN_ATTR);
+      lockScroll(false);
+      window.removeEventListener("keydown", onKey);
+      window.removeEventListener("click", onLink, true);
+    };
+  }, [open]);
+
+  return (
+    <>
+      <div className={s.bar}>
+        <div className={s.barLang}>{langSwitch}</div>
+        <button
+          ref={button}
+          type="button"
+          className={s.chip}
+          aria-expanded={open}
+          aria-controls={id}
+          onClick={() => setOpen((o) => !o)}
+          data-cursor="open"
+          data-menu-button
+        >
+          {open ? closeLabel : openLabel}
+          <span className={s.burger} data-open={open || undefined} aria-hidden="true">
+            <i />
+            <i />
+          </span>
+        </button>
+      </div>
+      <div id={id} ref={panel} className={s.panel} hidden={!open} data-menu-panel>
+        {open && whileOpen}
+        {children}
+      </div>
+    </>
+  );
+}
