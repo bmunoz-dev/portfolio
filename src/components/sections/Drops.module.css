@@ -80,6 +80,8 @@
   overflow: hidden;
   /* Its width never comes from the rows, and the pre-fit size below can follow it (cqi). */
   container-type: inline-size;
+  /* The rows re-lay out on every frame the stack opens them (--open): keep that work inside this box. */
+  contain: layout paint;
 }
 
 .rows [data-row] {
@@ -225,7 +227,24 @@
 }
 
 .drops[data-stack] .card {
+  position: relative;
   grid-area: 1 / 1;
+}
+
+/* A covered card's shade (dropsTimeline): black over the card and its border, faded in by opacity alone. The first
+   card's offset shadow gets a black one on top, so it dims with the card. */
+.drops[data-stack] .card > [data-drop-shade] {
+  position: absolute;
+  inset: -2px;
+  z-index: 1;
+  background: #000;
+  opacity: 0;
+  pointer-events: none;
+  will-change: opacity;
+}
+
+.drops[data-stack] .card:first-child > [data-drop-shade] {
+  box-shadow: 5px 5px 0 #000;
 }
 
 .drops[data-stack] .box {

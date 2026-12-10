@@ -60,7 +60,8 @@
   animation-direction: reverse;
 }
 
-.tape[data-dragging="true"] .track {
+.tape[data-dragging="true"] .track,
+.tape[data-offscreen] .track {
   animation-play-state: paused;
 }
 

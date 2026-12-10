@@ -14,6 +14,7 @@ function dropsFixture(n = 3): HTMLElement {
   return root;
 }
 
+const shade = (card: Element) => card.querySelector<HTMLElement>(":scope > [data-drop-shade]")!;
 const num = (el: Element, prop: string) => Number(gsap.getProperty(el, prop));
 const bars = (root: HTMLElement) => [...root.querySelectorAll("[data-progress]")].map((b) => Number(b.getAttribute("data-progress")));
 
@@ -90,7 +91,8 @@ describe("buildDropsTimeline", () => {
     expect(num(cards[1], "y")).toBeCloseTo(0, 3);
     expect(num(cards[1], "scale")).toBe(1);
     expect(num(cards[0], "scale")).toBeCloseTo(COVERED.scale, 3);
-    expect(cards[0].style.filter).toBe("brightness(0.6)");
+    expect(num(shade(cards[0]), "opacity")).toBeCloseTo(1 - COVERED.brightness, 3);
+    expect(num(shade(cards[1]), "opacity")).toBe(0);
     expect(num(cards[0], "y")).toBeLessThan(0); // lifted so its top edge peeks out above the new card
     expect(num(cards[2], "y")).toBeGreaterThanOrEqual(window.innerHeight);
     expect(bars(root)).toEqual([1, 0.5, 0]);
@@ -117,7 +119,7 @@ describe("buildDropsTimeline", () => {
     tl.progress(0);
     const cards = root.querySelectorAll<HTMLElement>("[data-drop]");
     expect(num(cards[0], "scale")).toBe(1);
-    expect(cards[0].style.filter).toBe("brightness(1)");
+    expect(num(shade(cards[0]), "opacity")).toBe(0);
     expect(bars(root)).toEqual([0, 0, 0]);
   });
 
@@ -182,5 +184,7 @@ describe("buildDropsTimeline", () => {
       expect(c.style.transform).toBe("");
       expect(c.style.filter).toBe("");
     }
+    clearDropsState(root);
+    expect(root.querySelectorAll("[data-drop-shade]")).toHaveLength(0);
   });
 });
