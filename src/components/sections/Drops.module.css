@@ -24,6 +24,7 @@
   border: 2px solid var(--line);
   background: var(--paper);
   color: var(--ink);
+  transition: border-color 0.2s;
 }
 
 .card:first-child {
@@ -146,23 +147,21 @@
   -webkit-text-stroke: 1px var(--line);
 }
 
-/* The card on top fills with cobalt under the pointer or keyboard focus. */
+/* The card on top turns night blue under the pointer or keyboard focus: a dark cobalt tint (about #151c3f) with a
+   cobalt border, so the colour stays in the edge and the small text instead of flooding the card. The name stays
+   --ink; the number and the metric take --acc-2 (6.6:1 on the tint). */
 .card:not([data-covered]) .link:hover,
 .card:not([data-covered]) .link:focus-visible {
-  background: var(--acc);
+  background: color-mix(in srgb, var(--acc) 24%, var(--paper));
 }
 
 .card:not([data-covered]):has(.link:hover),
 .card:not([data-covered]):has(.link:focus-visible) {
-  border-color: var(--acc);
+  border-color: var(--acc-line);
 }
 
-.card:not([data-covered]) .link:is(:hover, :focus-visible) :is(.tag) {
-  background: var(--bg);
-}
-
-.card:not([data-covered]) .link:is(:hover, :focus-visible) :is(.num, .metric, .metric b, [data-row]) {
-  color: #fff;
+.card:not([data-covered]) .link:is(:hover, :focus-visible) :is(.num, .metric, .metric b) {
+  color: var(--acc-2);
 }
 
 .card:not([data-covered]) .link:is(:hover, :focus-visible) .go::after {
@@ -192,6 +191,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .card,
   .box,
   .tag,
   .num,
