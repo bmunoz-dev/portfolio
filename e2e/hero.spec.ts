@@ -7,8 +7,14 @@ const name = (page: Page) => page.locator("[data-hero-name]");
 /** A hash of the particle field's pixels: two equal frames give the same number. */
 const frameHash = (page: Page) =>
   stars(page).evaluate((c) => {
+    // The field draws in a worker (an OffscreenCanvas): copy what is on screen into a canvas we can read.
     const canvas = c as HTMLCanvasElement;
-    const d = canvas.getContext("2d")!.getImageData(0, 0, canvas.width, canvas.height).data;
+    const copy = document.createElement("canvas");
+    copy.width = canvas.width;
+    copy.height = canvas.height;
+    const g = copy.getContext("2d")!;
+    g.drawImage(canvas, 0, 0);
+    const d = g.getImageData(0, 0, copy.width, copy.height).data;
     let h = 0;
     for (let i = 0; i < d.length; i += 97) h = (h * 31 + d[i]) | 0;
     return h;
@@ -16,8 +22,14 @@ const frameHash = (page: Page) =>
 /** How many pixels of the field are lit above the background. */
 const litPixels = (page: Page) =>
   stars(page).evaluate((c) => {
+    // The field draws in a worker (an OffscreenCanvas): copy what is on screen into a canvas we can read.
     const canvas = c as HTMLCanvasElement;
-    const d = canvas.getContext("2d")!.getImageData(0, 0, canvas.width, canvas.height).data;
+    const copy = document.createElement("canvas");
+    copy.width = canvas.width;
+    copy.height = canvas.height;
+    const g = copy.getContext("2d")!;
+    g.drawImage(canvas, 0, 0);
+    const d = g.getImageData(0, 0, copy.width, copy.height).data;
     let n = 0;
     for (let i = 0; i < d.length; i += 4) if (d[i] > 40) n++;
     return n;

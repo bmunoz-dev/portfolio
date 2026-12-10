@@ -2,120 +2,156 @@
 
 import { useEffect, useRef } from "react";
 import { useMotion } from "../MotionProvider";
-import { makeStars, MENU_OPEN_ATTR, STRIDE, starFrame, type StarFrameKind } from "./stars";
+import { createStarRenderer } from "./starRender";
+import { MENU_OPEN_ATTR, type StarFrameKind } from "./stars";
+import type { StarWorkerMessage } from "./stars.worker";
+
+/** Backing-store pixels per CSS pixel, at most. */
+const MAX_SCALE = 1.25;
 
 /**
  * The hero's background: tiny warm particles across the frame with a glow in the centre, after a Blender particle
- * study. It keeps its shape; a slow noise flow only lets it breathe while the view sways. About 30 fps, paused off
- * screen and in a hidden tab; with reduced motion it draws one still frame. The menu poster mounts a second one with
- * frame="menu" (a larger cloud centred in its box); while the menu is open the hero's own field stops animating.
+ * study. It keeps its shape; a slow noise flow only lets it breathe while the view sways. About 30 fps, stopped off
+ * screen, in a hidden tab and (for the hero) while the menu covers it; with reduced motion it draws one still frame.
+ * The menu poster mounts a second one with frame="menu" (a larger cloud centred in its box).
+ *
+ * Frames are drawn in a worker on an OffscreenCanvas where the browser allows it, so the main thread stays free
+ * for scrolling; otherwise the same renderer runs here.
  */
 export function StarField({ className, frame = "hero" }: { className?: string; frame?: StarFrameKind }) {
-  const ref = useRef<HTMLCanvasElement>(null);
+  const ref = useRef<HTMLSpanElement>(null);
   const { reduced } = useMotion();
 
   useEffect(() => {
-    const cv = ref.current;
-    const ctx = cv?.getContext("2d");
-    if (!cv || !ctx) return;
-    const P = makeStars();
-    let CW = 0;
-    let CH = 0;
-    let img: ImageData;
-    let buf: Uint32Array;
-    let acc: Float32Array;
-    let clock = 2;
-    let last = 0;
-    let raf = 0;
+    const host = ref.current;
+    if (!host) return;
+    // A canvas handed to a worker can never be drawn from here again, so each mount makes its own (React may mount
+    // twice in development).
+    const cv = document.createElement("canvas");
+    cv.setAttribute("aria-hidden", "true");
+    cv.setAttribute("data-stars", "");
+    cv.style.cssText = "display:block;width:100%;height:100%";
+    host.append(cv);
+    const ready = () => {
+      cv.setAttribute("data-ready", "");
+      host.setAttribute("data-ready", "");
+    };
+
+    const pixels = () => {
+      const s = Math.min(devicePixelRatio || 1, MAX_SCALE);
+      return {
+        width: Math.max(1, Math.round(cv.clientWidth * s)),
+        height: Math.max(1, Math.round(cv.clientHeight * s)),
+        small: innerWidth < 768,
+      };
+    };
+
     let onScreen = true;
+    const shouldRun = () =>
+      !reduced &&
+      onScreen &&
+      !document.hidden &&
+      !(frame === "hero" && document.documentElement.hasAttribute(MENU_OPEN_ATTR));
 
-    const size = () => {
-      const s = Math.min(devicePixelRatio || 1, 1.25);
-      CW = Math.max(1, Math.round(cv.clientWidth * s));
-      CH = Math.max(1, Math.round(cv.clientHeight * s));
-      cv.width = CW;
-      cv.height = CH;
-      img = ctx.createImageData(CW, CH);
-      buf = new Uint32Array(img.data.buffer);
-      acc = new Float32Array(CW * CH);
-    };
+    // ---- the drawing: a worker, or the main thread as a fallback ----
+    let setRun: (run: boolean) => void;
+    let setSize: () => void;
+    let stop: () => void;
 
-    const render = () => {
-      acc.fill(0);
-      const T = clock;
-      const ang = 0.42 * Math.sin(T * 0.085);
-      const ca = Math.cos(ang);
-      const sa = Math.sin(ang);
-      const tilt = 0.22 + 0.08 * Math.sin(T * 0.11);
-      const ct = Math.cos(tilt);
-      const st = Math.sin(tilt);
-      const small = innerWidth < 768;
-      const { f, ox, oy } = starFrame(frame, CW, CH, small);
-      const camZ = 4.4;
-      const dim = Math.max(0.32, Math.min(1, (f / 1035) ** 2)) * 44; // fewer pixels, same count: keep the glow soft
-      for (let i = 0; i < P.length; i += STRIDE) {
-        let x = P[i];
-        let y = P[i + 1];
-        let z = P[i + 2];
-        const ph = P[i + 4];
-        const x0 = x;
-        x += Math.sin(y * 2.3 + T * 0.55 + ph) * Math.cos(z * 1.7 - T * 0.31) * 0.05;
-        y += Math.sin(z * 2.0 + T * 0.43 + ph * 1.3) * 0.03;
-        z += Math.cos(x0 * 2.1 - T * 0.5 + ph) * Math.sin(y * 1.5 + T * 0.36) * 0.05;
-        const x1 = x * ca - z * sa;
-        const z1 = x * sa + z * ca;
-        const y2 = y * ct - z1 * st;
-        const z2 = y * st + z1 * ct + camZ;
-        if (z2 < 1) continue;
-        const sx = (ox + (x1 * f) / z2) | 0;
-        const sy = (oy - (y2 * f) / z2) | 0;
-        if (sx < 1 || sy < 1 || sx >= CW - 1 || sy >= CH - 1) continue;
-        const v = P[i + 3] * Math.min(1.5, 3.8 / z2) * dim;
-        const o = sy * CW + sx;
-        acc[o] += v;
-        if (P[i + 5] === 2) {
-          acc[o + 1] += v;
-          acc[o + CW] += v;
-          acc[o + CW + 1] += v;
+    const canWork =
+      typeof Worker !== "undefined" && typeof OffscreenCanvas !== "undefined" && "transferControlToOffscreen" in cv;
+    let worker: Worker | null = null;
+    if (canWork) {
+      try {
+        worker = new Worker(new URL("./stars.worker.ts", import.meta.url), { type: "module" });
+      } catch {
+        worker = null;
+      }
+    }
+
+    if (worker) {
+      const w = worker;
+      const post = (m: StarWorkerMessage, transfer: Transferable[] = []) => w.postMessage(m, transfer);
+      const offscreen = cv.transferControlToOffscreen();
+      w.onmessage = (e: MessageEvent<{ type: string }>) => {
+        if (e.data?.type === "ready") ready();
+      };
+      post({ type: "init", canvas: offscreen, frame, ...pixels(), run: shouldRun() }, [offscreen]);
+      setRun = (run) => post({ type: "run", run });
+      setSize = () => post({ type: "size", ...pixels() });
+      stop = () => w.terminate();
+    } else {
+      const ctx = cv.getContext("2d");
+      if (!ctx) return () => cv.remove();
+      const renderer = createStarRenderer(frame, (width, height) => ctx.createImageData(width, height));
+      let small = false;
+      let clock = 2;
+      let last = 0;
+      let raf = 0;
+      let running = false;
+      const draw = () => ctx.putImageData(renderer.render(clock, small), 0, 0);
+      const loop = (now: number) => {
+        if (now - last > 33) {
+          clock += last ? Math.min(0.05, (now - last) / 1000) : 0;
+          draw();
+          last = now;
         }
-      }
-      for (let i = 0; i < acc.length; i++) {
-        const a = acc[i];
-        const l = a === 0 ? 0 : 238 * (1 - Math.exp(-a / 60)); // a soft glow where particles pile up
-        buf[i] = (255 << 24) | (((11 + l * 0.885) | 0) << 16) | (((10 + l * 0.955) | 0) << 8) | ((10 + l) | 0);
-      }
-      ctx.putImageData(img, 0, 0);
-    };
+        raf = requestAnimationFrame(loop);
+      };
+      setRun = (run) => {
+        if (run === running) return;
+        running = run;
+        cancelAnimationFrame(raf);
+        if (run) {
+          last = 0;
+          raf = requestAnimationFrame(loop);
+        }
+      };
+      setSize = () => {
+        const p = pixels();
+        small = p.small;
+        cv.width = p.width;
+        cv.height = p.height;
+        renderer.resize(p.width, p.height);
+        draw();
+      };
+      stop = () => cancelAnimationFrame(raf);
+      setSize();
+      ready();
+      setRun(shouldRun());
+    }
 
-    const loop = (now: number) => {
-      const covered = frame === "hero" && document.documentElement.hasAttribute(MENU_OPEN_ATTR);
-      const idle = !onScreen || document.hidden || covered;
-      if (!idle && now - last > 33) {
-        clock += Math.min(0.05, (now - (last || now)) / 1000);
-        render();
-        last = now;
-      } else if (idle) last = now;
-      raf = requestAnimationFrame(loop);
-    };
-
-    size();
-    render();
-    cv.setAttribute("data-ready", "");
-    const io = new IntersectionObserver(([e]) => (onScreen = e.isIntersecting));
+    // ---- when to run ----
+    const update = () => setRun(shouldRun());
+    const io = new IntersectionObserver(([e]) => {
+      onScreen = e.isIntersecting;
+      update();
+    });
     io.observe(cv);
+    document.addEventListener("visibilitychange", update);
+    const menu = frame === "hero" ? new MutationObserver(update) : null;
+    menu?.observe(document.documentElement, { attributes: true, attributeFilter: [MENU_OPEN_ATTR] });
+    let first = true;
     const ro = new ResizeObserver(() => {
-      size();
-      render();
+      // The first callback reports the size the canvas was set up with.
+      if (first) {
+        first = false;
+        return;
+      }
+      setSize();
     });
     ro.observe(cv);
-    if (!reduced) raf = requestAnimationFrame(loop);
 
     return () => {
-      cancelAnimationFrame(raf);
       io.disconnect();
       ro.disconnect();
+      menu?.disconnect();
+      document.removeEventListener("visibilitychange", update);
+      stop();
+      cv.remove();
+      host.removeAttribute("data-ready");
     };
   }, [reduced, frame]);
 
-  return <canvas ref={ref} className={className} aria-hidden="true" data-stars />;
+  return <span ref={ref} className={className} aria-hidden="true" data-stars-host />;
 }

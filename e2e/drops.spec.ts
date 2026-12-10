@@ -55,7 +55,8 @@ test("cards stack like stories: each new card covers the previous one", async ({
   const b2 = (await c2.boundingBox())!;
   expect(b1.width / b2.width).toBeCloseTo(0.94, 2);
   expect(b1.y).toBeLessThan(b2.y); // the covered card peeks out above the top one
-  expect(await c1.evaluate((el) => getComputedStyle(el).filter)).toContain("brightness(0.6)");
+  // Dimmed by a black shade at 40% (looks like brightness(0.6), but only opacity moves).
+  expect(Number(await c1.locator(":scope > [data-drop-shade]").evaluate((el) => getComputedStyle(el).opacity))).toBeCloseTo(0.4, 2);
   // The section heading stays on screen for the whole pin.
   await expect(page.getByRole("heading", { level: 2, name: "01 DROPS" })).toBeInViewport({ ratio: 1 });
 

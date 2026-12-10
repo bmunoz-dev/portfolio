@@ -9,7 +9,9 @@ import { gsap } from "@/motion/gsap";
  *   for i ≥ 1, card i slides up over the stack during the first SLIDE of the unit, while every card under it
  *   steps one level back: the one just covered scales to 0.94 and dims to 60%, deeper ones keep receding,
  *   each lifted so its top edge peeks out above the card in front of it.
- * Only transform and filter are animated; the bars are painted from the playhead (data-progress + scaleX).
+ * Only transform and opacity are animated, so the compositor moves the cards without repainting them: a covered card
+ * is dimmed by a black shade laid over it ([data-drop-shade], added here) at 40% opacity, which looks the same as
+ * brightness(0.6). The bars are painted from the playhead (data-progress + scaleX).
  */
 
 /** How a card looks once it's covered (depth 1); deeper cards repeat the step. */
@@ -31,14 +33,19 @@ export function activeCard(t: number, n: number): number {
 const depthState = (d: number) => ({
   scale: 1 - (1 - COVERED.scale) * d,
   y: -COVERED.lift * d,
-  filter: `brightness(${d > 0 ? COVERED.brightness : 1})`,
 });
+
+/** The shade's opacity over a card at depth d: black at 1 - brightness darkens it like brightness() would. */
+const shadeState = (d: number) => ({ opacity: d > 0 ? 1 - COVERED.brightness : 0 });
+
+const SHADE = "data-drop-shade";
 
 /** Undo what the timeline writes outside GSAP's own records: call it after reverting the timeline's context. */
 export function clearDropsState(root: HTMLElement): void {
   for (const c of root.querySelectorAll<HTMLElement>("[data-drop]")) {
     c.removeAttribute("data-covered");
     c.style.removeProperty("--open");
+    c.querySelector(`:scope > [${SHADE}]`)?.remove();
   }
 }
 
@@ -49,6 +56,13 @@ export function buildDropsTimeline(root: HTMLElement, onActive?: (index: number)
     fill: bar.querySelector<HTMLElement>("[data-progress-fill]"),
   }));
   const n = cards.length;
+  const shades = cards.map((c) => {
+    const el = c.querySelector<HTMLElement>(`:scope > [${SHADE}]`) ?? document.createElement("span");
+    el.setAttribute(SHADE, "");
+    el.setAttribute("aria-hidden", "true");
+    c.append(el);
+    return el;
+  });
 
   const paint = (t: number) =>
     bars.forEach(({ bar, fill }, i) => {
@@ -78,6 +92,7 @@ export function buildDropsTimeline(root: HTMLElement, onActive?: (index: number)
 
   // Cards shrink towards their top edge, so a covered card's border stays visible above the next one.
   gsap.set(cards, { transformOrigin: "50% 0%", force3D: true, ...depthState(0) });
+  gsap.set(shades, shadeState(0));
   // Waiting cards sit a full viewport below their slot, out of the (clipped) pinned section.
   const below = () => window.innerHeight;
   if (n > 1) gsap.set(cards.slice(1), { y: below });
@@ -90,6 +105,7 @@ export function buildDropsTimeline(root: HTMLElement, onActive?: (index: number)
     tl.fromTo(cards[i], { "--open": 0 }, { "--open": 1, duration: SLIDE, ease: "power2.inOut", immediateRender: false }, i);
     for (let j = 0; j < i; j++) {
       tl.fromTo(cards[j], depthState(i - 1 - j), { ...depthState(i - j), duration: SLIDE, ease: "power2.out", immediateRender: false }, i);
+      tl.fromTo(shades[j], shadeState(i - 1 - j), { ...shadeState(i - j), duration: SLIDE, ease: "power2.out", immediateRender: false }, i);
     }
   }
   // Pad to one unit per card: the last story needs its own stretch of scroll for its bar.

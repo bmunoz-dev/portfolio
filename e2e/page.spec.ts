@@ -197,6 +197,11 @@ test("material is two tapes of technologies, never how long", async ({ page }) =
     // Animation and drag can each shift it by up to one list: half the track must still cover the tape.
     expect(track * 0.5).toBeGreaterThanOrEqual(tape.width);
   }
+  // Out of view the tapes hold still; once on screen they run.
+  const tape = page.locator("[data-material-tape]").first();
+  await expect(tape).toHaveAttribute("data-offscreen", "");
+  await tape.scrollIntoViewIfNeeded();
+  await expect(tape).not.toHaveAttribute("data-offscreen");
   const at = () => tracks(page).first().evaluate((el) => getComputedStyle(el).transform);
   const before = await at();
   await page.waitForTimeout(500);
