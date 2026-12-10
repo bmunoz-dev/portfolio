@@ -1,0 +1,33 @@
+---
+import { NotFoundView } from "@/components/case-study/NotFoundView";
+import { defaultLocale, isLocale } from "@/i18n/config";
+import { negotiateLocale } from "@/i18n/negotiate";
+import { frameProps } from "@/layouts/frame-props";
+import { SiteFrame } from "@/layouts/SiteFrame";
+import SiteLayout from "@/layouts/SiteLayout.astro";
+import { siteName } from "@/lib/site";
+
+export const prerender = false;
+
+const pathname = Astro.url.pathname;
+const segment = pathname.split("/")[1];
+const lang = isLocale(segment) ? segment : defaultLocale;
+
+if (!isLocale(segment) && !pathname.includes(".") && segment !== "api") {
+  const locale = negotiateLocale(Astro.request.headers.get("accept-language"));
+  const destination = new URL(Astro.url);
+  destination.pathname = `/${locale}${pathname === "/" ? "" : pathname}`;
+  const response = Astro.redirect(destination.pathname + destination.search, 307);
+  response.headers.set("Vary", "Accept-Language");
+  return response;
+}
+
+Astro.response.status = 404;
+Astro.response.statusText = "Not Found";
+const frame = frameProps(lang, pathname);
+---
+<SiteLayout lang={lang} title={`404 · ${siteName}`} noindex>
+  <SiteFrame {...frame} client:load>
+    <NotFoundView locale={lang} {pathname} client:load />
+  </SiteFrame>
+</SiteLayout>

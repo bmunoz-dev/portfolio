@@ -10,7 +10,7 @@ import { NavLinks } from "./NavLinks";
 import s from "./Nav.module.css";
 import { SiteMenu } from "./SiteMenu";
 
-type Props = { lang: Locale; dict: Dictionary; facts: MenuFacts };
+type Props = { lang: Locale; pathname: string; dict: Dictionary; facts: MenuFacts };
 
 /** Medellín, for the poster's vertical strip. */
 const COORDS = "06°15′N 75°34′W";
@@ -22,12 +22,12 @@ const YEAR = "MMXXVI";
  * The menu opens as a poster (design/brutalismo/menu-direcciones.html, option B): the section words stacked over the
  * hero's live point cloud, a note beside each word, loose mono blocks, a vertical strip and a status foot.
  */
-export function Nav({ lang, dict, facts }: Props) {
+export function Nav({ lang, pathname, dict, facts }: Props) {
   const nav = dict.nav;
-  const langSwitch = <LangSwitch lang={lang} label={dict.langSwitch.label} />;
+  const langSwitch = <LangSwitch lang={lang} pathname={pathname} label={dict.langSwitch.label} />;
   return (
     <header className={s.header}>
-      <a className={s.skip} href="#main">
+      <a className={s.skip} href="#main" data-astro-reload="">
         {dict.skipLink}
       </a>
       <SiteMenu
@@ -39,6 +39,7 @@ export function Nav({ lang, dict, facts }: Props) {
         <nav className={s.menuNav} aria-label={nav.label}>
           <NavLinks
             lang={lang}
+            pathname={pathname}
             labels={nav}
             notes={{
               work: (

@@ -1,59 +1,39 @@
 import type { Locale } from "@/i18n/config";
 import type { ProjectStats } from "./api";
 
-/**
- * The cards in About, in order. Kept here (not only in the API) so every card has its name and link even when the
- * API is down; the API's `/activity/projects` answers with the same ids.
- */
+/** Public repositories keyed to the drop where their activity is shown. */
 export const PROJECTS = [
   {
     id: "nexus-soft",
     name: "Nexus Soft",
     repo: "dbnexus69/nexus_soft",
     drop: "nexus-soft",
-    description: {
-      es: "Software multiempresa para agencias de viajes: ventas, cartera, cotizaciones y vouchers, cada agencia aislada por RLS en PostgreSQL.",
-      en: "Multi-tenant software for travel agencies: sales, receivables, quotes and vouchers, every agency isolated by RLS in PostgreSQL.",
-    },
   },
   {
     id: "anderp",
     name: "andERP",
     repo: "bmunoz-dev/andERP",
     drop: "anderp",
-    description: {
-      es: "Sistema de gestión de egresos, honorarios, prestadores y credenciales.",
-      en: "A system to manage expenses, fees, service providers and credentials.",
-    },
   },
   {
     id: "portfolio",
     name: { es: "Portafolio", en: "Portfolio" },
     repo: "bmunoz-dev/portfolio",
     drop: "portfolio",
-    description: {
-      es: "Este sitio en Next.js: estado en vivo, contacto y la actividad de GitHub que ves aquí.",
-      en: "This site, in Next.js: live status, a contact form and the GitHub activity you see here.",
-    },
   },
   {
     id: "portfolio-api",
     name: "Portfolio API",
     repo: "bmunoz-dev/portfolio-api",
     drop: "portfolio",
-    description: {
-      es: "La API en NestJS que alimenta este sitio: estado del sistema, formulario de contacto y estas cifras.",
-      en: "The NestJS API behind this site: system status, the contact form and these numbers.",
-    },
   },
 ] as const;
 
 export type ProjectMeta = (typeof PROJECTS)[number];
 
-export const projectName = (p: ProjectMeta, lang: Locale): string => (typeof p.name === "string" ? p.name : p.name[lang]);
+export const projectsForDrop = (slug: string) => PROJECTS.filter((project) => project.drop === slug);
 
-/** One line on what the project is, in the page's language. */
-export const projectDescription = (p: ProjectMeta, lang: Locale): string => p.description[lang];
+export const projectName = (p: ProjectMeta, lang: Locale): string => (typeof p.name === "string" ? p.name : p.name[lang]);
 
 export const AREAS = ["code", "tests", "docs", "styles", "config"] as const;
 export type AreaKey = (typeof AREAS)[number];

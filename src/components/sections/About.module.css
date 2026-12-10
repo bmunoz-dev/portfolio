@@ -1,48 +1,77 @@
-/* The first paragraph opens the section as a statement; the others sit beside it, the project rows below. */
+.about {
+  background: var(--strip);
+}
+
+.title {
+  display: flex;
+  align-items: flex-start;
+  gap: clamp(0.75rem, 2vw, 2rem);
+  margin: 0 0 clamp(1.25rem, 3vw, 2.75rem);
+  color: var(--ink);
+  font: 900 clamp(4rem, 11vw, 11rem) / 0.8 var(--font-anybody), var(--font-display);
+  font-variation-settings: "wdth" 85;
+  letter-spacing: -0.045em;
+}
+
+.title span {
+  padding-top: 0.4em;
+  color: var(--acc-2);
+  font: 500 0.875rem / 1 var(--font-mono);
+  letter-spacing: 0.1em;
+}
+
 .intro {
   display: grid;
-  grid-template-columns: 1fr;
-  gap: 1.25rem;
-  margin-bottom: 2.5rem;
+  grid-template-columns: minmax(0, 1fr);
+  margin-bottom: clamp(2rem, 5vw, 4.5rem);
+  border: 1px solid var(--line);
+}
+
+.statement,
+.paragraphs {
+  padding: clamp(1.25rem, 3vw, 3.5rem);
+}
+
+.statement {
+  background: var(--acc);
+  color: #fff;
 }
 
 .lead {
+  max-width: 27ch;
   margin: 0;
-  font-size: 1.5rem;
-  line-height: 1.3;
-  color: var(--ink);
-  max-width: 30ch;
+  font-size: clamp(1.375rem, 3.1vw, 2.625rem);
+  font-weight: 600;
+  line-height: 1.18;
+  letter-spacing: -0.035em;
+  text-wrap: pretty;
 }
 
-.paragraphs p {
-  margin: 0 0 1rem;
-  font-size: 1.0625rem;
-  line-height: 1.6;
-  color: var(--ink-2);
-  max-width: 60ch;
-}
-
-.paragraphs p:last-child {
-  margin-bottom: 0;
-}
-
-/* Photo as a garment-tag card, like the SPEC and CONTACT cards. Only rendered when content has a photo. */
-.photoCard {
-  margin: 0 0 1.5rem;
-  max-width: 20rem;
-  border: 2px solid var(--line);
+.paragraphs {
+  display: grid;
+  align-content: center;
+  gap: 1.25rem;
   background: var(--paper);
 }
 
-.photoHead {
-  display: flex;
-  justify-content: space-between;
-  padding: 0.5rem 0.75rem;
-  background: var(--ink);
-  color: var(--bg);
-  font-family: var(--font-mono);
-  font-size: 0.6875rem;
-  letter-spacing: 0.14em;
+.paragraphs p {
+  max-width: 56ch;
+  margin: 0;
+  color: var(--ink-2);
+  font-size: clamp(1rem, 1.3vw, 1.25rem);
+  line-height: 1.6;
+  text-wrap: pretty;
+}
+
+.paragraphs p + p {
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--line);
+}
+
+.photoCard {
+  max-width: 15rem;
+  margin: 0 0 1.25rem;
+  border: 1px solid currentColor;
 }
 
 .photo {
@@ -52,34 +81,12 @@
   filter: grayscale(1) contrast(1.1);
 }
 
-@media (min-width: 1024px) {
-  .intro {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    gap: calc(64 * var(--su));
-    align-items: end;
-    margin-bottom: calc(48 * var(--su));
+@media (min-width: 768px) {
+  .intro:has(.paragraphs) {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
   }
 
-  .withPhoto {
-    display: grid;
-    grid-template-columns: calc(160 * var(--su)) minmax(0, 1fr);
-    gap: calc(28 * var(--su));
-    align-items: end;
-  }
-
-  .photoCard {
-    margin: 0;
-    max-width: none;
-  }
-
-  .lead {
-    font-size: calc(34 * var(--su));
-    max-width: 26ch;
-  }
-
-  .paragraphs p {
-    margin-bottom: calc(14 * var(--su));
-    font-size: calc(17 * var(--su));
-    max-width: 56ch;
+  .paragraphs {
+    border-left: 1px solid var(--line);
   }
 }

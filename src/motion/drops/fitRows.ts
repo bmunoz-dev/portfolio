@@ -26,8 +26,8 @@ export function fitWdth(widthAt: (wdth: number) => number, avail: number): numbe
 
 /**
  * The shared font size (px): as tall as the box allows for `rows` rows, but small enough that the widest row
- * still fits at wdth 50. `widestAt50` is that row's width at 100px and wdth 50.
+ * still fits at wdth 50, with the same allowance for rounding. `widestAt50` is that row's width at 100px and wdth 50.
  */
 export function fitSize(box: { width: number; height: number }, widestAt50: number, rows: number): number {
-  return Math.min(box.height / rows / LINE, (100 * box.width) / widestAt50);
+  return Math.min(box.height / rows / LINE, (100 * box.width * SLACK) / widestAt50);
 }

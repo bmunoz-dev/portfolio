@@ -47,7 +47,7 @@ export function Toc({ items, label }: Props) {
       <ol className={s.tocList}>
         {items.map((i) => (
           <li key={i.id}>
-            <a href={`#${i.id}`} aria-current={active === i.id ? "location" : undefined} data-cursor="open">
+            <a href={`#${i.id}`} data-astro-reload="" aria-current={active === i.id ? "location" : undefined} data-cursor="open">
               {i.text}
             </a>
           </li>

@@ -168,7 +168,7 @@
   position: relative;
   display: block;
   width: 100%;
-  height: var(--mh, 300px);
+  height: var(--mh, min(36svh, (100vw - 2 * var(--gutter)) * 0.26));
   font-family: var(--font-anybody), "Arial Black", sans-serif;
   color: var(--acc);
   user-select: none;
@@ -215,6 +215,10 @@
 @media (max-width: 767px) {
   .hero {
     min-height: 520px;
+  }
+
+  .mark {
+    height: var(--mh, max(150px, 20svh));
   }
 
   .a2 {

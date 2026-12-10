@@ -3,6 +3,9 @@ node_modules/
 .next/
 .next-fixtures/
 out/
+.astro/
+dist/
+dist-fixtures/
 coverage/
 .env*
 !.env.example

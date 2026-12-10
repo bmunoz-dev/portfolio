@@ -208,6 +208,7 @@ test("the name is fitted again after the window is resized", async ({ page }) =>
 
 test("on a phone every card's name fills its box, fully open @mobile", async ({ page }) => {
   await page.goto("/es");
+  await page.locator("#work-title").scrollIntoViewIfNeeded();
   for (let i = 0; i < 3; i++) expectFilled(await rowFill(page, i));
 });
 

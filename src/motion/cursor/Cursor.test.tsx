@@ -2,8 +2,6 @@ import { act, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import en from "@/i18n/dictionaries/en.json";
 
-let pathname = "/en";
-vi.mock("next/navigation", () => ({ usePathname: () => pathname }));
 vi.mock("../MotionProvider", () => ({ useMotion: () => ({ finePointer: true, reduced: false }) }));
 
 import { Cursor } from "./Cursor";
@@ -16,7 +14,6 @@ const flushFrames = () =>
 
 let under: Element | null = null;
 beforeEach(() => {
-  pathname = "/en";
   frames.length = 0;
   vi.stubGlobal("requestAnimationFrame", (cb: FrameRequestCallback) => frames.push(cb));
   vi.stubGlobal("cancelAnimationFrame", () => {});
@@ -71,10 +68,9 @@ describe("Cursor", () => {
   });
 
   it("re-resolves the label after a route change", () => {
-    const { rerender } = setup();
+    setup();
     under = document.body;
-    pathname = "/en/drops/x";
-    rerender(<Page />);
+    fireEvent(document, new Event("astro:page-load"));
     expect(screen.getByTestId("cursor").textContent).toBe(en.cursor.scroll);
     flushFrames();
     expect(screen.getByTestId("cursor").textContent).toBe("");

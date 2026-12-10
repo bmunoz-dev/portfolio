@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { KIND } from "@/components/sections/DropCard";
 import type { DropMeta } from "@/content/schemas";
 import type { Locale } from "@/i18n/config";
@@ -24,9 +23,9 @@ export function CaseStudyHeader({ drop, number, lang, dict }: Props) {
   return (
     <header className={s.head}>
       <div className={s.intro}>
-        <Link className={s.back} href={`/${lang}#work`} data-cursor="open">
+        <a className={s.back} href={`/${lang}#work`} data-cursor="open">
           ← {dict.back}
-        </Link>
+        </a>
         <p className={s.kind}>{kind}</p>
         <h1 className={s.title}>{drop.title}</h1>
         <p className={s.summary}>{drop.summary}</p>

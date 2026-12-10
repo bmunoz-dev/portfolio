@@ -34,13 +34,13 @@ export default defineConfig({
   webServer: [
     {
       // CI builds in an earlier step; locally the e2e run builds for itself.
-      command: process.env.CI ? "pnpm exec next start -p 3300" : "pnpm build && pnpm exec next start -p 3300",
+      command: process.env.CI ? "pnpm exec astro preview --port 3300" : "pnpm build && pnpm exec astro preview --port 3300",
       url: "http://localhost:3300",
       reuseExistingServer: !process.env.CI,
       timeout: 180_000,
     },
     {
-      // A Next build bakes the content in (SSG), so the fixture server has its own build output.
+      // Astro prerenders the published pages, so the fixture server has its own build output.
       command: "pnpm build:fixtures && pnpm start:fixtures",
       url: "http://localhost:3100",
       reuseExistingServer: !process.env.CI,

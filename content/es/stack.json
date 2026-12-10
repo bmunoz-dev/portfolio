@@ -7,7 +7,7 @@
   { "category": "frameworks", "items": [
     { "name": "NestJS", "context": "Endpoints, módulos y corrección de bugs", "usedIn": ["work", "projects"] },
     { "name": "React", "context": "Interfaces y formularios", "usedIn": ["work", "studies", "projects"] },
-    { "name": "Next.js", "context": "Este portafolio, con App Router", "usedIn": ["projects"] }
+    { "name": "Astro", "context": "Este portafolio y sus páginas bilingües pregeneradas", "usedIn": ["projects"] }
   ] },
   { "category": "data", "items": [
     { "name": "PostgreSQL", "context": "Esquemas, migraciones y triggers", "usedIn": ["work", "projects"] },

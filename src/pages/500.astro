@@ -1,0 +1,14 @@
+---
+import ErrorView from "@/components/case-study/ErrorView";
+import { defaultLocale, isLocale } from "@/i18n/config";
+import SiteLayout from "@/layouts/SiteLayout.astro";
+import { siteName } from "@/lib/site";
+
+export const prerender = false;
+
+const segment = Astro.url.pathname.split("/")[1];
+const locale = isLocale(segment) ? segment : defaultLocale;
+---
+<SiteLayout lang={locale} title={`500 · ${siteName}`} noindex>
+  <ErrorView {locale} client:load />
+</SiteLayout>

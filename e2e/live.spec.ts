@@ -24,16 +24,11 @@ const projects = {
 };
 
 
-/**
- * Scrolls the project cards into view until they show `text`. The pinned hero adds height as it hydrates, which can
- * push About back out of view after a single scroll.
- */
 async function showProjects(page: Page, text: string) {
-  const slot = page.locator("#projects-slot");
-  await expect(async () => {
-    await slot.scrollIntoViewIfNeeded();
-    await expect(slot).toContainText(text, { timeout: 1000 });
-  }).toPass({ timeout: 15_000 });
+  const activity = page.getByRole("region", { name: "GitHub activity" });
+  await activity.scrollIntoViewIfNeeded();
+  await expect(activity).toContainText(text);
+  return activity;
 }
 
 test("submits and shows the sent state", async ({ page }) => {
@@ -74,22 +69,35 @@ test("falls back to email when backend is offline", async ({ page }) => {
   await expect(page.locator('#contact-form-slot a[href^="mailto:"]')).toBeVisible();
 });
 
-test("project cards fill in with each project's commits", async ({ page }) => {
-  await page.route("**/activity/projects", (r) => r.fulfill({ status: 200, contentType: "application/json", headers: cors, body: JSON.stringify(projects) }));
-  await page.goto("/en");
-  await showProjects(page, "+1.2k");
-  await expect(page.locator('#projects-slot [data-project="nexus-soft"]')).toContainText("123");
-  await expect(page.locator("#projects-slot [data-cell]")).toHaveCount(4 * 112);
-  await expect(page.locator('#projects-slot [data-project="anderp"] a')).toHaveAttribute("href", "/en/drops/anderp");
+test("a drop links to its case and only the matching repositories have activity", async ({ page }) => {
+  let calls = 0;
+  await page.route("**/activity/projects", (r) => {
+    calls++;
+    return r.fulfill({ status: 200, contentType: "application/json", headers: cors, body: JSON.stringify(projects) });
+  });
+  await page.setViewportSize({ width: 700, height: 900 }); // Unpinned cards.
+  await page.goto("/en#about");
+  await expect(page.locator("#about [data-project]")).toHaveCount(0);
+  expect(calls).toBe(0);
+
+  await page.locator('[data-drop] a[href="/en/drops/portfolio"]').click();
+  await expect(page).toHaveURL(/\/en\/drops\/portfolio$/);
+  const activity = await showProjects(page, "+1.2k");
+  await expect(activity.locator("[data-project]")).toHaveCount(2);
+  await expect(activity.locator('[data-project="portfolio"]')).toContainText("6 commits");
+  await expect(activity.locator('[data-project="portfolio-api"]')).toContainText("7 commits");
+  await expect(activity.locator("[data-cell]")).toHaveCount(2 * 112);
+  expect(calls).toBe(1);
 });
 
-test("project cards show an offline note on 503", async ({ page }) => {
+test("case activity shows an offline note on 503", async ({ page }) => {
   await page.route("**/activity/projects", (r) => r.fulfill({ status: 503, headers: cors, body: "" }));
-  await page.goto("/en");
+  await page.goto("/en/drops/nexus-soft");
   await showProjects(page, "API OFFLINE");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Nexus Soft");
 });
 
-test("project cards keep the same height when offline", async ({ page }) => {
+test("case activity keeps its height when offline", async ({ page }) => {
   const height = async (status: number) => {
     await page.unroute("**/activity/projects").catch(() => {});
     await page.route("**/activity/projects", (r) =>
@@ -97,9 +105,9 @@ test("project cards keep the same height when offline", async ({ page }) => {
         ? r.fulfill({ status, contentType: "application/json", headers: cors, body: JSON.stringify(projects) })
         : r.fulfill({ status, headers: cors, body: "" }),
     );
-    await page.goto("/en");
-    await showProjects(page, status === 200 ? "+1.2k" : "API OFFLINE");
-    return (await page.locator("#projects-slot > div").boundingBox())!.height;
+    await page.goto("/en/drops/nexus-soft");
+    const activity = await showProjects(page, status === 200 ? "+1.2k" : "API OFFLINE");
+    return (await activity.boundingBox())!.height;
   };
   const ready = await height(200);
   const offline = await height(503);
@@ -144,31 +152,28 @@ test("recovers from a cold API: retries soon after failures, then goes online", 
       : route.fulfill({ status: 200, contentType: "application/json", headers: cors, body: JSON.stringify(projects) });
   });
 
-  const res = await page.goto("/en");
+  const res = await page.goto("/en/drops/nexus-soft");
   expect(await res!.text()).toContain("CHECKING SYSTEMS…");
   const foot = page.locator("[data-status-foot]");
-  const email = page.locator('#contact-form-slot input[name="email"]');
-  await showProjects(page, "API OFFLINE");
+  const activity = await showProjects(page, "API OFFLINE");
   await expect(foot).toHaveText("BACKEND UNREACHABLE");
-  await expect(email).toBeDisabled();
 
   const started = Date.now();
   await expect(foot).toHaveText("ALL SYSTEMS NOMINAL", { timeout: 13_000 });
   expect(Date.now() - started).toBeLessThan(13_000);
   expect(await page.evaluate(() => (window as unknown as { __foot: string[] }).__foot)).toEqual(["offline", "online"]);
-  await expect(email).toBeEnabled();
-  await expect(page.locator('#contact-form-slot a[href^="mailto:"]')).toHaveCount(0);
-  await expect(page.locator('#projects-slot [data-project="nexus-soft"]')).toContainText("123");
+  await expect(activity).not.toContainText("API OFFLINE");
+  await expect(activity.locator('[data-project="nexus-soft"]')).toContainText("123 commits");
   expect(statusCalls).toBe(3);
   expect(projectCalls).toBe(2);
 });
 
 test("a 200 {} from /activity/projects shows the offline note and keeps the page", async ({ page }) => {
   await page.route("**/activity/projects", (r) => r.fulfill({ status: 200, contentType: "application/json", headers: cors, body: "{}" }));
-  await page.goto("/en");
+  await page.goto("/en/drops/nexus-soft");
   await showProjects(page, "API OFFLINE");
-  await expect(page.locator("h1").first()).toBeVisible();
-  await expect(page.locator("#contact-form-slot form")).toBeVisible();
+  await expect(page.locator("h1")).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Architecture" })).toBeVisible();
 });
 
 test("a 200 {} from /status reads BACKEND UNREACHABLE, not CHECKING forever", async ({ page }) => {

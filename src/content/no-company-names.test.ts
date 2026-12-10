@@ -16,7 +16,7 @@ const terms = fs.existsSync(listFile)
       .filter(Boolean)
   : [];
 
-const TEXT = /\.(json|mdx?|txt|tsx?|mjs|cjs|js|css|html|ya?ml)$/i;
+const TEXT = /\.(json|mdx?|txt|tsx?|astro|mjs|cjs|js|css|html|ya?ml)$/i;
 const SKIP_DIRS = new Set(["node_modules", ".git"]);
 
 function files(dir: string): string[] {
@@ -28,7 +28,7 @@ function files(dir: string): string[] {
   });
 }
 
-const roots = ["content", "docs", "scripts", "src", "e2e", "public", ".next/server/app"].map((d) => path.join(root, d));
+const roots = ["content", "docs", "scripts", "src", "e2e", "public", "dist/client", "dist-fixtures/client"].map((d) => path.join(root, d));
 
 describe.skipIf(terms.length === 0)("no company names in the public repo", () => {
   it("finds none of the denied names in content, docs, code or the built HTML", () => {

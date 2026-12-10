@@ -49,6 +49,7 @@ export function Tape({ direction, children }: Props) {
       ref={tape}
       className={s.tape}
       data-material-tape
+      data-offscreen=""
       data-direction={direction}
       data-cursor="drag"
       onPointerDown={(e) => {

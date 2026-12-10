@@ -15,7 +15,7 @@ const count = (forms: { one: string; other: string }, n: number, lang: Locale) =
   fill(new Intl.PluralRules(lang).select(n) === "one" ? forms.one : forms.other, { n });
 
 /** The heading row of an About block: its name, and its period or scope on the right. */
-export function BlockHead({ title, meta }: { title: string; meta: string }) {
+function BlockHead({ title, meta }: { title: string; meta: string }) {
   return (
     <h3 className={s.head} aria-label={`${title} · ${meta}`}>
       <span className={s.title}>{title}</span>

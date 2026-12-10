@@ -103,7 +103,9 @@
     "downloadCv": "Descargar PDF"
   },
   "projects": {
-    "panelLabel": "Actividad por proyecto en GitHub",
+    "panelLabel": "Actividad en GitHub",
+    "missing": "No hay datos para este repositorio.",
+    "linesSummary": "Líneas añadidas: {added}. Líneas eliminadas: {removed}.",
     "offline": "SIN CONEXIÓN CON LA API",
     "cached": "EN CACHÉ",
     "commits": "commits · 16 sem",
@@ -118,13 +120,10 @@
       "config": "Config"
     },
     "testsRatio": "Tests por línea de código",
-    "summary": "{commits} commits en las últimas 16 semanas.",
-    "view": "Ver el caso"
+    "summary": "{commits} commits en las últimas 16 semanas."
   },
   "experience": {
     "present": "HOY",
-    "personal": "Proyectos personales",
-    "personalMeta": "Repos públicos · últimas 16 semanas",
     "asOf": "Datos al {date}",
     "label": "Trabajo en {company}",
     "private": {

@@ -1,0 +1,22 @@
+---
+import { Material } from "@/components/sections/Material";
+import { getAbout, getDrops, getStack } from "@/content/read";
+import { getWork } from "@/content/work";
+import { locales } from "@/i18n/config";
+import { frameProps } from "@/layouts/frame-props";
+import { HomePage } from "@/layouts/HomePage";
+import SiteLayout from "@/layouts/SiteLayout.astro";
+
+export function getStaticPaths() {
+  return locales.map((lang) => ({ params: { lang } }));
+}
+
+const { lang } = Astro.params;
+const drops = getDrops(lang);
+const frame = frameProps(lang, Astro.url.pathname, drops);
+---
+<SiteLayout lang={lang} alternates={{ es: "/es", en: "/en", "x-default": "/en" }}>
+  <HomePage {...frame} about={getAbout(lang)} drops={drops} work={getWork(lang)} client:load>
+    <Material slot="material" groups={getStack(lang)} dict={frame.dict} client:visible={{ rootMargin: "150px" }} />
+  </HomePage>
+</SiteLayout>

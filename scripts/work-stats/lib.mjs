@@ -8,7 +8,7 @@ const IGNORED = [
   /^\.(agents|claude|specify|cursor)\//,
   /(^|\/)drizzle\/meta\//,
   /(^|\/)(pnpm-lock\.yaml|package-lock\.json|yarn\.lock)$/,
-  /(^|\/)(dist|build|\.next|out)\//,
+  /(^|\/)(dist|dist-fixtures|build|\.astro|\.next|out)\//,
 ];
 
 /** @returns {"code"|"tests"|"docs"|"styles"|"config"|null} */

@@ -23,6 +23,7 @@ export function DropTitle({ title, rows, className, rowsClassName }: Props) {
     const els = [...box.querySelectorAll<HTMLElement>("[data-row]")];
     let cancelled = false;
     let raf = 0;
+    let visibility: IntersectionObserver | undefined;
 
     // Layout width of a row at a given wdth, fully open: offsetWidth ignores the card's scale in the stack.
     const widthAt = (el: HTMLElement, wd: number) => {
@@ -50,20 +51,33 @@ export function DropTitle({ title, rows, className, rowsClassName }: Props) {
     };
 
     const ro = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(schedule);
-    // A face that swaps in later (a weight or subset arriving after `ready`) changes the rows, not the box.
-    document.fonts?.addEventListener("loadingdone", schedule);
-    const fonts = document.fonts?.ready ?? Promise.resolve();
-    fonts
-      .catch(() => {})
-      .then(() => {
+    const start = () => {
+      // A face that swaps in later changes the rows, even if the box did not resize.
+      document.fonts?.addEventListener("loadingdone", schedule);
+      void (document.fonts?.ready ?? Promise.resolve()).catch(() => {}).then(() => {
         if (cancelled) return;
         measure();
         ro?.observe(box);
       });
+    };
+
+    const section = h.closest("[data-drops]");
+    if (section && typeof IntersectionObserver !== "undefined" && window.matchMedia("(max-width: 767px)").matches) {
+      // The plain list is below the first screen on phones. Fit its titles as the reader approaches.
+      visibility = new IntersectionObserver(([entry]) => {
+        if (cancelled || !entry.isIntersecting) return;
+        visibility?.disconnect();
+        start();
+      }, { rootMargin: "0px 0px -15% 0px" });
+      visibility.observe(section);
+    } else {
+      start();
+    }
     return () => {
       cancelled = true;
       cancelAnimationFrame(raf);
       ro?.disconnect();
+      visibility?.disconnect();
       document.fonts?.removeEventListener("loadingdone", schedule);
     };
   }, [key]);

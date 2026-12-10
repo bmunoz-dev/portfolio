@@ -3,8 +3,6 @@ import { hydrateRoot } from "react-dom/client";
 import { renderToString } from "react-dom/server";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-vi.mock("next/navigation", () => ({ usePathname: () => "/en/drops/does-not-exist" }));
-
 import { NotFoundTerminal } from "./NotFoundTerminal";
 
 afterEach(() => {
@@ -12,10 +10,10 @@ afterEach(() => {
   document.body.innerHTML = "";
 });
 
-const props = { message: "This page doesn't exist or isn't out yet.", label: "Error response" };
+const props = { path: "/en/drops/does-not-exist", message: "This page doesn't exist or isn't out yet.", label: "Error response" };
 
 describe("NotFoundTerminal", () => {
-  it("server-renders a stable placeholder, then fills in the path and the time after hydration", async () => {
+  it("server-renders a stable placeholder, then fills in the time after hydration", async () => {
     vi.useFakeTimers({ toFake: ["Date"] });
     vi.setSystemTime(new Date("2026-11-29T10:00:00.000Z"));
     const container = document.createElement("div");

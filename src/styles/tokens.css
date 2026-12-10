@@ -20,6 +20,11 @@
   --ink-foot: #7a7a82;
   --focus-ring: 2px solid var(--acc-line);
 
+  --font-anton: "Anton";
+  --font-inter: "Inter Variable";
+  --font-jetbrains: "JetBrains Mono Variable";
+  --font-anybody: "Anybody Variable";
+
   --font-display: var(--font-anton), "Anton", Impact, sans-serif;
   --font-text: var(--font-inter), "Inter", system-ui, sans-serif;
   --font-mono: var(--font-jetbrains), "JetBrains Mono", ui-monospace, monospace;

@@ -203,7 +203,8 @@
   scroll-margin-top: calc(var(--nav-h) + 1.5rem);
 }
 
-.body > :first-child {
+.body > :first-child,
+.body > :global(astro-slot) > :first-child {
   margin-top: 0;
 }
 
