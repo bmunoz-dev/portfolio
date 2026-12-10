@@ -19,7 +19,7 @@ for (const lang of ["es", "en"]) {
     await expect(page.locator("[data-drop]").nth(1)).toContainText("SIDE PROJECT");
     await expect(page.locator("[data-drop]").nth(2)).toContainText("DROP 03");
     await expect(page.locator("[data-drop]").nth(2)).toContainText("CASE STUDY");
-    await expect(page.locator("#about #projects-slot")).toBeAttached();
+    await expect(page.locator("#about [data-project]")).toHaveCount(0);
     // The job block sits above the personal projects: one row per area, never a link; only the first row is open.
     await expect(page.locator("#about #experience [data-group]")).toHaveCount(2);
     await expect(page.locator("#about [data-open]")).toHaveCount(1);
@@ -29,22 +29,18 @@ for (const lang of ["es", "en"]) {
   });
 }
 
-test("About opens one project row at a time", async ({ page }) => {
+test("About opens one private work area at a time", async ({ page }) => {
   await page.goto("/en");
   const about = page.locator("#about");
-  await expect(about.getByRole("heading", { level: 4 })).toHaveCount(6);
-  const nexus = about.getByRole("button", { name: "Nexus Soft" });
-  await nexus.scrollIntoViewIfNeeded();
-  // Clicking the row's head, not only its name, opens it: the button covers the whole head.
-  await page.locator('[data-project="nexus-soft"] > :first-child').click({ position: { x: 400, y: 40 } });
-  await expect(nexus).toHaveAttribute("aria-expanded", "true");
-  await expect(about.getByRole("button", { name: "Identity and access" })).toHaveAttribute("aria-expanded", "false");
-  await expect(page.locator("#about [data-open]")).toHaveCount(1);
-  await expect(about.getByRole("link", { name: "View the case: Nexus Soft" })).toBeVisible();
-  await nexus.click();
-  await expect(page.locator("#about [data-open]")).toHaveCount(0);
-  // A closed panel keeps its link out of reach.
-  await expect(about.getByRole("link", { name: "View the case: Nexus Soft" })).toHaveCount(0);
+  await expect(about.getByRole("heading", { level: 4 })).toHaveCount(2);
+  const [first, second] = await about.locator("#experience button").all();
+  await expect(first).toHaveAttribute("aria-expanded", "true");
+  await second.click();
+  await expect(second).toHaveAttribute("aria-expanded", "true");
+  await expect(first).toHaveAttribute("aria-expanded", "false");
+  await expect(about.locator("[data-open]")).toHaveCount(1);
+  await second.click();
+  await expect(about.locator("[data-open]")).toHaveCount(0);
 });
 
 const NAV = {
@@ -218,10 +214,13 @@ test("hovering a tape pauses it", async ({ page }) => {
 test("dragging a tape moves it with the mouse", async ({ page }) => {
   await page.setViewportSize({ width: 1920, height: 1080 });
   await page.goto("/en");
+  // The pinned section above the tapes changes their position when the page hydrates.
+  await expect(page.locator(".pin-spacer:has([data-drops])")).toHaveCount(1);
   const tape = page.locator("[data-material-tape]").first();
   await tape.scrollIntoViewIfNeeded();
   const box = (await tape.boundingBox())!;
   const y = box.y + box.height / 2;
+  await expect(tape).not.toHaveAttribute("data-offscreen");
   // Hovering stops the tape, so the tile only moves with the drag.
   await page.mouse.move(box.x + 900, y);
   await expect(tracks(page).first()).toHaveCSS("animation-play-state", "paused");
@@ -303,6 +302,7 @@ test("the contact terminal fits a phone without horizontal scroll", async ({ pag
 test("coming-soon and one-word names fit their cards too @fixtures", async ({ page }) => {
   await page.setViewportSize({ width: 700, height: 900 }); // the plain list: every card at rest
   await page.goto("/en");
+  await page.locator("#work-title").scrollIntoViewIfNeeded();
   const cards = page.locator("[data-drop]");
   await expect(cards).toHaveCount(4);
   for (const card of await cards.all()) {

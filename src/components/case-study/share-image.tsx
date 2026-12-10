@@ -1,21 +1,18 @@
 import { readFile } from "node:fs/promises";
 import path from "node:path";
-import { ImageResponse } from "next/og";
-import { getProfile } from "@/content/load";
-import { isLocale, defaultLocale } from "@/i18n/config";
+import satori from "satori";
+import sharp from "sharp";
+import { getProfile } from "@/content/read";
+import type { Locale } from "@/i18n/config";
 
-export const alt = "BACK END. · B. Muñoz";
-export const size = { width: 1200, height: 630 };
-export const contentType = "image/png";
+const size = { width: 1200, height: 630 };
 
-export default async function Image({ params }: { params: Promise<{ lang: string }> }) {
-  const { lang: raw } = await params;
-  const lang = isLocale(raw) ? raw : defaultLocale;
+export async function shareImage(lang: Locale) {
   const { displayName, spec } = getProfile(lang);
   // Local TTF (satori can't read woff2); no runtime network fetch.
   const anton = await readFile(path.join(process.cwd(), "src/assets/fonts/Anton-Regular.ttf"));
 
-  return new ImageResponse(
+  const svg = await satori(
     (
       <div
         style={{
@@ -43,6 +40,8 @@ export default async function Image({ params }: { params: Promise<{ lang: string
         </div>
       </div>
     ),
-    { ...size, fonts: [{ name: "Anton", data: anton, style: "normal", weight: 400 }] },
+    { ...size, fonts: [{ name: "Anton", data: Uint8Array.from(anton).buffer, style: "normal", weight: 400 }] },
   );
+  const png = await sharp(Buffer.from(svg)).png().toBuffer();
+  return new Response(Uint8Array.from(png), { headers: { "Content-Type": "image/png" } });
 }

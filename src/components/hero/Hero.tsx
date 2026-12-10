@@ -24,7 +24,7 @@ export function Hero({ profile, dict }: Props) {
           {t.tag.role} · {t.tag.place} · <b>{t.tag.available}</b> {t.tag.mode}
         </p>
         <div className={`${s.cta} ${s.fade}`} data-hero-cta>
-          <a className={`${s.btn} ${s.primary}`} href="#work" data-cursor="open">
+          <a className={`${s.btn} ${s.primary}`} href="#work" data-astro-reload="" data-cursor="open">
             {t.projects} <span className={s.arr} aria-hidden="true">→</span>
           </a>
           <a className={s.btn} href={profile.cvUrl} data-cursor="cv" download>

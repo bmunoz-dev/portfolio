@@ -7,7 +7,7 @@ type Rows = { openId: string | null; toggle: (id: string) => void };
 
 const RowsContext = createContext<Rows | null>(null);
 
-/** Holds which row of About is open, so opening one closes the other, across the job and the personal blocks. */
+/** Holds which row of About is open, so opening one closes the other, across the work areas. */
 export function RowsGroup({ initial, children }: { initial: string | null; children: ReactNode }) {
   const [openId, setOpenId] = useState(initial);
   const toggle = useCallback((id: string) => setOpenId((current) => (current === id ? null : id)), []);
@@ -103,8 +103,3 @@ export function ProjectRow(props: Props) {
     </div>
   );
 }
-
-/** The link to a project's case, at the foot of its open row. */
-export const rowLinkClass = s.link;
-/** A small tag in a row's status line (EN CACHÉ). */
-export const rowTagClass = s.tag;

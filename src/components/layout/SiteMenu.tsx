@@ -28,7 +28,7 @@ export function SiteMenu({ openLabel, closeLabel, langSwitch, children, whileOpe
 
   useEffect(() => {
     if (!open) return;
-    const others = [...document.body.children].filter((el) => !el.contains(button.current));
+    const others = document.querySelectorAll("main, footer");
     others.forEach((el) => el.setAttribute("inert", ""));
     // Tells the hero's point cloud it is covered, so it stops animating.
     document.documentElement.setAttribute(MENU_OPEN_ATTR, "");

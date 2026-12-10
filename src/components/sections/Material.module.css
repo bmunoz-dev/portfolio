@@ -65,6 +65,14 @@
   animation-play-state: paused;
 }
 
+/* Offscreen tapes have a known height. Keep their place while the browser skips laying out the copies. */
+@media (prefers-reduced-motion: no-preference) {
+  .tape[data-offscreen] .drag {
+    content-visibility: auto;
+    contain-intrinsic-height: var(--tile);
+  }
+}
+
 /* Only a real hover: on touch screens :hover sticks after a tap and would leave the tape stopped. */
 @media (hover: hover) {
   .tape:hover .track {

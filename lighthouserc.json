@@ -1,11 +1,11 @@
 {
   "ci": {
     "collect": {
-      "startServerCommand": "pnpm start",
-      "startServerReadyPattern": "Ready",
+      "startServerCommand": "pnpm exec astro preview --port 3400",
+      "startServerReadyPattern": "Server listening",
       "url": [
-        "http://localhost:3000/en",
-        "http://localhost:3000/es"
+        "http://localhost:3400/en",
+        "http://localhost:3400/es"
       ],
       "numberOfRuns": 3,
       "settings": {

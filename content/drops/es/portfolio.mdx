@@ -7,7 +7,7 @@ summary: "Este sitio y la API en NestJS que lo alimenta: estado en vivo, contact
 metric:
   value: "100"
   label: Accesibilidad en Lighthouse
-stack: [Next.js, TypeScript, NestJS, PostgreSQL, TypeORM, Playwright]
+stack: [Astro, TypeScript, NestJS, PostgreSQL, TypeORM, Playwright]
 ---
 
 ## Problema
@@ -18,11 +18,11 @@ Por eso el sitio tiene una API propia detrás: el indicador de estado, el formul
 
 ## Arquitectura
 
-Son dos repositorios: el sitio en Next.js y la API en NestJS.
+Son dos repositorios: el sitio en Astro y la API en NestJS.
 
 ```text
 Navegador
-  ├─ Next.js · páginas estáticas, contenido validado con zod
+  ├─ Astro · páginas estáticas, contenido validado con zod
   └─ fetch + zod ─► API NestJS
        ├─ GET /status    SELECT 1 + sincronización de GitHub
        ├─ POST /contact  Postgres + correo con Resend
@@ -51,7 +51,7 @@ La API está organizada en módulos por funcionalidad (`status`, `contact` y `ac
 
 ## Stack
 
-- **Sitio:** Next.js 16 (App Router), React 19, TypeScript, CSS Modules, GSAP y Lenis, zod, Vitest, Playwright y Lighthouse CI.
+- **Sitio:** Astro 6, React 19, TypeScript, CSS Modules, GSAP y Lenis, zod, Vitest, Playwright y Lighthouse CI.
 - **API:** NestJS 11, TypeScript, PostgreSQL con TypeORM, Resend, OpenAPI, Docker y GitHub Actions.
 
 ## Links

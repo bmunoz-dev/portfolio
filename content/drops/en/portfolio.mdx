@@ -7,7 +7,7 @@ summary: "This site and the NestJS API behind it: live status, a contact form an
 metric:
   value: "100"
   label: Lighthouse accessibility
-stack: [Next.js, TypeScript, NestJS, PostgreSQL, TypeORM, Playwright]
+stack: [Astro, TypeScript, NestJS, PostgreSQL, TypeORM, Playwright]
 ---
 
 ## Problem
@@ -18,11 +18,11 @@ So the site has its own API behind it: the status indicator, the contact form an
 
 ## Architecture
 
-There are two repositories: the site in Next.js and the API in NestJS.
+There are two repositories: the site in Astro and the API in NestJS.
 
 ```text
 Browser
-  ├─ Next.js · static pages, content validated with zod
+  ├─ Astro · static pages, content validated with zod
   └─ fetch + zod ─► NestJS API
        ├─ GET /status    SELECT 1 + last GitHub sync
        ├─ POST /contact  Postgres + email through Resend
@@ -51,7 +51,7 @@ The API is split into feature modules (`status`, `contact` and `activity`), uses
 
 ## Stack
 
-- **Site:** Next.js 16 (App Router), React 19, TypeScript, CSS Modules, GSAP and Lenis, zod, Vitest, Playwright and Lighthouse CI.
+- **Site:** Astro 6, React 19, TypeScript, CSS Modules, GSAP and Lenis, zod, Vitest, Playwright and Lighthouse CI.
 - **API:** NestJS 11, TypeScript, PostgreSQL with TypeORM, Resend, OpenAPI, Docker and GitHub Actions.
 
 ## Links

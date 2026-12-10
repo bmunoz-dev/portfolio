@@ -42,7 +42,7 @@ export function Footer({ dict, profile }: Props) {
           <a href={`${apiUrl()}/docs`} data-cursor="open">
             API · /docs<span className="visually-hidden">: {dict.footer.apiDocs}</span>
           </a>
-          <a className={s.top} href="#top" data-cursor="open">
+          <a className={s.top} href="#top" data-astro-reload="" data-cursor="open">
             {dict.footer.backToTop} <span aria-hidden="true">↑</span>
           </a>
         </div>

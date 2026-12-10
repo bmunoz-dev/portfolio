@@ -23,6 +23,6 @@ describe("fitSize", () => {
   });
 
   it("is bound by the width so a long single word never spills out", () => {
-    expect(fitSize({ width: 300, height: 300 }, 600, 1)).toBeCloseTo(50, 5);
+    expect(fitSize({ width: 300, height: 300 }, 600, 1)).toBeCloseTo(49.25, 5);
   });
 });

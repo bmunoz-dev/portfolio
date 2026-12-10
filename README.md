@@ -1,6 +1,6 @@
 # portfolio-web
 
-Personal portfolio of a backend developer, built so the site itself is part of the proof: a content-driven Next.js frontend with GSAP-animated sections, backed by a real API of its own for the live parts of the page. Bilingual (es/en), dark only, and designed so a recruiter can find the role, availability, CV and contact in seconds while a tech lead can dig into the case studies.
+Personal portfolio of a backend developer, built so the site itself is part of the proof: a content-driven Astro frontend with GSAP-animated sections, backed by a real API of its own for the live parts of the page. Bilingual (es/en), dark only, and designed so a recruiter can find the role, availability, CV and contact in seconds while a tech lead can dig into the case studies.
 
 ![Home page, English version](docs/screenshot.png)
 
@@ -11,14 +11,14 @@ The screenshot shows the offline state on purpose: with no API running, the stat
 - **Kinetic hero**: oversized outlined/solid typography that moves with the scroll.
 - **Story-stack drops**: projects ("drops") pinned and stacked as you scroll, each one linking to a full case study at `/[lang]/drops/[slug]`.
 - **Label cursor**: a small label that trails the pointer and names what you are hovering (`VIEW DROP`, `DOWNLOAD CV`, ...). The native cursor always stays visible.
-- **Live status from the companion API**: system status, GitHub activity grid and a contact form. The page never waits for the API: it shows `CHECKING SYSTEMS…`, then `OFFLINE` after 2.5 s, and the contact form falls back to a plain email link. The API scales to zero, so after a failure the status is retried at 3, 6 and 12 s (then every 60 s); when it comes back the activity grid re-fetches once and the form re-enables. Responses are validated against the API contract, and an off-contract one counts as offline.
+- **Live status from the companion API**: system status, GitHub activity inside each published project case study, and a contact form. The page never waits for the API: it shows `CHECKING SYSTEMS…`, then `OFFLINE` after 2.5 s, and the contact form falls back to a plain email link. The API scales to zero, so after a failure the status is retried at 3, 6 and 12 s (then every 60 s); when it comes back the activity grid re-fetches once and the form re-enables. Responses are validated against the API contract, and an off-contract one counts as offline.
 - **Spanish and English**: locale-prefixed routes (`/es`, `/en`), redirect by `Accept-Language` (default `en`), `hreflang` alternates, sitemap and per-locale Open Graph image.
-- **Accessible motion**: with `prefers-reduced-motion` there is no pinning, scrubbing or smooth scroll; the label cursor only runs with a fine, hover-capable pointer (`(hover: hover) and (pointer: fine)`), so touch devices never get it whatever their width; touch devices and viewports under 768px get simplified animations. All text is in the server HTML, animations only transform what already exists.
+- **Accessible motion**: with `prefers-reduced-motion` there is no pinning, scrubbing or smooth scroll; the label cursor only runs with a fine, hover-capable pointer (`(hover: hover) and (pointer: fine)`), so touch devices never get it whatever their width and use native scrolling; touch devices and viewports under 768px get simplified animations. All text is in the server HTML, animations only transform what already exists.
 - **Budgets enforced in CI**: Lighthouse (mobile) performance ≥ 0.85, accessibility ≥ 0.95, LCP ≤ 2500 ms.
 
 ## Tech stack
 
-Next.js 16 (App Router) · React 19 · TypeScript (strict) · GSAP + Lenis · CSS Modules with design tokens · `next/font` (Anton, Inter, JetBrains Mono) · MDX case studies (`next-mdx-remote`) · Zod for content validation · Vitest + Testing Library · Playwright + axe · Lighthouse CI · pnpm.
+Astro 6 · React 19 · TypeScript (strict) · GSAP + Lenis · CSS Modules with design tokens · self-hosted fonts (Anton, Anybody, Inter, JetBrains Mono) · MDX case studies · Zod for content validation · Vitest + Testing Library · Playwright + axe · Lighthouse CI · pnpm.
 
 Anton font © The Anton Project Authors, SIL Open Font License 1.1 (license text in `src/assets/fonts/OFL.txt`).
 
@@ -26,9 +26,9 @@ Anton font © The Anton Project Authors, SIL Open Font License 1.1 (license text
 
 ```
 content/ (JSON + MDX, validated with Zod)
-   │  src/content/load.ts   (server-only reader)
+   │  src/content/{read,work}.ts   (build/server readers)
    ▼
-Server components (src/app, src/components)   → complete, indexable HTML
+Astro routes (src/pages, src/layouts)          → complete, indexable HTML
    │
    ▼
 Client motion layer (src/motion)               → GSAP/Lenis enhance existing markup
@@ -36,14 +36,14 @@ Client live layer (src/components/live)        → fetches the companion API aft
 ```
 
 - **Content layer**: everything the visitor reads lives in `content/{es,en}` and `content/drops/{es,en}`. Schemas in `src/content/schemas.ts`; a parity test fails the build if a key or drop exists in one language and not the other. UI strings live in `src/i18n/dictionaries`.
-- **Server components** render all copy, so the page is fully readable without JavaScript.
+- **Astro** prerenders the home pages and published case studies. React renders the interactive parts to HTML and hydrates them in the browser. The root redirect and localized 404 pages use the server adapter.
 - **Client motion layer** only decorates: if it fails or is disabled, the content is still there.
-- **API contract** (companion API, read from `NEXT_PUBLIC_API_URL`):
+- **API contract** (companion API, read from `PUBLIC_API_URL`):
 
 | Endpoint | Purpose |
 | --- | --- |
 | `GET /status` | `ONLINE` / `DEGRADED`, version, uptime, database and GitHub health |
-| `GET /activity` | last 112 days of GitHub contributions (with a `stale` flag) |
+| `GET /activity/projects` | last 112 days of activity for each public project (with a `stale` flag) |
 | `POST /contact` | contact form (`202`, `400`, `429` rate limited, `503`) |
 
 The API lives in a separate repo, [portfolio-api](../portfolio-api) (NestJS; local path for now, to be replaced with its GitHub URL).
@@ -62,10 +62,10 @@ Environment variables (see `.env.example`):
 
 | Variable | Default | Used for |
 | --- | --- | --- |
-| `NEXT_PUBLIC_API_URL` | `http://localhost:3001` (required on Vercel production builds) | base URL of the companion API |
-| `NEXT_PUBLIC_SITE_URL` | `https://$VERCEL_PROJECT_PRODUCTION_URL`, else `http://localhost:3000` | canonical origin for metadata, sitemap and robots |
+| `PUBLIC_API_URL` | `http://localhost:3001` (required on Vercel production builds) | base URL of the companion API |
+| `PUBLIC_SITE_URL` | `https://$VERCEL_PROJECT_PRODUCTION_URL`, else `http://localhost:3000` | canonical origin for metadata, sitemap and robots |
 
-Both are read only through `src/lib/env.ts` (empty values count as unset, trailing slashes are trimmed). A Vercel production build (`VERCEL_ENV=production`) without `NEXT_PUBLIC_API_URL` fails in `next.config.ts` instead of shipping live widgets that call localhost.
+Both are read through `src/lib/env.ts`. Existing deployments can also use the legacy `NEXT_PUBLIC_*` names. Vercel production builds require a configured API URL.
 
 The live sections need the API: start `portfolio-api` (see its README) on port 3001. Without it the site works and shows the honest offline state.
 
@@ -94,10 +94,8 @@ No component changes needed:
 
 ## Deploy
 
-Designed for Vercel (zero config):
+The build uses the Astro Vercel adapter on Vercel and the standalone Node adapter locally.
 
-1. Import the repo and set `NEXT_PUBLIC_API_URL` to the deployed API and `NEXT_PUBLIC_SITE_URL` to the final site URL.
+1. Set `PUBLIC_API_URL` to the deployed API and `PUBLIC_SITE_URL` to the final site URL.
 2. Add the resulting site URL to the API's `CORS_ORIGIN`, otherwise the browser blocks the live calls and the site shows `OFFLINE`.
-3. `NEXT_PUBLIC_*` values are inlined at build time, so redeploy after changing them.
-
-`AGENTS.md` holds guidance for AI coding agents about the Next.js version used here.
+3. `PUBLIC_*` values are inlined at build time, so redeploy after changing them.

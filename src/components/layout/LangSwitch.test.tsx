@@ -1,8 +1,7 @@
 import { render, screen } from "@testing-library/react";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it } from "vitest";
 
 let pathname = "/en";
-vi.mock("next/navigation", () => ({ usePathname: () => pathname }));
 
 import { LangSwitch } from "./LangSwitch";
 
@@ -14,7 +13,7 @@ beforeEach(() => {
 
 describe("LangSwitch", () => {
   it("links home to the other locale's home", () => {
-    render(<LangSwitch lang="en" label="Language" />);
+    render(<LangSwitch pathname={pathname} lang="en" label="Language" />);
     expect(href("ES")).toBe("/es");
     expect(href("EN")).toBe("/en");
     expect(screen.getByRole("link", { name: "EN" })).toHaveAttribute("aria-current", "page");
@@ -22,14 +21,14 @@ describe("LangSwitch", () => {
 
   it("keeps the case study slug when switching", () => {
     pathname = "/en/drops/fixture-drop";
-    render(<LangSwitch lang="en" label="Language" />);
+    render(<LangSwitch pathname={pathname} lang="en" label="Language" />);
     expect(href("ES")).toBe("/es/drops/fixture-drop");
     expect(href("EN")).toBe("/en/drops/fixture-drop");
   });
 
   it("goes to the other locale's home from any other page", () => {
     pathname = "/es/nope";
-    render(<LangSwitch lang="es" label="Idioma" />);
+    render(<LangSwitch pathname={pathname} lang="es" label="Idioma" />);
     expect(href("EN")).toBe("/en");
   });
 });

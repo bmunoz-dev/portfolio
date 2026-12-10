@@ -1,6 +1,5 @@
 "use client";
 
-import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/get-dictionary";
@@ -11,7 +10,7 @@ type Section = (typeof SECTIONS)[number];
 
 type Labels = Pick<Dictionary["nav"], "work" | "about" | "contact">;
 type Props = {
-  lang: Locale;
+  lang: Locale; pathname: string;
   labels: Labels;
   /** The menu poster's note beside each word: numbered 01–03 in link order, outside the link. */
   notes?: Partial<Record<Section, React.ReactNode>>;
@@ -22,8 +21,7 @@ type Props = {
  * section crossing a line at 40% of the viewport gets aria-current="location"; over the hero (or a section
  * without a link, like Material) none does. Anywhere else they go back to the locale's home and none is current.
  */
-export function NavLinks({ lang, labels, notes }: Props) {
-  const pathname = usePathname();
+export function NavLinks({ lang, pathname, labels, notes }: Props) {
   const home = pathname === `/${lang}` || pathname === `/${lang}/`;
   const base = home ? "" : `/${lang}`;
   const [active, setActive] = useState<Section | null>(null);
@@ -61,7 +59,7 @@ export function NavLinks({ lang, labels, notes }: Props) {
     <ul className={s.links}>
       {links.map((l, i) => (
         <li key={l.id} style={{ "--i": i } as React.CSSProperties}>
-          <a href={`${base}#${l.id}`} aria-current={current === l.id ? "location" : undefined} data-cursor="open">
+          <a href={`${base}#${l.id}`} data-astro-reload={home ? "" : undefined} aria-current={current === l.id ? "location" : undefined} data-cursor="open">
             {l.label}
           </a>
           {notes?.[l.id] != null && (

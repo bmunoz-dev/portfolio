@@ -1,7 +1,6 @@
-/* The job block and the personal block share one heading row: the name in the display face, its period or scope
-   in mono on the right, a rule under both. */
+/* The work record uses the same straight edges and mono metadata as the About grid. */
 .block {
-  margin-bottom: 3rem;
+  border-top: 2px solid var(--acc-line);
 }
 
 .head {
@@ -10,8 +9,8 @@
   align-items: baseline;
   justify-content: space-between;
   gap: 0.25rem 1rem;
-  margin: 0 0 1rem;
-  padding-bottom: 0.75rem;
+  margin: 0;
+  padding: 1.125rem 0 0.875rem;
   border-bottom: 1px solid var(--rule);
   font-weight: 400;
 }
@@ -34,7 +33,7 @@
 }
 
 .summary {
-  margin: 0 0 1.5rem;
+  margin: 1rem 0 1.5rem;
   max-width: 60ch;
   font-size: 1.0625rem;
   line-height: 1.6;
@@ -42,14 +41,6 @@
 }
 
 @media (min-width: 1024px) {
-  .block {
-    margin-bottom: calc(56 * var(--su));
-  }
-
-  .head {
-    margin-bottom: calc(16 * var(--su));
-  }
-
   .title {
     font-size: calc(40 * var(--su));
   }

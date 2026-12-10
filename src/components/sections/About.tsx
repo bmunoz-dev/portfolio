@@ -1,29 +1,24 @@
-import Image from "next/image";
-import { ProjectsPanel } from "@/components/live/ProjectsPanel";
-import { getWork } from "@/content/load";
+import type { WorkView } from "@/content/work";
 import type { About as AboutContent } from "@/content/schemas";
 import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/get-dictionary";
 import s from "./About.module.css";
-import { BlockHead, Experience } from "./Experience";
+import { Experience } from "./Experience";
 import { RowsGroup } from "./ProjectRow";
-import { SectionHeader, sectionClass } from "./SectionHeader";
+import { sectionClass } from "./SectionHeader";
 
-export function About({ about, dict, lang }: { about: AboutContent; dict: Dictionary; lang: Locale }) {
+export function About({ about, dict, lang, work }: { about: AboutContent; dict: Dictionary; lang: Locale; work: WorkView }) {
   const [lead, ...rest] = about.paragraphs;
-  const work = getWork(lang);
   return (
-    <section id="about" className={sectionClass} aria-labelledby="about-title" data-cursor="meet">
-      <SectionHeader id="about-title" num="03" title="ABOUT" />
+    <section id="about" className={`${sectionClass} ${s.about}`} aria-labelledby="about-title" data-cursor="meet">
+      <h2 id="about-title" className={s.title}>
+        <span>03</span>{" "}ABOUT
+      </h2>
       <div className={s.intro}>
-        <div className={about.photo ? s.withPhoto : undefined}>
+        <div className={s.statement}>
           {about.photo && (
             <figure className={s.photoCard}>
-              <figcaption className={s.photoHead}>
-                <span>ID</span>
-                <span aria-hidden="true">B/W</span>
-              </figcaption>
-              <Image className={s.photo} src={about.photo.src} alt={about.photo.alt} width={480} height={600} />
+              <img className={s.photo} src={about.photo.src} alt={about.photo.alt} width={480} height={600} loading="lazy" decoding="async" />
             </figure>
           )}
           <p className={s.lead}>{lead}</p>
@@ -36,13 +31,8 @@ export function About({ about, dict, lang }: { about: AboutContent; dict: Dictio
           </div>
         )}
       </div>
-      {/* One row of the job and personal blocks open at a time; the first job area starts open. */}
       <RowsGroup initial={work.groups[0] ? `work-${work.groups[0].id}` : null}>
         <Experience work={work} dict={dict} lang={lang} />
-        <BlockHead title={dict.experience.personal} meta={dict.experience.personalMeta} />
-        <div id="projects-slot">
-          <ProjectsPanel dict={dict} lang={lang} offset={work.groups.length} />
-        </div>
       </RowsGroup>
     </section>
   );

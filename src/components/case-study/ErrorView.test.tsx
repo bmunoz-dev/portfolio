@@ -1,22 +1,14 @@
 import { fireEvent, render, screen } from "@testing-library/react";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import en from "@/i18n/dictionaries/en.json";
 import es from "@/i18n/dictionaries/es.json";
 
-let lang: string | undefined = "en";
-vi.mock("next/navigation", () => ({ useParams: () => ({ lang }) }));
+import ErrorView from "./ErrorView";
 
-import ErrorPage from "./error";
-
-beforeEach(() => {
-  lang = "en";
-  vi.spyOn(console, "error").mockImplementation(() => {});
-});
-
-describe("[lang]/error", () => {
+describe("ErrorView", () => {
   it("shows the mono error label, a retry and a link home", () => {
     const retry = vi.fn();
-    render(<ErrorPage error={new Error("boom")} retry={retry} />);
+    render(<ErrorView locale="en" retry={retry} />);
     expect(screen.getByText("ERROR · SOMETHING BROKE")).toBeInTheDocument();
     expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(en.error.title);
     expect(screen.getByRole("link", { name: new RegExp(en.error.back) })).toHaveAttribute("href", "/en");
@@ -25,8 +17,7 @@ describe("[lang]/error", () => {
   });
 
   it("is localized in Spanish", () => {
-    lang = "es";
-    render(<ErrorPage error={new Error("boom")} retry={() => {}} />);
+    render(<ErrorView locale="es" />);
     expect(screen.getByText(es.error.label)).toBeInTheDocument();
     expect(screen.getByRole("link", { name: new RegExp(es.error.back) })).toHaveAttribute("href", "/es");
   });

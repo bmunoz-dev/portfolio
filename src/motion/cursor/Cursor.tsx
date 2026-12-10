@@ -1,6 +1,5 @@
 "use client";
 
-import { usePathname } from "next/navigation";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { Dictionary } from "@/i18n/get-dictionary";
 import { gsap } from "../gsap";
@@ -35,10 +34,6 @@ export function Cursor({ dict }: { dict: Dictionary["cursor"] }) {
     }
     setSize({ w: Math.ceil(el.offsetWidth + PAD_X * 2 + BORDER * 2), h: Math.ceil(el.offsetHeight + PAD_Y * 2 + BORDER * 2) });
   }, [label]);
-
-  // Re-resolves the label under a still pointer (wheel scroll, route change); set by the effect below.
-  const refreshRef = useRef<() => void>(() => {});
-  const pathname = usePathname();
 
   useEffect(() => {
     if (!finePointer) return;
@@ -90,7 +85,6 @@ export function Cursor({ dict }: { dict: Dictionary["cursor"] }) {
         if (seen && inside) apply(document.elementFromPoint(pointer.x, pointer.y));
       });
     };
-    refreshRef.current = refresh;
     const onLeave = () => {
       inside = false;
       show(false);
@@ -110,24 +104,20 @@ export function Cursor({ dict }: { dict: Dictionary["cursor"] }) {
 
     document.addEventListener("mousemove", onMove, { passive: true });
     window.addEventListener("scroll", refresh, { passive: true });
+    document.addEventListener("astro:page-load", refresh);
     document.documentElement.addEventListener("mouseleave", onLeave);
     document.documentElement.addEventListener("mouseenter", onEnter);
     gsap.ticker.add(tick);
     return () => {
       document.removeEventListener("mousemove", onMove);
       window.removeEventListener("scroll", refresh);
+      document.removeEventListener("astro:page-load", refresh);
       document.documentElement.removeEventListener("mouseleave", onLeave);
       document.documentElement.removeEventListener("mouseenter", onEnter);
       gsap.ticker.remove(tick);
       cancelAnimationFrame(frame);
-      refreshRef.current = () => {};
     };
   }, [finePointer, dict]);
-
-  // After a client-side navigation the page under the pointer is new: resolve again without waiting for a move.
-  useEffect(() => {
-    refreshRef.current();
-  }, [pathname]);
 
   if (!finePointer) return null;
 

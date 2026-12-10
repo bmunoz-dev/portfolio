@@ -1,30 +1,25 @@
 "use client";
 
-import { usePathname } from "next/navigation";
 import { useState, useSyncExternalStore } from "react";
 import s from "./NotFound.module.css";
 
 const subscribe = () => () => {};
-/** Stands in for the path and the time in the server HTML; filled in right after hydration. */
+/** Stands in for the time in the server HTML; filled in right after hydration. */
 const PENDING = "…";
 
-type Props = { message: string; label: string };
+type Props = { message: string; label: string; path: string };
 
 /**
  * The 404 as the author's API would answer it: a curl prompt, the status line and a pretty-printed JSON body in
- * the API's error shape. The path and the timestamp only exist in the browser, so the server (and hydration)
- * render a stable placeholder and React fills them in right after.
+ * the API's error shape. The route supplies the path and the browser fills in the timestamp after hydration.
  */
-export function NotFoundTerminal({ message, label }: Props) {
-  const pathname = usePathname();
+export function NotFoundTerminal({ message, label, path }: Props) {
   // One timestamp per mount: read lazily on the client, never on the server.
   const [clock] = useState(() => {
     let stamp: string | null = null;
     return () => (stamp ??= new Date().toISOString());
   });
   const timestamp = useSyncExternalStore(subscribe, clock, () => PENDING);
-  const mounted = timestamp !== PENDING;
-  const path = mounted ? pathname : PENDING;
 
   const body: [string, string | number][] = [
     ["statusCode", 404],

@@ -103,7 +103,9 @@
     "downloadCv": "Download PDF"
   },
   "projects": {
-    "panelLabel": "GitHub activity per project",
+    "panelLabel": "GitHub activity",
+    "missing": "No activity data for this repository.",
+    "linesSummary": "Lines added: {added}. Lines removed: {removed}.",
     "offline": "API OFFLINE",
     "cached": "CACHED",
     "commits": "commits · 16 wk",
@@ -118,13 +120,10 @@
       "config": "Config"
     },
     "testsRatio": "Test lines per line of code",
-    "summary": "{commits} commits in the last 16 weeks.",
-    "view": "View the case"
+    "summary": "{commits} commits in the last 16 weeks."
   },
   "experience": {
     "present": "PRESENT",
-    "personal": "Personal projects",
-    "personalMeta": "Public repos · last 16 weeks",
     "asOf": "Data as of {date}",
     "label": "Work at {company}",
     "private": {

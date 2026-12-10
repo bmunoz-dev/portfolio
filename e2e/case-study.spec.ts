@@ -77,8 +77,8 @@ const REAL_CASES = [
     title: "Portfolio + API",
     number: "DROP 01",
     kind: "CASE STUDY",
-    facts: ["100", "Lighthouse accessibility", "Next.js", "NestJS"],
-    toc: ["Problem", "Architecture", "Decisions & trade-offs", "Results", "Stack", "Links"],
+    facts: ["100", "Lighthouse accessibility", "Astro", "NestJS"],
+    toc: ["Problem", "Architecture", "Decisions & trade-offs", "Results", "Stack", "Links", "GitHub activity"],
     repo: null,
   },
   {
@@ -87,7 +87,7 @@ const REAL_CASES = [
     number: "DROP 02",
     kind: "SIDE PROJECT",
     facts: ["NestJS", "Drizzle ORM", "PostgreSQL"],
-    toc: ["Problema", "Arquitectura", "Decisiones y trade-offs", "Resultados", "Stack", "Links"],
+    toc: ["Problema", "Arquitectura", "Decisiones y trade-offs", "Resultados", "Stack", "Links", "Actividad en GitHub"],
     repo: "https://github.com/bmunoz-dev/andERP",
   },
 ];

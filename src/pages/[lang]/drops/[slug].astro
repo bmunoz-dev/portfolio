@@ -1,0 +1,38 @@
+---
+import * as jsx from "react/jsx-runtime";
+import { evaluate } from "@mdx-js/mdx";
+import { DropPage } from "@/components/case-study/DropPage";
+import { mdxComponents } from "@/components/case-study/Mdx";
+import { getDrop, getDrops } from "@/content/read";
+import { locales } from "@/i18n/config";
+import { frameProps } from "@/layouts/frame-props";
+import SiteLayout from "@/layouts/SiteLayout.astro";
+import { siteName } from "@/lib/site";
+import { tocFromMdx } from "@/lib/toc";
+
+export function getStaticPaths() {
+  return locales.flatMap((lang) =>
+    getDrops(lang).flatMap((meta, index) => {
+      if (meta.status !== "published") return [];
+      const drop = getDrop(lang, meta.slug);
+      return drop ? [{ params: { lang, slug: meta.slug }, props: { drop, number: index + 1 } }] : [];
+    }),
+  );
+}
+
+const { lang, slug } = Astro.params;
+const { drop, number } = Astro.props;
+const frame = frameProps(lang, Astro.url.pathname);
+const alternates = Object.fromEntries(locales
+  .filter((locale) => getDrop(locale, slug)?.meta.status === "published")
+  .map((locale) => [locale, `/${locale}/drops/${slug}`]));
+// The MDX source is trusted repository content and renders only during the build.
+const { default: Content } = await evaluate(drop.body, jsx);
+const toc = tocFromMdx(drop.body);
+---
+<SiteLayout lang={lang} title={`${drop.meta.title} · ${siteName}`} description={drop.meta.summary}
+  canonical={`/${lang}/drops/${slug}`} {alternates} article>
+  <DropPage {...frame} drop={drop.meta} {number} {toc} client:load>
+    <Content components={mdxComponents} />
+  </DropPage>
+</SiteLayout>

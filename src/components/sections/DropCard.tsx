@@ -1,4 +1,3 @@
-import Link from "next/link";
 import type { DropMeta } from "@/content/schemas";
 import type { Locale } from "@/i18n/config";
 import { DropTitle } from "./DropTitle";
@@ -55,9 +54,9 @@ export function DropCard({ drop, index, lang, viewLabel }: Props) {
   }
   return (
     <article className={s.card} data-drop data-status="published">
-      <Link className={`${s.box} ${s.link}`} href={`/${lang}/drops/${drop.slug}`} data-cursor="viewDrop">
+      <a className={`${s.box} ${s.link}`} href={`/${lang}/drops/${drop.slug}`} data-cursor="viewDrop">
         {body}
-      </Link>
+      </a>
     </article>
   );
 }

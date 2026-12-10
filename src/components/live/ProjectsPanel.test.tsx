@@ -1,6 +1,8 @@
 import { act, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import en from "@/i18n/dictionaries/en.json";
+import es from "@/i18n/dictionaries/es.json";
+import { projectsForDrop } from "@/lib/projects";
 import { ApiError, type ProjectActivity, type ProjectStats } from "@/lib/api";
 
 const getProjectActivity = vi.fn();
@@ -58,134 +60,84 @@ beforeEach(() => {
 });
 afterEach(() => vi.unstubAllGlobals());
 
-const IDS = ["nexus-soft", "anderp", "portfolio", "portfolio-api"];
+const panel = (slug = "nexus-soft") => <ProjectsPanel projects={projectsForDrop(slug)} labels={en.projects} lang="en" />;
 const card = (id: string) => document.querySelector(`[data-project="${id}"]`)!;
-/** The state line of a project's closed row. */
-const rowState = (id: string) => card(id).querySelector("[data-row-status]")!.textContent!.trim();
+const show = () => act(async () => observe!([{ isIntersecting: true }]));
 
 describe("ProjectsPanel", () => {
-  it("renders the four rows with names, lines and links before any data, all closed", () => {
-    render(<ProjectsPanel dict={en} lang="en" />);
-    const links = screen.getAllByRole("link");
-    expect(links.map((l) => l.getAttribute("href"))).toEqual([
-      "/en/drops/nexus-soft",
-      "/en/drops/anderp",
-      "/en/drops/portfolio",
-      "/en/drops/portfolio",
-    ]);
-    expect(card("portfolio").textContent).toContain("Portfolio");
-    expect(card("nexus-soft").textContent).toContain("—");
-    expect(card("anderp").textContent).toContain("A system to manage expenses, fees, service providers and credentials.");
-    expect(document.querySelectorAll("[data-cell]")).toHaveLength(4 * 112);
-    expect(screen.getAllByRole("button").map((b) => b.getAttribute("aria-expanded"))).toEqual(["false", "false", "false", "false"]);
-  });
-
-  it("numbers the rows after the ones above them and draws one bar per week", async () => {
+  it("keeps both repositories on the portfolio case and excludes unrelated projects", async () => {
     getProjectActivity.mockResolvedValue(data());
-    render(<ProjectsPanel dict={en} lang="en" offset={2} />);
-    await act(async () => observe!([{ isIntersecting: true }]));
-    expect([...document.querySelectorAll("[data-project]")].map((x) => x.textContent!.slice(0, 2))).toEqual(["03", "04", "05", "06"]);
-    const bars = card("nexus-soft").firstElementChild!.querySelectorAll("i");
-    expect(bars).toHaveLength(16);
-    // Only the first day has commits: the first week has a bar, the others sit flat.
-    expect(bars[0].hasAttribute("data-zero")).toBe(false);
-    expect([...bars].slice(1).every((b) => b.hasAttribute("data-zero"))).toBe(true);
-  });
-
-  it("does not fetch until scrolled into view, then fetches once and fills the cards", async () => {
-    getProjectActivity.mockResolvedValue(data());
-    render(<ProjectsPanel dict={en} lang="en" />);
+    render(panel("portfolio"));
     expect(getProjectActivity).not.toHaveBeenCalled();
-    await act(async () => observe!([{ isIntersecting: true }]));
-    await act(async () => observe!([{ isIntersecting: true }]));
+    await show();
+    await show();
     expect(getProjectActivity).toHaveBeenCalledTimes(1);
+    expect([...document.querySelectorAll("[data-project]")].map((el) => el.getAttribute("data-project")))
+      .toEqual(["portfolio", "portfolio-api"]);
+    expect(card("portfolio")).toHaveTextContent("42 commits in the last 16 weeks");
+    expect(card("portfolio-api")).toHaveTextContent("+106.9k");
+    expect(document.querySelectorAll("[data-cell]")).toHaveLength(2 * 112);
+  });
+
+  it("shows only the matching repository's counts and breakdown on a single-project case", async () => {
+    getProjectActivity.mockResolvedValue(data());
+    render(panel());
+    await show();
     const nexus = card("nexus-soft");
-    expect(nexus.textContent).toContain("42");
-    expect(nexus.textContent).toContain("+106.9k");
-    expect(nexus.textContent).toContain("−44.3k");
-    expect(nexus.textContent).toContain("69%");
-    expect(nexus.textContent).toContain(".tsx38%");
-    expect(nexus.textContent).not.toContain(".sql");
-    expect(nexus.textContent).toContain("0.13");
-    // The state shows on the closed row, without opening it.
-    expect(rowState("nexus-soft")).toBe("active");
-    expect(rowState("anderp")).toMatch(/^last commit \d+ days ago$/);
-    expect(nexus.firstElementChild!.textContent).toContain("42 commits in the last 16 weeks.");
-    expect(screen.getByRole("link", { name: "View the case: Nexus Soft" })).toHaveAttribute("href", "/en/drops/nexus-soft");
-    expect(screen.queryByText("CACHED")).toBeNull();
+    for (const text of ["42", "+106.9k", "−44.3k", "69%", ".tsx38%", "0.13"]) {
+      expect(nexus).toHaveTextContent(text);
+    }
+    expect(nexus).not.toHaveTextContent(".sql");
+    expect(card("anderp")).toBeNull();
   });
 
-  it("keeps a card with dashes when the API has no data for its project", async () => {
+  it("does not show another project's counts when this repository is missing", async () => {
     getProjectActivity.mockResolvedValue(data(false, [stats("nexus-soft")]));
-    render(<ProjectsPanel dict={en} lang="en" />);
-    await act(async () => observe!([{ isIntersecting: true }]));
-    expect(card("anderp").textContent).toContain("—");
-    expect(screen.getByRole("link", { name: "View the case: andERP" })).toHaveAttribute("href", "/en/drops/anderp");
-    expect(card("anderp").firstElementChild!.textContent).not.toContain("commits in the last");
+    render(panel("anderp"));
+    await show();
+    expect(card("anderp")).toHaveTextContent(en.projects.missing);
+    expect(card("anderp")).not.toHaveTextContent("42 commits");
+    expect(card("nexus-soft")).toBeNull();
   });
 
-  it("shows CACHED when stale", async () => {
+  it("displays stale data with Spanish labels", async () => {
     getProjectActivity.mockResolvedValue(data(true));
-    render(<ProjectsPanel dict={en} lang="en" />);
-    await act(async () => observe!([{ isIntersecting: true }]));
-    // On the closed row, beside the commit's age: stale numbers never pass for live ones.
-    expect(screen.getAllByText(en.projects.cached)).toHaveLength(4);
-    for (const id of IDS) expect(rowState(id)).toContain(en.projects.cached);
+    render(<ProjectsPanel projects={projectsForDrop("portfolio")} labels={es.projects} lang="es" />);
+    await show();
+    expect(screen.getByRole("heading", { name: es.projects.panelLabel })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Portafolio" })).toBeInTheDocument();
+    expect(screen.getAllByText(es.projects.cached)).toHaveLength(2);
+    expect(screen.queryByText(es.projects.active)).toBeNull();
   });
 
-  it("shows the offline note on error", async () => {
-    getProjectActivity.mockRejectedValue(new ApiError(503));
-    render(<ProjectsPanel dict={en} lang="en" />);
-    await act(async () => observe!([{ isIntersecting: true }]));
-    // Said on every closed row, not only over the calendar inside it.
-    for (const id of IDS) expect(rowState(id)).toBe("API OFFLINE");
-  });
-
-  it("re-fetches once when the backend recovers after a failed fetch", async () => {
+  it("reports an outage and retries after the backend recovers", async () => {
     getProjectActivity
       .mockRejectedValueOnce(new ApiError("network"))
       .mockRejectedValueOnce(new ApiError("network"))
       .mockResolvedValue(data());
     status = "offline";
-    const { rerender } = render(<ProjectsPanel dict={en} lang="en" />);
-    await act(async () => observe!([{ isIntersecting: true }]));
+    const { rerender } = render(panel());
+    await show();
+    expect(screen.getByRole("status")).toHaveTextContent(en.projects.offline);
     expect(getProjectActivity).toHaveBeenCalledTimes(1);
     status = "online";
-    await act(async () => void rerender(<ProjectsPanel dict={en} lang="en" />));
+    await act(async () => void rerender(panel()));
     expect(getProjectActivity).toHaveBeenCalledTimes(2);
-    await act(async () => void rerender(<ProjectsPanel dict={en} lang="en" />));
+    await act(async () => void rerender(panel()));
     expect(getProjectActivity).toHaveBeenCalledTimes(2);
     status = "offline";
-    await act(async () => void rerender(<ProjectsPanel dict={en} lang="en" />));
+    await act(async () => void rerender(panel()));
     status = "degraded";
-    await act(async () => void rerender(<ProjectsPanel dict={en} lang="en" />));
+    await act(async () => void rerender(panel()));
     expect(getProjectActivity).toHaveBeenCalledTimes(3);
-    expect(card("nexus-soft").textContent).toContain("+106.9k");
-    status = "offline";
-    await act(async () => void rerender(<ProjectsPanel dict={en} lang="en" />));
-    status = "online";
-    await act(async () => void rerender(<ProjectsPanel dict={en} lang="en" />));
-    expect(getProjectActivity).toHaveBeenCalledTimes(3);
+    expect(screen.getByRole("status")).toBeEmptyDOMElement();
+    expect(card("nexus-soft")).toHaveTextContent("+106.9k");
   });
 
   it("fetches on mount when IntersectionObserver is unavailable", async () => {
     vi.stubGlobal("IntersectionObserver", undefined);
     getProjectActivity.mockResolvedValue(data());
-    await act(async () => void render(<ProjectsPanel dict={en} lang="en" />));
+    await act(async () => void render(panel()));
     expect(getProjectActivity).toHaveBeenCalledTimes(1);
-  });
-});
-
-describe("ProjectsPanel i18n", () => {
-  it("renders Spanish names, links and copy", async () => {
-    const es = (await import("@/i18n/dictionaries/es.json")).default;
-    getProjectActivity.mockResolvedValue(data(true));
-    render(<ProjectsPanel dict={es} lang="es" />);
-    await act(async () => observe!([{ isIntersecting: true }]));
-    expect(card("portfolio").textContent).toContain("Portafolio");
-    expect(card("portfolio").querySelector("a")!.getAttribute("href")).toBe("/es/drops/portfolio");
-    expect(screen.getByRole("link", { name: "Ver el caso: Portafolio" })).toBeInTheDocument();
-    expect(screen.getAllByText("EN CACHÉ")).toHaveLength(4);
-    expect(card("anderp").textContent).toMatch(/último commit hace \d+ días/);
   });
 });

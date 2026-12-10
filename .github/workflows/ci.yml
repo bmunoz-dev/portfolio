@@ -32,7 +32,7 @@ jobs:
       - run: pnpm build
       - run: pnpm exec playwright install --with-deps chromium
       - run: pnpm e2e
-      # lhci launches `pnpm start` itself (see lighthouserc.json) and uses the Playwright Chromium.
+      # lhci launches its own Astro preview (see lighthouserc.json) and uses the Playwright Chromium.
       - name: Lighthouse budgets
         run: |
           export CHROME_PATH="$(node -e "console.log(require('@playwright/test').chromium.executablePath())")"
