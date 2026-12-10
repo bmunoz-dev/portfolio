@@ -11,7 +11,7 @@ A bmunoz le gusta cómo funciona hoy DROPS (la pila fijada con scroll, el contad
 - El nombre de cada drop va partido en filas del mismo tamaño, en Anybody 900, y cada fila se deforma a lo ancho (eje `wdth`) para llenar la caja, como la carta de Brutø que inspiró el menú.
 - Cada tarjeta muestra solo: el tipo en una etiqueta mono con fondo cobalto, "DROP 0N", el nombre, la cifra si la hay y "Ver drop →".
 - Al entrar una tarjeta, sus filas se abren de `wdth` 50 hasta su ancho final, al ritmo del scroll. La tarjeta que queda tapada pasa a verse en contorno (relleno transparente, trazo `--line`), como las palabras del menú.
-- Al pasar el mouse o enfocar con teclado la tarjeta de arriba, se llena de cobalto (`--acc`) y el texto pasa a blanco.
+- Al pasar el mouse o enfocar con teclado la tarjeta de arriba, pasa a azul noche (24 % de `--acc` sobre `--paper`, cerca de `#151c3f`) con borde `--acc-line`; el nombre sigue en `--ink` y el número y la cifra pasan a `--acc-2`. (Antes se llenaba de cobalto completo; se cambió el 2026-12-10 porque era la mancha de color más fuerte de la página.)
 - Las tres líneas finas de cobalto del hero van detrás de la sección.
 - El número grande del contador pasa a Anybody 900 condensado, con el mismo contorno cobalto de hoy.
 
