@@ -2,7 +2,6 @@ import path from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 import {
   getAbout,
-  getChangelog,
   getDrop,
   getDrops,
   getHeroContent,
@@ -53,10 +52,9 @@ describe("content loaders", () => {
     }
   });
 
-  it("loads profile, changelog, stack and about for both locales", () => {
+  it("loads profile, stack and about for both locales", () => {
     for (const lang of ["es", "en"] as const) {
       expect(getProfile(lang).displayName).toBe("B. Muñoz");
-      expect(getChangelog(lang)).toHaveLength(2);
       expect(getStack(lang).map((g) => g.category)).toEqual([
         "languages",
         "frameworks",

@@ -1,4 +1,0 @@
-[
-  { "version": "v3.0", "company": "Empresa A", "period": "2024–hoy", "summary": "Texto de ejemplo: diseño y operación de APIs y colas de mensajes para el flujo de cobros.", "impact": "Texto de ejemplo: −40% de latencia en el endpoint principal." },
-  { "version": "v2.0", "company": "Empresa B", "period": "2022–2024", "summary": "Texto de ejemplo: migración de un monolito a servicios con PostgreSQL.", "impact": "Texto de ejemplo: despliegues de semanales a diarios." }
-]

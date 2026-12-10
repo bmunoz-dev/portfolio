@@ -1,109 +1,169 @@
 /*
- * MATERIAL as a matrix: technologies in rows, the places they were used in columns (real-world development, own
- * projects, SENA). Phones fold each row into the name, its context and labelled marks; from 600px it is a real
- * table, and from 1440px the two tables sit side by side.
+ * MATERIAL as two tapes of logo tiles, each under its subtitle. Each tape's track holds the tile list four times and
+ * slides by one list (a quarter of its width), so the loop closes without a seam; the second tape runs the other way.
+ * Hovering or dragging a tape stops it; a drag moves the .drag wrapper around the track. With reduced motion the
+ * copies go and the tiles wrap.
  */
-.grid {
+.tapes {
+  --tile: 10.5rem;
+  --block-gap: 2rem;
+  --icon: 32%;
+  --gap: 0.75rem;
+  --speed: 40s;
+  --usage-fs: 0.5625rem;
   display: grid;
-  grid-template-columns: 1fr;
-  gap: 1rem;
+  gap: var(--block-gap);
 }
 
-.table {
-  width: 100%;
-  border-collapse: collapse;
+/* A grid item would otherwise grow to its tape's max-content track and widen the page. */
+.block {
+  min-width: 0;
+}
+
+/* ---------- Subtitle per tape ---------- */
+.subtitle {
+  margin: 0 0 var(--gap);
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: clamp(1.375rem, 4vw, 2rem);
+  line-height: 1;
+  letter-spacing: 0.01em;
+  text-transform: uppercase;
+  color: var(--ink);
+}
+
+.tape {
+  overflow: hidden;
+  border-block: 2px solid var(--line);
+  padding-block: var(--gap);
+  cursor: grab;
+  user-select: none;
+  /* A finger still scrolls the page up and down; only sideways moves reach the drag. */
+  touch-action: pan-y;
+}
+
+.tape[data-dragging="true"] {
+  cursor: grabbing;
+}
+
+.drag {
+  width: max-content;
+}
+
+.track {
+  display: flex;
+  width: max-content;
+  animation: tape var(--speed) linear infinite;
+}
+
+.tape[data-direction="right"] .track {
+  animation-direction: reverse;
+}
+
+.tape[data-dragging="true"] .track {
+  animation-play-state: paused;
+}
+
+/* Only a real hover: on touch screens :hover sticks after a tap and would leave the tape stopped. */
+@media (hover: hover) {
+  .tape:hover .track {
+    animation-play-state: paused;
+  }
+}
+
+@keyframes tape {
+  to {
+    transform: translateX(-25%);
+  }
+}
+
+.list {
+  display: flex;
+  gap: var(--gap);
+  margin: 0;
+  padding: 0 var(--gap) 0 0;
+  list-style: none;
+}
+
+/* ---------- Tile ---------- */
+.tile {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  flex: none;
+  width: var(--tile);
+  height: var(--tile);
+  padding: 0.75rem;
   border: 2px solid var(--line);
   background: var(--paper);
+  color: var(--ink);
 }
 
-/* ---------- Phones: no header row, each row is a card line ---------- */
-.table thead {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-}
-
-.table tbody,
-.table tr,
-.groupRow th {
-  display: block;
-}
-
-.groupRow th {
-  padding: 0.625rem 0.875rem;
-  border-top: 2px solid var(--line);
-  background: var(--strip);
+.category {
   font-family: var(--font-mono);
-  font-size: 0.6875rem;
-  font-weight: 400;
+  font-size: 0.5625rem;
   letter-spacing: 0.14em;
-  text-align: left;
   text-transform: uppercase;
   color: var(--ink-label);
 }
 
-tbody:first-of-type .groupRow th {
-  border-top: none;
+.icon {
+  display: grid;
+  place-items: center;
+  width: var(--icon);
+  aspect-ratio: 1;
+  margin: auto 0;
+  font-family: var(--font-mono);
+  font-size: calc(var(--tile) * 0.13);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  line-height: 1;
 }
 
-.table .row {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem 0.875rem;
-  padding: 0.75rem 0.875rem;
-  border-top: 1px solid var(--rule);
-}
-
-.tech {
-  flex-basis: 100%;
-  font-weight: 400;
-  text-align: left;
+span.icon {
+  width: auto;
+  height: var(--icon);
+  aspect-ratio: auto;
+  justify-content: start;
 }
 
 .name {
-  display: block;
+  font-family: var(--font-text);
   font-weight: 500;
-  font-size: 0.9375rem;
-  color: var(--ink);
+  font-size: 0.875rem;
+  line-height: 1.1;
+  text-transform: uppercase;
 }
 
-.context {
-  display: block;
-  margin-top: 0.125rem;
-  font-size: 0.75rem;
-  color: var(--ink-2);
+.marks {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  /* Room for all three marks, so every name sits on the same line whatever a tile was used for. */
+  min-height: calc(3 * 1.2 * var(--usage-fs) + 0.5rem);
+  margin-top: 0.5rem;
 }
 
-.cell.off {
-  display: none;
-}
-
-.cell.on {
-  display: inline-flex;
+.usage {
+  display: flex;
   align-items: center;
-  gap: 0.4375rem;
-}
-
-.cellLabel {
+  gap: 0.375rem;
   font-family: var(--font-mono);
-  font-size: 0.6875rem;
-  letter-spacing: 0.08em;
-  color: var(--ink);
+  font-size: var(--usage-fs);
+  line-height: 1.2;
+  letter-spacing: 0.1em;
+  color: var(--ink-2);
 }
 
 .mark {
   flex: none;
-  display: inline-block;
-  width: 0.625rem;
-  height: 0.625rem;
+  width: 0.5rem;
+  height: 0.5rem;
 }
 
-/* Real-world development glows in the accent; own projects are solid ink; training is an outline. */
 .markWork {
   background: var(--acc);
-  box-shadow: 0 0 0.75rem #2f54ff66;
+  box-shadow: 0 0 calc(10 * var(--su)) #2f54ff66;
 }
 
 .markProjects {
@@ -114,180 +174,65 @@ tbody:first-of-type .groupRow th {
   border: 2px solid var(--ink-2);
 }
 
-.dash {
-  display: inline-block;
-  width: 0.75rem;
-  height: 2px;
-  vertical-align: middle;
-  background: var(--line);
-}
-
-/* ---------- From 600px: a real table ---------- */
-@media (min-width: 600px) {
-  .table thead {
-    position: static;
-    width: auto;
-    height: auto;
-    overflow: visible;
-    clip-path: none;
-  }
-
-  .table thead {
-    display: table-header-group;
-  }
-
-  .table tbody {
-    display: table-row-group;
-  }
-
-  .table tr,
-  .table .row {
-    display: table-row;
-  }
-
-  .groupRow th {
-    display: table-cell;
-  }
-
-  .table thead th {
-    padding: 0.75rem 0.5rem;
-    background: var(--ink);
-    color: var(--bg);
-    font-family: var(--font-mono);
-    font-weight: 400;
-    font-size: 0.6875rem;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    vertical-align: middle;
-  }
-
-  .techHead {
-    text-align: left;
-    padding-left: 0.875rem !important;
-  }
-
-  .colHead {
-    width: 8.5rem;
-    text-align: center;
-  }
-
-  .colWork {
-    background: var(--acc) !important;
-    color: #fff !important;
-  }
-
-  .colTitle,
-  .colNote {
-    display: block;
-  }
-
-  .colNote {
-    margin-top: 0.1875rem;
-    font-family: var(--font-text);
-    font-size: 0.6875rem;
-    letter-spacing: 0;
-    text-transform: none;
-    /* Solid colours, not opacity, so the notes keep AA contrast on both header fills. */
-    color: #4a4a52;
-  }
-
-  .colWork .colNote {
-    color: #c8d0ff;
-  }
-
-  .row {
-    padding: 0;
-  }
-
-  .row > * {
-    padding: 0.75rem 0.875rem;
-    border-top: 1px solid var(--rule);
-  }
-
-  .cell {
-    text-align: center;
-    vertical-align: middle;
-    border-left: 1px solid var(--rule);
-  }
-
-  .cell.off,
-  .cell.on {
-    display: table-cell;
-  }
-
-  .cellWork {
-    background: #2f54ff0d;
-  }
-
-  .cellLabel {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
-  }
-}
-
+/* ---------- From 1024px: bigger tiles ---------- */
 @media (min-width: 1024px) {
-  .grid {
-    gap: calc(28 * var(--su));
+  .tapes {
+    --tile: calc(220 * var(--su));
+    --gap: calc(16 * var(--su));
+    --usage-fs: calc(10 * var(--su));
+    --block-gap: calc(48 * var(--su));
+    --icon: 40%;
   }
 
-  .table thead th {
-    padding: calc(12 * var(--su)) calc(6 * var(--su));
-    font-size: calc(12 * var(--su));
+  .tile {
+    padding: calc(16 * var(--su));
   }
 
-  .techHead {
-    padding-left: calc(18 * var(--su)) !important;
-  }
-
-  .colHead {
-    width: calc(146 * var(--su));
-  }
-
-  .colNote {
-    margin-top: calc(3 * var(--su));
-    font-size: calc(11.5 * var(--su));
-  }
-
-  .groupRow th {
-    padding: calc(10 * var(--su)) calc(18 * var(--su));
-    font-size: calc(12 * var(--su));
-  }
-
-  .row > * {
-    padding: calc(14 * var(--su)) calc(18 * var(--su));
+  .category {
+    font-size: calc(10 * var(--su));
   }
 
   .name {
-    font-size: calc(18 * var(--su));
-  }
-
-  .context {
-    margin-top: calc(3 * var(--su));
-    font-size: calc(13 * var(--su));
+    font-size: calc(17 * var(--su));
   }
 
   .mark {
-    width: calc(14 * var(--su));
-    height: calc(14 * var(--su));
-  }
-
-  .markWork {
-    box-shadow: 0 0 calc(12 * var(--su)) #2f54ff66;
-  }
-
-  .dash {
-    width: calc(12 * var(--su));
+    width: calc(10 * var(--su));
+    height: calc(10 * var(--su));
   }
 }
 
-/* Two tables side by side only once each one keeps its technology column readable. */
-@media (min-width: 1440px) {
-  .grid {
-    grid-template-columns: repeat(2, 1fr);
-    align-items: start;
+/* ---------- Reduced motion: one still, wrapping grid ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .track {
+    width: auto;
+    animation: none;
+  }
+
+  .copy {
+    display: none;
+  }
+
+  .tape {
+    cursor: auto;
+  }
+
+  .drag {
+    width: auto;
+    transform: none !important;
+  }
+
+  .list {
+    flex-wrap: wrap;
+    padding: 0;
+  }
+
+  /* Phones: two tiles to a row, so the still grid does not become one long column. */
+  @media (max-width: 599px) {
+    .tile {
+      width: calc((100% - var(--gap)) / 2);
+      height: auto;
+      aspect-ratio: 1;
+    }
   }
 }

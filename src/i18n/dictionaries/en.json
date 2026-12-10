@@ -1,7 +1,6 @@
 {
   "nav": {
     "work": "Work",
-    "experience": "Experience",
     "about": "About",
     "contact": "Contact",
     "label": "Main",
@@ -31,8 +30,8 @@
     "comingSoon": "COMING SOON",
     "cv": "DOWNLOAD CV",
     "open": "OPEN",
-    "read": "READ",
     "explore": "EXPLORE",
+    "drag": "DRAG",
     "meet": "MEET ME",
     "write": "SAY HELLO",
     "connect": "CONNECT",
@@ -177,25 +176,15 @@
   "langSwitch": {
     "label": "Language"
   },
-  "changelog": {
-    "impact": "Impact"
-  },
   "material": {
     "languages": "Languages",
     "frameworks": "Frameworks",
     "data": "Data",
     "infra": "Infra",
-    "technology": "Technology",
-    "notUsed": "No",
     "usedIn": {
       "work": "REAL-WORLD DEV",
       "projects": "OWN PROJECTS",
       "studies": "SENA"
-    },
-    "usedInNote": {
-      "work": "Company and clients",
-      "projects": "Designed and built",
-      "studies": "Training"
     }
   },
   "footer": {
@@ -219,6 +208,6 @@
   },
   "meta": {
     "title": "B. Muñoz · Backend Developer",
-    "description": "Backend developer portfolio: APIs, data and architecture built to scale. Selected work, changelog, stack and live system status."
+    "description": "Backend developer portfolio: APIs, data and architecture built to scale. Selected work, stack and live system status."
   }
 }

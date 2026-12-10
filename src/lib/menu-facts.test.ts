@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { ChangelogEntry, DropMeta, Profile } from "@/content/schemas";
+import type { DropMeta, Profile } from "@/content/schemas";
 import { menuFacts } from "./menu-facts";
 
 const profile: Profile = {
@@ -22,16 +22,8 @@ const drop = (order: number, title: string): DropMeta => ({
   summary: "Summary.",
 });
 
-const entry = (version: string, period: string): ChangelogEntry => ({
-  version,
-  company: "Company",
-  period,
-  summary: "Summary.",
-});
-
 const dropForms = { one: "1 drop", other: "{n} drops" };
-const facts = (drops: DropMeta[], changelog: ChangelogEntry[] = []) =>
-  menuFacts({ drops, changelog, profile, dropForms, lang: "es" });
+const facts = (drops: DropMeta[]) => menuFacts({ drops, profile, dropForms, lang: "es" });
 
 describe("menuFacts", () => {
   it("counts the drops in the page's language", () => {
@@ -42,15 +34,6 @@ describe("menuFacts", () => {
 
   it("uses the singular for one drop", () => {
     expect(facts([drop(1, "andERP")]).drops).toBe("1 drop");
-  });
-
-  it("takes the first changelog entry as the latest", () => {
-    const f = facts([], [entry("v1.0", "Jul 2026–hoy"), entry("v0.9", "En curso")]);
-    expect(f.latest).toBe("v1.0 · Jul 2026–hoy");
-  });
-
-  it("has no latest without a changelog", () => {
-    expect(facts([], []).latest).toBeNull();
   });
 
   it("passes email, display name and collection through", () => {

@@ -4,7 +4,7 @@ import { Footer } from "@/components/layout/Footer";
 import { Nav } from "@/components/layout/Nav";
 import { menuFacts } from "@/lib/menu-facts";
 import { StatusProvider } from "@/components/live/StatusProvider";
-import { getChangelog, getDrops, getProfile } from "@/content/load";
+import { getDrops, getProfile } from "@/content/load";
 import { getDictionary } from "@/i18n/get-dictionary";
 import { Cursor } from "@/motion/cursor/Cursor";
 import { MotionProvider } from "@/motion/MotionProvider";
@@ -72,7 +72,6 @@ export default async function RootLayout({
               dict={dict}
               facts={menuFacts({
                 drops: getDrops(lang),
-                changelog: getChangelog(lang),
                 profile: getProfile(lang),
                 dropForms: dict.nav.poster.drops,
                 lang,

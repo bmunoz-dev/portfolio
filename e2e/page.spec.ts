@@ -1,14 +1,14 @@
 import AxeBuilder from "@axe-core/playwright";
-import { expect, test } from "@playwright/test";
+import { type Page, expect, test } from "@playwright/test";
 import { openMenu } from "./menu";
 import { getProfile } from "@/content/read";
 import { linkLabel } from "@/lib/link-label";
 
-const SECTIONS = ["work", "changelog", "material", "about", "contact"] as const;
-const HEADERS = ["01 DROPS", "02 CHANGELOG", "03 MATERIAL", "04 ABOUT", "05 CONTACT"];
+const SECTIONS = ["work", "material", "about", "contact"] as const;
+const HEADERS = ["01 DROPS", "02 MATERIAL", "03 ABOUT", "04 CONTACT"];
 
 for (const lang of ["es", "en"]) {
-  test(`${lang}: all five sections render`, async ({ page }) => {
+  test(`${lang}: all four sections render`, async ({ page }) => {
     await page.goto(`/${lang}`);
     for (const id of SECTIONS) await expect(page.locator(`#${id}`)).toBeVisible();
     for (const name of HEADERS) await expect(page.getByRole("heading", { level: 2, name })).toBeVisible();
@@ -16,7 +16,6 @@ for (const lang of ["es", "en"]) {
     await expect(page.locator("[data-drop]").nth(0)).toContainText("DROP 01 · CASE STUDY");
     await expect(page.locator("[data-drop]").nth(1)).toContainText("DROP 02 · SIDE PROJECT");
     await expect(page.locator("[data-drop]").nth(2)).toContainText("DROP 03 · CASE STUDY");
-    await expect(page.locator("[data-changelog] [data-changelog-entry]").first()).toBeVisible();
     await expect(page.locator("#about #projects-slot")).toBeAttached();
     // The job block sits above the personal projects: one row per area, never a link; only the first row is open.
     await expect(page.locator("#about #experience [data-group]")).toHaveCount(2);
@@ -46,8 +45,8 @@ test("About opens one project row at a time", async ({ page }) => {
 });
 
 const NAV = {
-  es: ["Trabajo", "Experiencia", "Sobre mí", "Contacto"],
-  en: ["Work", "Experience", "About", "Contact"],
+  es: ["Trabajo", "Sobre mí", "Contacto"],
+  en: ["Work", "About", "Contact"],
 };
 
 for (const lang of ["es", "en"] as const) {
@@ -57,7 +56,7 @@ for (const lang of ["es", "en"] as const) {
     const got = await links.evaluateAll((els) =>
       els.map((a) => [a.textContent?.trim(), a.getAttribute("href")]),
     );
-    const hrefs = ["#work", "#changelog", "#about", "#contact"];
+    const hrefs = ["#work", "#about", "#contact"];
     expect(got).toEqual(NAV[lang].map((label, i) => [label, hrefs[i]]));
   });
 }
@@ -177,41 +176,96 @@ test("@mobile: holds up at 375px", async ({ page }) => {
   expect(cta.x + cta.width).toBeLessThanOrEqual(375);
 });
 
-test("material is a matrix of where each technology was used, never for how long", async ({ page }) => {
+const tracks = (page: Page) => page.locator("#material [data-material-track]");
+
+test("material is two tapes of technologies, never how long", async ({ page }) => {
   await page.setViewportSize({ width: 1920, height: 1080 });
   await page.goto("/en");
-  const tables = page.locator("#material table");
-  await expect(tables).toHaveCount(2);
-  // Two tables side by side, each with the same column headers.
-  const [a, b] = [(await tables.nth(0).boundingBox())!, (await tables.nth(1).boundingBox())!];
-  expect(b.x).toBeGreaterThan(a.x + a.width);
-  expect(Math.abs(a.y - b.y)).toBeLessThan(2);
-  await expect(tables.nth(0).locator("thead th")).toHaveText([
-    "Technology",
-    /REAL-WORLD DEV\s*Company and clients/,
-    /OWN PROJECTS\s*Designed and built/,
-    /SENA\s*Training/,
-  ]);
+  await expect(page.locator("[data-material-tape]")).toHaveCount(2);
   await expect(page.locator("[data-material-item]")).toHaveCount(12);
   const first = page.locator("[data-material-item]").first();
-  await expect(first.getByRole("rowheader")).toContainText("TypeScript");
+  await expect(first).toContainText("TypeScript");
   await expect(first.locator("[data-material-usage]")).toHaveCount(2);
   await expect(first.locator('[data-material-usage="work"]')).toBeVisible();
-  // The cell label only shows on phones; here the column header says it.
-  await expect(first.locator('[data-material-usage="work"]').getByText("REAL-WORLD DEV")).not.toBeInViewport();
+  await expect(tracks(page).nth(1)).toHaveCSS("animation-direction", "reverse");
+  for (const i of [0, 1]) {
+    const track = (await tracks(page).nth(i).evaluate((el) => el.scrollWidth))!;
+    const tape = (await page.locator("[data-material-tape]").nth(i).boundingBox())!;
+    // Animation and drag can each shift it by up to one list: half the track must still cover the tape.
+    expect(track * 0.5).toBeGreaterThanOrEqual(tape.width);
+  }
+  const at = () => tracks(page).first().evaluate((el) => getComputedStyle(el).transform);
+  const before = await at();
+  await page.waitForTimeout(500);
+  expect(await at()).not.toBe(before);
   await expect(page.locator("#material")).not.toContainText(/\bYRS?\b|\d+\s*years?/i);
 });
 
-test("material folds into labelled marks on phones", async ({ page }) => {
+test("hovering a tape pauses it", async ({ page }) => {
+  await page.goto("/en");
+  await page.locator("[data-material-tape]").first().hover();
+  await expect(tracks(page).first()).toHaveCSS("animation-play-state", "paused");
+});
+
+test("dragging a tape moves it with the mouse", async ({ page }) => {
+  await page.setViewportSize({ width: 1920, height: 1080 });
+  await page.goto("/en");
+  const tape = page.locator("[data-material-tape]").first();
+  await tape.scrollIntoViewIfNeeded();
+  const box = (await tape.boundingBox())!;
+  const y = box.y + box.height / 2;
+  // Hovering stops the tape, so the tile only moves with the drag.
+  await page.mouse.move(box.x + 900, y);
+  await expect(tracks(page).first()).toHaveCSS("animation-play-state", "paused");
+  const tile = page.locator("[data-material-item]").first();
+  const before = (await tile.boundingBox())!.x;
+  await page.mouse.down();
+  await page.mouse.move(box.x + 800, y, { steps: 5 });
+  await page.mouse.move(box.x + 700, y, { steps: 5 });
+  await expect(tape).toHaveAttribute("data-dragging", "true");
+  await page.mouse.up();
+  await expect(tape).not.toHaveAttribute("data-dragging", "true");
+  const after = (await tile.boundingBox())!.x;
+  // Left of the start the tile moves with the pointer; past it the loop wraps by one list.
+  const list = await page.locator("#material [data-material-tape] ul").first().evaluate((el) => (el as HTMLElement).offsetWidth);
+  const moved = after - before;
+  expect(Math.min(Math.abs(moved + 200), Math.abs(moved + 200 + list), Math.abs(moved + 200 - list))).toBeLessThan(4);
+});
+
+test("material has no pause button", async ({ page }) => {
+  await page.goto("/en");
+  await expect(page.locator("#material").getByRole("button")).toHaveCount(0);
+});
+
+test("material fits a phone and reads in Spanish", async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 812 });
   await page.goto("/es");
   const first = page.locator("[data-material-item]").first();
-  await first.scrollIntoViewIfNeeded();
-  await expect(page.locator("#material thead").first()).not.toBeInViewport();
   await expect(first.locator('[data-material-usage="work"]')).toHaveText("DESARROLLO REAL");
   await expect(first.locator('[data-material-usage="projects"]')).toHaveText("PROYECTOS PROPIOS");
-  const row = (await first.boundingBox())!;
-  expect(row.width).toBeLessThanOrEqual(375);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(375);
+});
+
+test("material tiles sit still in a grid with reduced motion @reduced", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/en");
+  for (const i of [0, 1]) await expect(tracks(page).nth(i)).toHaveCSS("animation-name", "none");
+  await expect(page.locator('#material ul[aria-hidden="true"]').first()).toBeHidden();
+  const section = (await page.locator("#material").boundingBox())!;
+  for (const item of await page.locator("[data-material-item]").all()) {
+    const box = (await item.boundingBox())!;
+    expect(box.x).toBeGreaterThanOrEqual(section.x);
+    expect(box.x + box.width).toBeLessThanOrEqual(section.x + section.width);
+  }
+});
+
+test("material tiles pair up on a phone with reduced motion @reduced", async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  await page.goto("/es");
+  const items = page.locator("[data-material-item]");
+  const [a, b] = [(await items.nth(0).boundingBox())!, (await items.nth(1).boundingBox())!];
+  expect(Math.abs(a.y - b.y)).toBeLessThan(2);
+  expect(b.x + b.width).toBeLessThanOrEqual(375);
 });
 
 test("contact card shows readable links and copies the email", async ({ page, context }) => {

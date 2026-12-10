@@ -20,16 +20,6 @@ export const profileSchema = z.object({
 });
 export type Profile = z.infer<typeof profileSchema>;
 
-export const changelogEntrySchema = z.object({
-  version: z.string().min(1),
-  company: z.string().min(1),
-  period: z.string().min(1),
-  summary: z.string().min(1),
-  impact: z.string().optional(),
-});
-export const changelogSchema = z.array(changelogEntrySchema);
-export type ChangelogEntry = z.infer<typeof changelogEntrySchema>;
-
 /** Where a technology was used: on the job (the internship), in personal projects, or at SENA. Never years. */
 export const stackUsageSchema = z.enum(["work", "projects", "studies"]);
 export type StackUsage = z.infer<typeof stackUsageSchema>;
@@ -49,6 +39,7 @@ export const stackGroupSchema = z.object({
 });
 export const stackSchema = z.array(stackGroupSchema);
 export type StackGroup = z.infer<typeof stackGroupSchema>;
+export type StackItem = StackGroup["items"][number];
 
 export const aboutSchema = z.object({
   paragraphs: z.array(z.string().min(1)).min(1),

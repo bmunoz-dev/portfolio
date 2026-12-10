@@ -46,10 +46,9 @@ test("keeps SCROLL over the pinned drops stack, outside the cards", async ({ pag
 });
 
 const SECTION_VERBS = [
-  ["changelog", "02 CHANGELOG", "read"],
-  ["material", "03 MATERIAL", "explore"],
-  ["about", "04 ABOUT", "meet"],
-  ["contact", "05 CONTACT", "write"],
+  ["material", "02 MATERIAL", "explore"],
+  ["about", "03 ABOUT", "meet"],
+  ["contact", "04 CONTACT", "write"],
 ] as const;
 
 for (const [id, heading, key] of SECTION_VERBS) {
