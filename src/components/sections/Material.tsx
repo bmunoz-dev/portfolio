@@ -3,7 +3,7 @@ import type { Dictionary } from "@/i18n/get-dictionary";
 import s from "./Material.module.css";
 import { SectionHeader, sectionClass } from "./SectionHeader";
 import { Tape } from "./Tape";
-import { TechIcon } from "./TechIcon";
+import { TechIcon, TechIconSprite } from "./TechIcon";
 
 type Props = { groups: StackGroup[]; dict: Dictionary };
 
@@ -37,6 +37,7 @@ export function Material({ groups, dict }: Props) {
       data-cursor="explore"
     >
       <SectionHeader id="material-title" num="02" title="MATERIAL" />
+      <TechIconSprite names={groups.flatMap((g) => g.items.map((i) => i.name))} />
       <div className={s.tapes}>
         {tapes.map((part, n) => {
           const tiles = part.flatMap((g) => g.items.map((item) => ({ item, category: t[g.category] })));

@@ -20,7 +20,43 @@ export const TECH_ICONS: Record<string, TechIconDef> = {
   Pruebas: { glyph: "TEST" },
 };
 
-/** The logo of a technology, or its first three letters when stack.json names one with no icon yet. */
+/** The id of a logo's shared <symbol> (see TechIconSprite). */
+export const techSymbolId = (name: string) => `tech-${name.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`;
+
+/**
+ * Every logo the given technologies need, drawn once as a <symbol>. The tapes repeat each tile four times, so the
+ * tiles only reference these (<use>) instead of carrying the path data each time; it is rendered once per page.
+ */
+export function TechIconSprite({ names }: { names: string[] }) {
+  const logos = [...new Set(names)].flatMap((name) => {
+    const icon = TECH_ICONS[name];
+    return icon && "path" in icon ? [{ id: techSymbolId(name), path: icon.path }] : [];
+  });
+  if (logos.length === 0) return null;
+  return (
+    <svg
+      width="0"
+      height="0"
+      aria-hidden="true"
+      focusable="false"
+      style={{ position: "absolute", width: 0, height: 0, overflow: "hidden" }}
+      data-tech-sprite
+    >
+      <defs>
+        {logos.map(({ id, path }) => (
+          <symbol key={id} id={id} viewBox="0 0 24 24">
+            <path fill="currentColor" d={path} />
+          </symbol>
+        ))}
+      </defs>
+    </svg>
+  );
+}
+
+/**
+ * The logo of a technology, or its first three letters when stack.json names one with no icon yet. A logo points at
+ * its symbol in TechIconSprite, which must be on the same page.
+ */
 export function TechIcon({ name, className }: { name: string; className?: string }) {
   const icon = TECH_ICONS[name] ?? { glyph: name.slice(0, 3).toUpperCase() };
   if ("glyph" in icon) {
@@ -32,7 +68,7 @@ export function TechIcon({ name, className }: { name: string; className?: string
   }
   return (
     <svg className={className} viewBox="0 0 24 24" aria-hidden="true" focusable="false" data-tech-icon="svg">
-      <path fill="currentColor" d={icon.path} />
+      <use href={`#${techSymbolId(name)}`} />
     </svg>
   );
 }
