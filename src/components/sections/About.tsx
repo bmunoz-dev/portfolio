@@ -14,7 +14,7 @@ export function About({ about, dict, lang }: { about: AboutContent; dict: Dictio
   const work = getWork(lang);
   return (
     <section id="about" className={sectionClass} aria-labelledby="about-title" data-cursor="meet">
-      <SectionHeader id="about-title" num="04" title="ABOUT" />
+      <SectionHeader id="about-title" num="03" title="ABOUT" />
       <div className={s.intro}>
         <div className={about.photo ? s.withPhoto : undefined}>
           {about.photo && (

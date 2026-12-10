@@ -10,7 +10,6 @@ The screenshot shows the offline state on purpose: with no API running, the stat
 
 - **Kinetic hero**: oversized outlined/solid typography that moves with the scroll.
 - **Story-stack drops**: projects ("drops") pinned and stacked as you scroll, each one linking to a full case study at `/[lang]/drops/[slug]`.
-- **Typing changelog**: career entries typed out like release notes.
 - **Label cursor**: a small label that trails the pointer and names what you are hovering (`VIEW DROP`, `DOWNLOAD CV`, ...). The native cursor always stays visible.
 - **Live status from the companion API**: system status, GitHub activity grid and a contact form. The page never waits for the API: it shows `CHECKING SYSTEMS…`, then `OFFLINE` after 2.5 s, and the contact form falls back to a plain email link. The API scales to zero, so after a failure the status is retried at 3, 6 and 12 s (then every 60 s); when it comes back the activity grid re-fetches once and the form re-enables. Responses are validated against the API contract, and an off-contract one counts as offline.
 - **Spanish and English**: locale-prefixed routes (`/es`, `/en`), redirect by `Accept-Language` (default `en`), `hreflang` alternates, sitemap and per-locale Open Graph image.
@@ -87,7 +86,7 @@ CI (`.github/workflows/ci.yml`) runs install, lint, typecheck, unit tests, build
 
 No component changes needed:
 
-- Profile, about, changelog and stack: `content/es/*.json` and `content/en/*.json` (keep both languages in sync).
+- Profile, about and stack: `content/es/*.json` and `content/en/*.json` (keep both languages in sync).
 - Case studies ("drops"): copy a `drop-0X.mdx` in `content/drops/es/` and `content/drops/en/` with the same file name; follow the guide in `content/drops/TEMPLATE.mdx.md` (written in Spanish). Set `status: published` to open its page; `coming-soon` shows a card only.
 - CV: edit `cv/es.json` and `cv/en.json`, then run `pnpm cv` to regenerate `public/cv/BM_CV_ES.pdf` and `public/cv/BM_CV_EN.pdf`.
 - Hero: `content/<lang>/hero.json` mirrors `portfolio-api/src/profile/content/<lang>.ts` (headlines and data, same shape; each headline line at most 14 characters). It is the local fallback when the API cannot be reached: when you edit one, update the other, and copy it to `e2e/fixtures/content/<lang>/hero.json`. The drops headline is not copied: it is computed from the published drops. The revealed code lives in `content/xray/*.txt` (real excerpts, first line is the source path).

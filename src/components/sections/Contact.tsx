@@ -19,7 +19,7 @@ export function Contact({ profile, dict }: Props) {
   ];
   return (
     <section id="contact" className={sectionClass} aria-labelledby="contact-title" data-cursor="write">
-      <SectionHeader id="contact-title" num="05" title="CONTACT" />
+      <SectionHeader id="contact-title" num="04" title="CONTACT" />
       <div className={s.layout}>
         <div>
           <h3 className={s.lead}>{dict.contact.title}</h3>

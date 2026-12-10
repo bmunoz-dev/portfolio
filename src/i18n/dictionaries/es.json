@@ -1,7 +1,6 @@
 {
   "nav": {
     "work": "Trabajo",
-    "experience": "Experiencia",
     "about": "Sobre mí",
     "contact": "Contacto",
     "label": "Principal",
@@ -31,8 +30,8 @@
     "comingSoon": "PRÓXIMAMENTE",
     "cv": "DESCARGAR CV",
     "open": "ABRIR",
-    "read": "LEER",
     "explore": "EXPLORAR",
+    "drag": "ARRASTRA",
     "meet": "CONÓCEME",
     "write": "ESCRÍBEME",
     "connect": "CONECTA",
@@ -177,25 +176,15 @@
   "langSwitch": {
     "label": "Idioma"
   },
-  "changelog": {
-    "impact": "Impacto"
-  },
   "material": {
     "languages": "Lenguajes",
     "frameworks": "Frameworks",
     "data": "Datos",
     "infra": "Infra",
-    "technology": "Tecnología",
-    "notUsed": "No",
     "usedIn": {
       "work": "DESARROLLO REAL",
       "projects": "PROYECTOS PROPIOS",
       "studies": "SENA"
-    },
-    "usedInNote": {
-      "work": "Empresa y clientes",
-      "projects": "Diseño y construyo",
-      "studies": "Formación"
     }
   },
   "footer": {
@@ -219,6 +208,6 @@
   },
   "meta": {
     "title": "B. Muñoz · Desarrollador Backend",
-    "description": "Portafolio de desarrollador backend: APIs, datos y arquitectura pensadas para escalar. Trabajo seleccionado, changelog, stack y estado de sistemas en vivo."
+    "description": "Portafolio de desarrollador backend: APIs, datos y arquitectura pensadas para escalar. Trabajo seleccionado, stack y estado de sistemas en vivo."
   }
 }

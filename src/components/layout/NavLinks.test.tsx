@@ -6,7 +6,7 @@ vi.mock("next/navigation", () => ({ usePathname: () => pathname }));
 
 import { NavLinks } from "./NavLinks";
 
-const labels = { work: "Work", experience: "Experience", about: "About", contact: "Contact" };
+const labels = { work: "Work", about: "About", contact: "Contact" };
 const hrefs = () => screen.getAllByRole("link").map((a) => a.getAttribute("href"));
 
 beforeEach(() => {
@@ -16,13 +16,13 @@ beforeEach(() => {
 describe("NavLinks", () => {
   it("uses in-page anchors on the home page", () => {
     render(<NavLinks lang="en" labels={labels} />);
-    expect(hrefs()).toEqual(["#work", "#changelog", "#about", "#contact"]);
+    expect(hrefs()).toEqual(["#work", "#about", "#contact"]);
   });
 
   it("points back to the locale's home sections from any other page", () => {
     pathname = "/es/drops/fixture-drop";
     render(<NavLinks lang="es" labels={labels} />);
-    expect(hrefs()).toEqual(["/es#work", "/es#changelog", "/es#about", "/es#contact"]);
+    expect(hrefs()).toEqual(["/es#work", "/es#about", "/es#contact"]);
   });
 
   it("marks no link as current before any section is observed", () => {
@@ -37,7 +37,7 @@ describe("NavLinks", () => {
     const item = work.closest("li")!;
     expect(item).toHaveTextContent("01");
     expect(item).toHaveTextContent("3 drops");
-    expect(screen.getByRole("link", { name: "Contact" }).closest("li")).toHaveTextContent("04 a@b.co");
+    expect(screen.getByRole("link", { name: "Contact" }).closest("li")).toHaveTextContent("03 a@b.co");
     expect(screen.getByRole("link", { name: "About" }).closest("li")!.querySelector("span")).toBeNull();
   });
 });

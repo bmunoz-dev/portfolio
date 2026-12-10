@@ -6,14 +6,14 @@ import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/get-dictionary";
 import s from "./Nav.module.css";
 
-const SECTIONS = ["work", "changelog", "about", "contact"] as const;
+const SECTIONS = ["work", "about", "contact"] as const;
 type Section = (typeof SECTIONS)[number];
 
-type Labels = Pick<Dictionary["nav"], "work" | "experience" | "about" | "contact">;
+type Labels = Pick<Dictionary["nav"], "work" | "about" | "contact">;
 type Props = {
   lang: Locale;
   labels: Labels;
-  /** The menu poster's note beside each word: numbered 01–04 in link order, outside the link. */
+  /** The menu poster's note beside each word: numbered 01–03 in link order, outside the link. */
   notes?: Partial<Record<Section, React.ReactNode>>;
 };
 
@@ -53,7 +53,6 @@ export function NavLinks({ lang, labels, notes }: Props) {
   const current = home ? active : null;
   const links: { id: Section; label: string }[] = [
     { id: "work", label: labels.work },
-    { id: "changelog", label: labels.experience },
     { id: "about", label: labels.about },
     { id: "contact", label: labels.contact },
   ];

@@ -6,13 +6,11 @@ import type { Locale } from "@/i18n/config";
 import { PROFILE_SECTIONS, type ProfileSection } from "@/lib/profile-sections";
 import {
   aboutSchema,
-  changelogSchema,
   dropMetaSchema,
   heroContentSchema,
   profileSchema,
   stackSchema,
   type About,
-  type ChangelogEntry,
   type DropMeta,
   type HeroContent,
   type Profile,
@@ -50,8 +48,6 @@ function readJson<T extends z.ZodType>(schema: T, lang: Locale, name: string): z
 }
 
 export const getProfile = (lang: Locale): Profile => readJson(profileSchema, lang, "profile");
-export const getChangelog = (lang: Locale): ChangelogEntry[] =>
-  readJson(changelogSchema, lang, "changelog");
 export const getStack = (lang: Locale): StackGroup[] => readJson(stackSchema, lang, "stack");
 export const getHeroContent = (lang: Locale): HeroContent =>
   readJson(heroContentSchema, lang, "hero");

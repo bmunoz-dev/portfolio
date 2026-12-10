@@ -49,7 +49,6 @@ export function Nav({ lang, dict, facts }: Props) {
                   {facts.dropTitles.join(" · ")}
                 </>
               ),
-              ...(facts.latest ? { changelog: facts.latest } : {}),
               about: nav.poster.aboutNote,
               contact: facts.email,
             }}

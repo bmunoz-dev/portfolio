@@ -22,7 +22,7 @@ test("the menu stays reachable on phones @mobile", async ({ page }) => {
   await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(1000);
   await expect(menuButton(page)).toBeInViewport({ ratio: 1 });
   await openMenu(page);
-  await expect(menuLinks(page)).toHaveCount(4);
+  await expect(menuLinks(page)).toHaveCount(3);
   // On phones the language links live in the panel.
   await expect(menuPanel(page).getByRole("link", { name: "ES", exact: true })).toBeVisible();
 });
@@ -35,7 +35,7 @@ test("MENÚ opens a panel with the section links; Escape closes it and returns f
   await expect(menuButton(page)).toHaveAttribute("aria-expanded", "true");
   await expect(menuButton(page)).toContainText("Cerrar");
   await expect(menuPanel(page)).toBeVisible();
-  await expect(menuLinks(page)).toHaveText(["Trabajo", "Experiencia", "Sobre mí", "Contacto"]);
+  await expect(menuLinks(page)).toHaveText(["Trabajo", "Sobre mí", "Contacto"]);
   await expect(menuLinks(page).first()).toBeFocused();
   // The page behind is inert while the panel is open (main sits inside the page-transition wrapper).
   const mainInert = () => page.locator("main").evaluate((el) => !!el.closest("[inert]"));
@@ -50,18 +50,18 @@ test("the menu marks the section in view, and none over the hero", async ({ page
   await page.goto("/en");
   await expect(page.locator("html")).toHaveClass(/lenis/);
   await expect(menuPanel(page).locator("a[aria-current='location']")).toHaveCount(0);
-  await goViaMenu(page, "#changelog");
+  await goViaMenu(page, "#about");
   // Let the anchor scroll finish: opening the menu holds the page still wherever it is.
   await expect
-    .poll(async () => page.locator("#changelog").evaluate((el) => Math.round(el.getBoundingClientRect().top)), { timeout: 5000 })
+    .poll(async () => page.locator("#about").evaluate((el) => Math.round(el.getBoundingClientRect().top)), { timeout: 5000 })
     .toBeLessThan(120);
   await page.waitForTimeout(300);
   await openMenu(page);
-  const experience = menuLinks(page).filter({ hasText: "Experience" });
-  await expect(experience).toHaveAttribute("aria-current", "location");
+  const about = menuLinks(page).filter({ hasText: "About" });
+  await expect(about).toHaveAttribute("aria-current", "location");
   await expect(menuPanel(page).locator("a[aria-current='location']")).toHaveCount(1);
-  expect(await experience.evaluate((el) => getComputedStyle(el).color)).toBe("rgb(139, 157, 255)");
-  expect(await menuLinks(page).filter({ hasText: "About" }).evaluate((el) => getComputedStyle(el).color)).toBe(
+  expect(await about.evaluate((el) => getComputedStyle(el).color)).toBe("rgb(139, 157, 255)");
+  expect(await menuLinks(page).filter({ hasText: "Contact" }).evaluate((el) => getComputedStyle(el).color)).toBe(
     "rgb(237, 237, 240)",
   );
   await page.keyboard.press("Escape");
@@ -158,9 +158,9 @@ test("section headings land below the menu controls", async ({ page }) => {
   await goViaMenu(page, "#about");
   const bottom = await controlsBottom(page);
   await expect
-    .poll(async () => (await page.getByRole("heading", { level: 2, name: "04 ABOUT" }).boundingBox())!.y, { timeout: 5000 })
+    .poll(async () => (await page.getByRole("heading", { level: 2, name: "03 ABOUT" }).boundingBox())!.y, { timeout: 5000 })
     .toBeGreaterThanOrEqual(bottom);
-  await expect(page.getByRole("heading", { level: 2, name: "04 ABOUT" })).toBeInViewport({ ratio: 1 });
+  await expect(page.getByRole("heading", { level: 2, name: "03 ABOUT" })).toBeInViewport({ ratio: 1 });
 });
 
 test("the pinned drops heading clears the menu controls", async ({ page }) => {
@@ -226,7 +226,6 @@ for (const [lang, home] of [
     // Off the home page the section links go back to the locale's home, and none is current.
     expect(await menuLinks(page).evaluateAll((els) => els.map((a) => a.getAttribute("href")))).toEqual([
       `/${lang}#work`,
-      `/${lang}#changelog`,
       `/${lang}#about`,
       `/${lang}#contact`,
     ]);
