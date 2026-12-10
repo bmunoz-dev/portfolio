@@ -13,9 +13,12 @@ for (const lang of ["es", "en"]) {
     for (const id of SECTIONS) await expect(page.locator(`#${id}`)).toBeVisible();
     for (const name of HEADERS) await expect(page.getByRole("heading", { level: 2, name })).toBeVisible();
     await expect(page.locator("[data-drop]")).toHaveCount(3);
-    await expect(page.locator("[data-drop]").nth(0)).toContainText("DROP 01 · CASE STUDY");
-    await expect(page.locator("[data-drop]").nth(1)).toContainText("DROP 02 · SIDE PROJECT");
-    await expect(page.locator("[data-drop]").nth(2)).toContainText("DROP 03 · CASE STUDY");
+    await expect(page.locator("[data-drop]").nth(0)).toContainText("DROP 01");
+    await expect(page.locator("[data-drop]").nth(0)).toContainText("CASE STUDY");
+    await expect(page.locator("[data-drop]").nth(1)).toContainText("DROP 02");
+    await expect(page.locator("[data-drop]").nth(1)).toContainText("SIDE PROJECT");
+    await expect(page.locator("[data-drop]").nth(2)).toContainText("DROP 03");
+    await expect(page.locator("[data-drop]").nth(2)).toContainText("CASE STUDY");
     await expect(page.locator("#about #projects-slot")).toBeAttached();
     // The job block sits above the personal projects: one row per area, never a link; only the first row is open.
     await expect(page.locator("#about #experience [data-group]")).toHaveCount(2);
@@ -290,4 +293,27 @@ test("the contact terminal fits a phone without horizontal scroll", async ({ pag
   await form.scrollIntoViewIfNeeded();
   expect((await form.boundingBox())!.width).toBeLessThanOrEqual(320);
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
+});
+
+test("coming-soon and one-word names fit their cards too @fixtures", async ({ page }) => {
+  await page.setViewportSize({ width: 700, height: 900 }); // the plain list: every card at rest
+  await page.goto("/en");
+  const cards = page.locator("[data-drop]");
+  await expect(cards).toHaveCount(4);
+  for (const card of await cards.all()) {
+    await expect(card.locator("h3[data-fit]")).toHaveCount(1);
+    const { fill, spills, wd } = await card.evaluate((article) => {
+      const box = article.querySelector<HTMLElement>("[data-rows]")!.getBoundingClientRect();
+      const a = article.getBoundingClientRect();
+      const rows = [...article.querySelectorAll<HTMLElement>("[data-row]")].map((r) => r.getBoundingClientRect());
+      const wd = [...article.querySelectorAll<HTMLElement>("[data-row]")].map((r) => Number(r.style.getPropertyValue("--wd")));
+      return { fill: rows.map((r) => r.width / box.width), wd, spills: rows.some((r) => r.right > a.right + 0.5) };
+    });
+    expect(spills).toBe(false);
+    // Each row runs edge to edge, unless it is already as wide as Anybody goes.
+    fill.forEach((f, i) => {
+      expect(f).toBeLessThanOrEqual(1.001);
+      if (wd[i] < 150) expect(f).toBeGreaterThan(0.95);
+    });
+  }
 });

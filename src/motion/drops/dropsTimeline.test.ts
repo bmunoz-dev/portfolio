@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it } from "vitest";
 import { gsap } from "@/motion/gsap";
-import { activeCard, barProgress, buildDropsTimeline, COVERED } from "./dropsTimeline";
+import { activeCard, barProgress, buildDropsTimeline, clearDropsState, COVERED } from "./dropsTimeline";
 
 // Mirrors the DOM DropsStack renders in full mode: bars above the card stack (Drops.tsx / DropCard.tsx).
 function dropsFixture(n = 3): HTMLElement {
@@ -119,6 +119,58 @@ describe("buildDropsTimeline", () => {
     expect(num(cards[0], "scale")).toBe(1);
     expect(cards[0].style.filter).toBe("brightness(1)");
     expect(bars(root)).toEqual([0, 0, 0]);
+  });
+
+  const open = (el: Element) => (el as HTMLElement).style.getPropertyValue("--open");
+  const covered = (root: HTMLElement) => [...root.querySelectorAll("[data-drop]")].map((c) => c.hasAttribute("data-covered"));
+
+  it("starts with the first card's name open and the waiting ones closed, none covered", () => {
+    const root = dropsFixture();
+    build(root);
+    const cards = root.querySelectorAll("[data-drop]");
+    expect(Number(open(cards[0]))).toBe(1);
+    expect(Number(open(cards[1]))).toBe(0);
+    expect(Number(open(cards[2]))).toBe(0);
+    expect(covered(root)).toEqual([false, false, false]);
+  });
+
+  it("opens a card's name as it lands and outlines the card it covers", () => {
+    const root = dropsFixture();
+    const tl = build(root);
+    tl.time(1.5);
+    const cards = root.querySelectorAll("[data-drop]");
+    expect(Number(open(cards[1]))).toBeCloseTo(1, 3);
+    expect(covered(root)).toEqual([true, false, false]);
+  });
+
+  it("is still opening halfway through the slide", () => {
+    const root = dropsFixture();
+    const tl = build(root);
+    tl.time(1 + 0.45 / 2);
+    const o = Number(open(root.querySelectorAll("[data-drop]")[1]));
+    expect(o).toBeGreaterThan(0);
+    expect(o).toBeLessThan(1);
+  });
+
+  it("covers every card but the last at the end, and uncovers them when scrubbed back", () => {
+    const root = dropsFixture();
+    const tl = build(root);
+    tl.progress(1);
+    expect(covered(root)).toEqual([true, true, false]);
+    tl.progress(0);
+    expect(covered(root)).toEqual([false, false, false]);
+  });
+
+  it("leaves no --open or data-covered behind once reverted and cleared", () => {
+    const root = dropsFixture();
+    build(root).progress(1);
+    ctx!.revert();
+    ctx = undefined;
+    clearDropsState(root);
+    for (const c of root.querySelectorAll<HTMLElement>("[data-drop]")) {
+      expect(open(c)).toBe("");
+      expect(c.hasAttribute("data-covered")).toBe(false);
+    }
   });
 
   it("restores the server styles when the context reverts", () => {

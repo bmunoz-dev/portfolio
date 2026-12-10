@@ -34,6 +34,14 @@ const depthState = (d: number) => ({
   filter: `brightness(${d > 0 ? COVERED.brightness : 1})`,
 });
 
+/** Undo what the timeline writes outside GSAP's own records: call it after reverting the timeline's context. */
+export function clearDropsState(root: HTMLElement): void {
+  for (const c of root.querySelectorAll<HTMLElement>("[data-drop]")) {
+    c.removeAttribute("data-covered");
+    c.style.removeProperty("--open");
+  }
+}
+
 export function buildDropsTimeline(root: HTMLElement, onActive?: (index: number) => void): gsap.core.Timeline {
   const cards = [...root.querySelectorAll<HTMLElement>("[data-drop]")];
   const bars = [...root.querySelectorAll<HTMLElement>("[data-progress]")].map((bar) => ({
@@ -54,6 +62,8 @@ export function buildDropsTimeline(root: HTMLElement, onActive?: (index: number)
     const a = activeCard(t, n);
     if (a !== active) {
       active = a;
+      // Every card under the one on top is drawn in outline.
+      cards.forEach((c, i) => c.toggleAttribute("data-covered", i < a));
       onActive?.(a);
     }
   };
@@ -72,8 +82,12 @@ export function buildDropsTimeline(root: HTMLElement, onActive?: (index: number)
   const below = () => window.innerHeight;
   if (n > 1) gsap.set(cards.slice(1), { y: below });
 
+  // The name of a card opens (--open 0 → 1, read by Drops.module.css) as the card slides in; the first is open.
+  gsap.set(cards, { "--open": (i: number) => (i === 0 ? 1 : 0) });
+
   for (let i = 1; i < n; i++) {
     tl.fromTo(cards[i], { y: below }, { y: 0, duration: SLIDE, ease: "power2.out", immediateRender: false }, i);
+    tl.fromTo(cards[i], { "--open": 0 }, { "--open": 1, duration: SLIDE, ease: "power2.inOut", immediateRender: false }, i);
     for (let j = 0; j < i; j++) {
       tl.fromTo(cards[j], depthState(i - 1 - j), { ...depthState(i - j), duration: SLIDE, ease: "power2.out", immediateRender: false }, i);
     }
