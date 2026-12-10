@@ -5,8 +5,7 @@ import { Changelog } from "@/components/sections/Changelog";
 import { Contact } from "@/components/sections/Contact";
 import { Drops } from "@/components/sections/Drops";
 import { Material } from "@/components/sections/Material";
-import { buildHeroFallback } from "@/content/hero-fallback";
-import { getAbout, getChangelog, getDrops, getProfile, getStack, getXraySnippets } from "@/content/load";
+import { getAbout, getChangelog, getDrops, getProfile, getStack } from "@/content/load";
 import { isLocale } from "@/i18n/config";
 import { getDictionary } from "@/i18n/get-dictionary";
 
@@ -18,13 +17,7 @@ export default async function Home({ params }: { params: Promise<{ lang: string 
 
   return (
     <main id="main">
-      <Hero
-        profile={profile}
-        dict={dict}
-        lang={lang}
-        fallback={buildHeroFallback(lang, dict)}
-        xray={getXraySnippets()}
-      />
+      <Hero profile={profile} dict={dict} />
       <Drops drops={getDrops(lang)} lang={lang} />
       <Changelog entries={getChangelog(lang)} dict={dict} />
       <Material groups={getStack(lang)} dict={dict} />

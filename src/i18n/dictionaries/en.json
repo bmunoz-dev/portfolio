@@ -5,13 +5,24 @@
     "about": "About",
     "contact": "Contact",
     "label": "Main",
+    "menu": "Menu",
+    "close": "Close",
     "meta": {
       "currently": "Currently",
       "currentlyValue": "Backend developer, Home Power",
       "basedIn": "Based in",
       "basedInValue": "Medellín, CO",
-      "status": "Status",
-      "navigation": "Navigation"
+      "status": "Status"
+    },
+    "poster": {
+      "drops": {
+        "one": "1 drop",
+        "other": "{n} drops"
+      },
+      "aboutNote": "who is behind the API",
+      "dataFirst": "I start with the data",
+      "unseen": "What nobody sees and everyone uses",
+      "place": "Medellín · CO"
     }
   },
   "cursor": {
@@ -36,60 +47,14 @@
   },
   "hero": {
     "role": "backend developer",
-    "dropsMore": "+{n} drops.",
-    "routes": "API routes",
-    "status": {
-      "checking": "checking",
-      "sending": "sending",
-      "waking": "waking the API…",
-      "cached": "cache",
-      "tooMany": "too many requests",
-      "local": "local data",
-      "offline": "offline"
+    "tag": {
+      "role": "Backend developer",
+      "place": "Medellín, CO",
+      "available": "Available",
+      "mode": "on-site or hybrid"
     },
-    "cv": "Download CV",
-    "index": "/{n} of {total} · {route}",
-    "copy": {
-      "whoami": {
-        "qStrong": "Who answers.",
-        "q": "A backend developer who starts with the data.",
-        "cta": "See the work"
-      },
-      "stack": {
-        "qStrong": "What it runs on.",
-        "q": "My base today, not my limit.",
-        "lead": "Get the model right and the API almost designs itself.",
-        "leadEm": "Endpoints and modules in NestJS; schemas, migrations and triggers in PostgreSQL.",
-        "cta": "See the full stack"
-      },
-      "availability": {
-        "qStrong": "Where and how.",
-        "q": "Available now, from Medellín.",
-        "lead": "Open to on-site and hybrid backend roles.",
-        "leadEm": "Your message goes through POST /contact, the same API that serves this page.",
-        "cta": "Write to me"
-      },
-      "drops": {
-        "qStrong": "What shipped.",
-        "q": "Three builds, each with its problem and its numbers.",
-        "lead": "Nexus Soft keeps every travel agency's data apart with RLS in PostgreSQL.",
-        "leadEm": "andERP tracks expenses and fees; this site runs on its own NestJS API.",
-        "cta": "Read the case studies"
-      }
-    },
-    "facts": {
-      "role": "Role",
-      "city": "Based in",
-      "experience": "Currently",
-      "languages": "Languages",
-      "data": "Data",
-      "testing": "Testing",
-      "available": "Status",
-      "availableYes": "Available",
-      "availableNo": "Not available",
-      "modes": "Modes",
-      "place": "City"
-    }
+    "projects": "See the projects",
+    "cv": "Download the CV"
   },
   "statusFoot": {
     "online": "ALL SYSTEMS NOMINAL",

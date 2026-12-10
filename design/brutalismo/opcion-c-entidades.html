@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="es" data-type="service">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Bayrol Muñoz · Desarrollador backend en Medellín</title>
+<meta name="description" content="Desarrollador backend en Medellín: proyectos, experiencia y stack contados como un modelo de datos.">
+<meta name="page-type" content="service">
+<meta name="site-kind" content="other">
+<meta name="theme-color" content="#f1ebdd">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,400..800&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<!--
+  OPCIÓN C · ENTIDADES
+  Neo-brutalismo de bloques, pero sin sus clichés (sin sombras desplazadas, sin stickers, sin
+  radios de píldora). Cada bloque es una tabla del modelo de datos del propio portafolio, unida
+  a las demás con líneas de relación en notación pata de gallo. Bloques planos en rosa, mostaza
+  y verde botella sobre crema, borde de tinta de 3px.
+-->
+<style>
+  :root{
+    --cream:#f1ebdd; --cream-2:#e7dfcc; --ink:#161412; --ink-2:#4d4840;
+    --pink:#ff86ad; --mustard:#f4c22b; --green:#0b5d4b; --on-green:#f1ebdd;
+    --b:3px; --gut:80px; --nav:64px; --padt:120px; --padb:72px;
+    --display:"Bricolage Grotesque", system-ui, sans-serif;
+    --mono:"DM Mono", ui-monospace, monospace;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{background:var(--cream);color:var(--ink);font:400 17px/1.55 var(--display);font-variation-settings:"opsz" 14;-webkit-font-smoothing:antialiased}
+  a{color:inherit}
+  .wrap{max-width:calc(1280px + 2*var(--gut));margin:0 auto;padding:0 var(--gut);position:relative}
+  .skip-link{position:absolute;left:-9999px}
+  .skip-link:focus{left:var(--gut);top:12px;z-index:50;background:var(--ink);color:var(--cream);padding:6px 10px}
+  :focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+  .mono{font-family:var(--mono)}
+  .disp{font-family:var(--display);font-weight:800;font-variation-settings:"opsz" 96,"wdth" 75;letter-spacing:-.02em}
+
+  header.nav{position:fixed;inset:0 0 auto;height:var(--nav);z-index:20;background:var(--cream);border-bottom:var(--b) solid var(--ink)}
+  header.nav .wrap{height:100%;display:flex;align-items:center;gap:28px}
+  .brand{display:flex;align-items:center;gap:10px;text-decoration:none;font:800 20px var(--display);font-variation-settings:"opsz" 96,"wdth" 75}
+  .brand svg{display:block}
+  nav.links{margin-left:auto;display:flex;gap:4px}
+  nav.links a{font:500 14px var(--mono);text-decoration:none;padding:8px 12px;border:var(--b) solid transparent;transition:border-color .15s,background .15s}
+  nav.links a:hover{border-color:var(--ink);background:var(--mustard)}
+  .lang{font:500 14px var(--mono);display:flex;gap:8px}
+  .lang a{text-decoration:none;padding:2px 6px}
+  .lang [aria-current]{background:var(--ink);color:var(--cream)}
+
+  .btn{display:inline-flex;align-items:center;justify-content:space-between;gap:16px;min-height:56px;padding:0 22px;border:var(--b) solid var(--ink);font:500 16px var(--mono);text-decoration:none;transition:transform .15s,background .15s,color .15s}
+  .btn--ink{background:var(--ink);color:var(--cream)}
+  .btn--ink:hover{background:var(--pink);color:var(--ink)}
+  .btn--open{background:var(--cream)}
+  .btn--open:hover{background:var(--mustard)}
+  .btn:hover{transform:translateY(-2px)}
+  .btn:active{transform:translateY(1px)}
+
+  /* Entity block */
+  .ent{border:var(--b) solid var(--ink);background:var(--cream);display:flex;flex-direction:column;transition:transform .18s}
+  .ent > header{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:8px 14px;border-bottom:var(--b) solid var(--ink);font:500 14px var(--mono);background:var(--ink);color:var(--cream)}
+  .ent > header .pk{display:inline-flex;align-items:center;gap:6px}
+  .ent .bd{padding:18px 20px;flex:1;display:flex;flex-direction:column}
+  .ent--pink{background:var(--pink)} .ent--mustard{background:var(--mustard)} .ent--green{background:var(--green);color:var(--on-green)}
+  .fields{list-style:none;margin:auto 0 0;padding:0;font:400 14px/1.4 var(--mono)}
+  .fields li{display:flex;justify-content:space-between;gap:12px;border-top:1.5px solid currentColor;padding:7px 0}
+  .fields li span:first-child{opacity:.85}
+
+  main > section, footer.closing{position:relative;min-height:calc(var(--h,1)*100svh);padding:var(--padt) 0 var(--padb)}
+  h1,h2,h3{margin:0}
+  h2{font:800 clamp(44px,5.6vw,88px)/.92 var(--display);font-variation-settings:"opsz" 96,"wdth" 75;letter-spacing:-.02em;max-width:14ch}
+  .sec-top{display:flex;justify-content:space-between;align-items:end;gap:24px;margin-bottom:48px}
+  .sec-top .mono{font-size:14px;border:var(--b) solid var(--ink);padding:6px 12px;background:var(--cream)}
+
+  /* Hero board */
+  .hero{padding-top:calc(var(--nav) + 40px);padding-bottom:48px;min-height:100svh;display:flex}
+  .hero .wrap{width:100%;display:flex}
+  .board{position:relative;flex:1;display:grid;grid-template-columns:repeat(12,1fr);grid-template-rows:1fr auto 1fr;column-gap:24px;row-gap:24px}
+  .e-persona{grid-column:1 / span 7;grid-row:1 / span 3}
+  .e-persona .bd{padding:24px 28px}
+  .e-persona .name{font:500 18px var(--mono);margin-bottom:14px}
+  .e-persona h1{font:800 clamp(52px,7.2vw,112px)/.86 var(--display);font-variation-settings:"opsz" 96,"wdth" 75;letter-spacing:-.025em;margin-bottom:24px}
+  .e-persona .lead{font-size:20px;line-height:1.45;max-width:34ch;margin:0 0 28px}
+  .e-persona .cta{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:28px}
+  .e-proj{grid-column:9 / span 4;grid-row:1}
+  .e-proj ol{list-style:none;margin:0;padding:0}
+  .e-proj li a{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:10px 0;border-bottom:1.5px solid var(--ink);text-decoration:none;transition:padding .15s}
+  .e-proj li:last-child a{border-bottom:0}
+  .e-proj li a:hover{padding-left:8px}
+  .e-proj b{font:800 28px/1 var(--display);font-variation-settings:"opsz" 96,"wdth" 75}
+  .e-proj small{font:400 13px var(--mono)}
+  .e-work{grid-column:9 / span 4;grid-row:3}
+  .e-work .big{font:800 40px/1 var(--display);font-variation-settings:"opsz" 96,"wdth" 75;margin-bottom:6px}
+  .e-work p{margin:0 0 14px;font-size:16px}
+  .rel-tag{grid-column:9 / span 4;grid-row:2;font:500 13px var(--mono);align-self:center;justify-self:start;border:var(--b) solid var(--ink);padding:4px 10px;background:var(--cream)}
+  .ent:hover{transform:translateY(-2px)}
+  svg.links{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+  svg.links path{fill:none;stroke:var(--ink);stroke-width:3}
+  svg.links .draw{stroke-dasharray:var(--len);stroke-dashoffset:var(--len)}
+  .ready svg.links .draw{stroke-dashoffset:0;transition:stroke-dashoffset .7s cubic-bezier(.6,0,.2,1) .55s}
+  .js .board .ent,.js .board .rel-tag{opacity:0;transform:translateY(16px)}
+  .js.ready .board .ent,.js.ready .board .rel-tag{opacity:1;transform:none;transition:opacity .45s,transform .45s;transition-delay:calc(var(--d)*110ms)}
+  .js.ready .board .ent:hover{transform:translateY(-2px);transition-delay:0s}
+
+  /* Projects as tables */
+  .tables{display:flex;flex-direction:column;gap:24px}
+  .tbl{display:grid;grid-template-columns:5fr 7fr}
+  .tbl > header{grid-column:1 / -1}
+  .tbl .title{padding:28px 28px 26px;border-right:var(--b) solid var(--ink);display:flex;flex-direction:column;justify-content:space-between;gap:18px}
+  .tbl.ent--green .title{border-color:var(--ink)}
+  .tbl h3{font:800 clamp(48px,5.6vw,92px)/.88 var(--display);font-variation-settings:"opsz" 96,"wdth" 75;letter-spacing:-.025em}
+  .tbl .title p{margin:0;font-size:17px;max-width:38ch}
+  .tbl .go{font:500 15px var(--mono);text-decoration:none;align-self:start;border-bottom:var(--b) solid currentColor;padding-bottom:2px;transition:padding .15s}
+  .tbl .go:hover{padding-right:12px}
+  .cols{width:100%;border-collapse:collapse;font:400 15px/1.4 var(--mono)}
+  .cols th,.cols td{text-align:left;padding:15px 20px;border-bottom:1.5px solid currentColor;vertical-align:top}
+  .cols tr:last-child td{border-bottom:0}
+  .cols th{font-weight:500;font-size:13px;text-transform:lowercase;opacity:.9}
+  .cols td:nth-child(2){opacity:.8;width:16%}
+  .cols td:first-child{width:26%}
+  .cols td.v{font:700 18px/1.3 var(--display)}
+  .cols tbody tr{transition:background .12s}
+  .cols tbody tr:hover{background:rgba(22,20,18,.1)}
+  .ent--green .cols tbody tr:hover{background:rgba(241,235,221,.12)}
+
+  /* About + experience */
+  #experiencia{background:var(--cream-2)}
+  .ab{display:grid;grid-template-columns:repeat(12,1fr);gap:24px}
+  .ab .txt{grid-column:1 / span 6}
+  .ab .txt p{font:500 clamp(22px,2vw,28px)/1.35 var(--display);margin:0 0 22px;max-width:32ch}
+  .ab .txt mark{background:var(--mustard);color:inherit;padding:0 4px}
+  .ab .ents{grid-column:8 / span 5;display:flex;flex-direction:column;gap:24px}
+  .ab .ents h3{font:800 36px/1 var(--display);font-variation-settings:"opsz" 96,"wdth" 75;margin-bottom:10px}
+  .ab .ents p{margin:0 0 14px;font-size:16px}
+
+  /* N:M matrix */
+  .matrix{width:100%;border-collapse:collapse;border:var(--b) solid var(--ink)}
+  .matrix th,.matrix td{border:var(--b) solid var(--ink);padding:0;height:50px}
+  .matrix thead th{background:var(--ink);color:var(--cream);font:500 14px var(--mono);padding:0 16px;text-align:left}
+  .matrix tbody th{text-align:left;padding:0 18px;font:800 26px/1 var(--display);font-variation-settings:"opsz" 96,"wdth" 75;width:30%;background:var(--cream)}
+  .matrix td.use{font:400 15px var(--mono);padding:0 16px;width:34%;background:var(--cream)}
+  .matrix td.c{width:12%;text-align:center;font:500 13px var(--mono)}
+  .matrix td.c.w{background:var(--pink)} .matrix td.c.s{background:var(--mustard)} .matrix td.c.p{background:var(--green);color:var(--on-green)}
+  .matrix tbody tr:hover th,.matrix tbody tr:hover td.use{background:var(--ink);color:var(--cream)}
+  .legend{display:flex;gap:16px;font:500 14px var(--mono);margin-top:16px;flex-wrap:wrap}
+  .legend i{display:inline-block;width:16px;height:16px;border:2px solid var(--ink);vertical-align:-3px;margin-right:6px}
+
+  footer.closing{background:var(--green);color:var(--on-green);display:flex;border-top:var(--b) solid var(--ink)}
+  footer.closing .wrap{width:100%;display:flex;flex-direction:column}
+  footer.closing h2{max-width:16ch}
+  .mail{display:block;width:fit-content;margin:44px 0 36px;font:800 clamp(44px,7.6vw,120px)/.95 var(--display);font-variation-settings:"opsz" 96,"wdth" 75;letter-spacing:-.02em;text-decoration:none;color:var(--on-green);word-break:break-word;background:linear-gradient(var(--mustard),var(--mustard)) 0 100%/0 8px no-repeat;transition:background-size .35s}
+  .mail:hover{background-size:100% 8px}
+  .closing .cta{display:flex;gap:12px;flex-wrap:wrap}
+  .closing .btn{border-color:var(--on-green);color:var(--on-green);background:transparent}
+  .closing .btn:hover{background:var(--mustard);color:var(--ink);border-color:var(--ink)}
+  .foot{margin-top:auto;padding-top:20px;border-top:var(--b) solid var(--on-green);display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;font:400 14px var(--mono)}
+  .foot a{text-decoration:underline;text-underline-offset:4px}
+
+  @media (max-width:1023px){
+    :root{--gut:48px}
+    .board{grid-template-rows:auto;row-gap:24px}
+    .e-persona{grid-column:1 / -1;grid-row:auto}
+    .e-proj{grid-column:1 / span 6;grid-row:auto}
+    .e-work{grid-column:7 / span 6;grid-row:auto}
+    .rel-tag{display:none}
+    svg.links{display:none}
+    .tbl{grid-template-columns:1fr}
+    .tbl .title{border-right:0;border-bottom:var(--b) solid var(--ink)}
+    .ab .txt,.ab .ents{grid-column:1 / -1}
+  }
+  @media (max-width:640px){
+    :root{--gut:16px;--nav:56px;--padt:96px;--padb:48px}
+    nav.links{display:none}
+    .lang{margin-left:auto}
+    .e-proj,.e-work{grid-column:1 / -1}
+    .e-persona .cta .btn{width:100%}
+    .cols td:nth-child(2),.cols th:nth-child(2){display:none}
+    .cols th,.cols td{padding:10px 14px}
+    .matrix td.use,.matrix thead th.use{display:none}
+    .matrix tbody th{font-size:19px;padding:0 10px}
+    .matrix thead th{padding:0 6px;font-size:13px}
+    .sec-top{flex-direction:column;align-items:start}
+  }
+  @media (prefers-reduced-motion:reduce){
+    *{transition:none!important}
+    .js .board .ent,.js .board .rel-tag{opacity:1;transform:none}
+    svg.links .draw{stroke-dashoffset:0}
+  }
+</style>
+</head>
+<body>
+<header class="nav">
+  <div class="wrap">
+    <a class="skip-link" href="#top">Saltar al contenido</a>
+    <a class="brand" href="#top" aria-label="Bayrol Muñoz, inicio">
+      <svg width="30" height="22" viewBox="0 0 30 22" aria-hidden="true"><path d="M0 11h18M18 2v18M18 11l11-9M18 11l11 9M18 11h11" stroke="#161412" stroke-width="3" fill="none"/></svg>
+      bayrol.muñoz
+    </a>
+    <nav class="links" aria-label="Principal">
+      <a href="#proyectos">proyectos</a>
+      <a href="#experiencia">experiencia</a>
+      <a href="#stack">stack</a>
+      <a href="#contacto">contacto</a>
+    </nav>
+    <div class="lang"><a href="#" aria-current="true">ES</a><a href="#" lang="en">EN</a></div>
+  </div>
+</header>
+
+<main id="top">
+  <section class="hero" data-enter>
+    <div class="wrap">
+      <div class="board" id="board">
+        <article class="ent ent--pink e-persona" id="e-persona" style="--d:0">
+          <header><span class="pk">persona · PK id</span><span>1 fila</span></header>
+          <div class="bd">
+            <div class="name">Bayrol Muñoz</div>
+            <h1>Desarrollador backend en Medellín</h1>
+            <p class="lead">Construyo lo que nadie ve y todos usan: la API que responde, los datos que se guardan y la lógica que decide.</p>
+            <div class="cta">
+              <a class="btn btn--ink" href="#proyectos">Ver los proyectos <span aria-hidden="true">→</span></a>
+              <a class="btn btn--open" href="/cv/BM_CV_ES.pdf">Descargar el CV <span aria-hidden="true">↓</span></a>
+            </div>
+            <ul class="fields">
+              <li><span>ciudad</span><span>Medellín, CO</span></li>
+              <li><span>modalidad</span><span>presencial | híbrido</span></li>
+              <li><span>empieza_por</span><span>los datos</span></li>
+            </ul>
+          </div>
+        </article>
+
+        <article class="ent ent--mustard e-proj" id="e-proj" style="--d:2">
+          <header><span>proyectos</span><span>3 filas</span></header>
+          <div class="bd">
+            <ol>
+              <li><a href="#p-nexus"><b>Nexus Soft</b><small>66 specs</small></a></li>
+              <li><a href="#p-anderp"><b>andERP</b><small>25 funciones</small></a></li>
+              <li><a href="#p-portfolio"><b>Portafolio + API</b><small>100 a11y</small></a></li>
+            </ol>
+          </div>
+        </article>
+        <span class="rel-tag" style="--d:3">1 persona → N proyectos · 1 empleo</span>
+        <article class="ent ent--green e-work" id="e-work" style="--d:4">
+          <header style="background:var(--cream);color:var(--ink)"><span>empleo_actual</span><span>1 fila</span></header>
+          <div class="bd">
+            <div class="big">Home Power</div>
+            <p>Backend en NestJS, desde julio de 2026.</p>
+            <ul class="fields"><li><span>disponible</span><span>true</span></li></ul>
+          </div>
+        </article>
+        <svg class="links" id="links" aria-hidden="true"></svg>
+      </div>
+    </div>
+  </section>
+
+  <section id="proyectos" style="--h:2">
+    <div class="wrap">
+      <div class="sec-top"><h2>Tres proyectos, tres tablas</h2><span class="mono">SELECT * FROM proyectos;</span></div>
+      <div class="tables">
+        <article class="ent ent--pink tbl" id="p-nexus">
+          <header><span>nexus_soft</span><span>caso de estudio · en equipo</span></header>
+          <div class="title">
+            <h3>Nexus Soft</h3>
+            <p>Software multiempresa para agencias de viajes: ventas, cartera, cotizaciones y vouchers.</p>
+            <a class="go" href="#">Leer el caso de Nexus Soft →</a>
+          </div>
+          <table class="cols"><thead><tr><th>columna</th><th>tipo</th><th>valor</th></tr></thead><tbody>
+            <tr><td>aislamiento</td><td>rls</td><td class="v">Una agencia nunca ve los datos de otra</td></tr>
+            <tr><td>specs</td><td>int</td><td class="v">66 entregadas</td></tr>
+            <tr><td>commits</td><td>int</td><td class="v">287 de 460 son míos</td></tr>
+            <tr><td>stack</td><td>text[]</td><td class="v">Express 5 · Prisma · PostgreSQL · Supabase · React 19</td></tr>
+          </tbody></table>
+        </article>
+        <article class="ent ent--mustard tbl" id="p-anderp">
+          <header><span>anderp</span><span>proyecto propio · monorepo</span></header>
+          <div class="title">
+            <h3>andERP</h3>
+            <p>Gestión de egresos, honorarios, prestadores y credenciales para una organización.</p>
+            <a class="go" href="https://github.com/bmunoz-dev/andERP">Ver el repo de andERP →</a>
+          </div>
+          <table class="cols"><thead><tr><th>columna</th><th>tipo</th><th>valor</th></tr></thead><tbody>
+            <tr><td>reglas</td><td>sql</td><td class="v">Vistas, triggers y EXCLUDE en la base</td></tr>
+            <tr><td>roadmap</td><td>int</td><td class="v">25 funcionalidades terminadas, F00 a F24</td></tr>
+            <tr><td>credenciales</td><td>aes</td><td class="v">Cifradas con AES-256-GCM y auditadas</td></tr>
+            <tr><td>stack</td><td>text[]</td><td class="v">NestJS · React · Drizzle · PostgreSQL · Playwright</td></tr>
+          </tbody></table>
+        </article>
+        <article class="ent ent--green tbl" id="p-portfolio">
+          <header style="background:var(--cream);color:var(--ink)"><span>portafolio_api</span><span>caso de estudio · este sitio</span></header>
+          <div class="title">
+            <h3>Portafolio + API</h3>
+            <p>Este sitio y su API en NestJS: estado en vivo, contacto y actividad de GitHub.</p>
+            <a class="go" href="#">Leer el caso del portafolio →</a>
+          </div>
+          <table class="cols"><thead><tr><th>columna</th><th>tipo</th><th>valor</th></tr></thead><tbody>
+            <tr><td>accesibilidad</td><td>int</td><td class="v">100 en Lighthouse</td></tr>
+            <tr><td>estado</td><td>enum</td><td class="v">Nunca dice ONLINE por defecto</td></tr>
+            <tr><td>rutas</td><td>http</td><td class="v">GET /status · POST /contact · GET /activity</td></tr>
+            <tr><td>stack</td><td>text[]</td><td class="v">Next.js · NestJS · PostgreSQL · TypeORM</td></tr>
+          </tbody></table>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section id="experiencia">
+    <div class="wrap">
+      <div class="sec-top"><h2>Sobre mí y experiencia</h2><span class="mono">2 empleos y estudios</span></div>
+      <div class="ab">
+        <div class="txt">
+          <p>Soy Bayrol, desarrollador backend en Medellín. <mark>Empiezo por los datos</mark>: si el modelo está bien, la API casi se diseña sola.</p>
+          <p>Construyo y aprendo al mismo tiempo. NestJS, TypeScript y PostgreSQL son mi base de hoy, no mi límite.</p>
+          <p>Doy por hecho que algo va a fallar y diseño para que el sistema lo note, lo diga y no pierda datos.</p>
+        </div>
+        <div class="ents">
+          <article class="ent ent--pink">
+            <header><span>v1.0 · empleo</span><span>jul 2026–hoy</span></header>
+            <div class="bd"><h3>Home Power Colombia</h3><p>Mantengo y amplío un backend en NestJS: rastreo cada bug hasta su causa, diseño los endpoints que faltan y pruebo antes de entregar.</p></div>
+          </article>
+          <article class="ent">
+            <header><span>v0.9 · estudio</span><span>en curso</span></header>
+            <div class="bd"><h3>SENA · Tecnología ADSO</h3><p>Requisitos, bases de datos y desarrollo de software. Hoy en etapa productiva.</p></div>
+          </article>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="stack">
+    <div class="wrap">
+      <div class="sec-top"><h2>Dónde uso cada herramienta</h2><span class="mono">herramienta ⋈ contexto</span></div>
+      <table class="matrix">
+        <thead><tr><th>herramienta</th><th class="use">uso</th><th>trabajo</th><th>estudio</th><th>proyectos</th></tr></thead>
+        <tbody>
+          <tr><th>TypeScript</th><td class="use">APIs en NestJS y frontends React</td><td class="c w">sí</td><td class="c"></td><td class="c p">sí</td></tr>
+          <tr><th>SQL</th><td class="use">Consultas, vistas y restricciones</td><td class="c w">sí</td><td class="c s">sí</td><td class="c p">sí</td></tr>
+          <tr><th>NestJS</th><td class="use">Endpoints, módulos y bugs</td><td class="c w">sí</td><td class="c"></td><td class="c p">sí</td></tr>
+          <tr><th>React · Next.js</th><td class="use">Interfaces y este portafolio</td><td class="c w">sí</td><td class="c s">sí</td><td class="c p">sí</td></tr>
+          <tr><th>PostgreSQL</th><td class="use">Esquemas, migraciones y triggers</td><td class="c w">sí</td><td class="c"></td><td class="c p">sí</td></tr>
+          <tr><th>TypeORM · Drizzle</th><td class="use">Entidades y SQL a mano</td><td class="c w">sí</td><td class="c"></td><td class="c p">sí</td></tr>
+          <tr><th>Git · Docker</th><td class="use">Pull requests y Postgres local</td><td class="c w">sí</td><td class="c"></td><td class="c p">sí</td></tr>
+          <tr><th>Vitest · Playwright</th><td class="use">Pruebas unitarias y de punta a punta</td><td class="c w">sí</td><td class="c"></td><td class="c p">sí</td></tr>
+        </tbody>
+      </table>
+      <div class="legend"><span><i style="background:var(--pink)"></i>trabajo</span><span><i style="background:var(--mustard)"></i>estudio</span><span><i style="background:var(--green)"></i>proyectos</span></div>
+    </div>
+  </section>
+</main>
+
+<footer class="closing" id="contacto">
+  <div class="wrap">
+    <div class="sec-top"><h2>Escríbeme para un rol backend</h2></div>
+    <a class="mail" href="mailto:bayrol.dev@gmail.com">bayrol.dev@gmail.com</a>
+    <div class="cta">
+      <a class="btn" href="mailto:bayrol.dev@gmail.com">Escribir un correo <span aria-hidden="true">→</span></a>
+      <a class="btn" href="/cv/BM_CV_ES.pdf">Descargar el CV <span aria-hidden="true">↓</span></a>
+    </div>
+    <div class="foot" style="margin-top:72px"><span>Bayrol Muñoz · Medellín, CO</span><span><a href="https://github.com/bmunoz-dev">GitHub</a> · <a href="https://www.linkedin.com/in/bayrol-mu%C3%B1oz-212a3638b/">LinkedIn</a></span></div>
+  </div>
+</footer>
+
+<script>
+  const root=document.documentElement; root.classList.add('js');
+  const board=document.getElementById('board'), svg=document.getElementById('links');
+  // Relationship lines: persona (one) → proyectos (many, crow's foot), persona (one) → empleo (one).
+  function drawLinks(){
+    if(getComputedStyle(svg).display==='none') return;
+    const b=board.getBoundingClientRect(), p=document.getElementById('e-persona').getBoundingClientRect();
+    const out=[];
+    [['e-proj',true],['e-work',false]].forEach(([id,many])=>{
+      const t=document.getElementById(id).getBoundingClientRect();
+      const x1=p.right-b.left, x2=t.left-b.left, y2=t.top-b.top+t.height/2, y1=y2;
+      const mid=x2-14;
+      let d=`M${x1} ${y1} H${x2}`;
+      // one-side bar at the persona end
+      let marks=`M${x1+10} ${y1-9} V${y1+9}`;
+      marks+= many ? ` M${mid} ${y2} L${x2} ${y2-10} M${mid} ${y2} L${x2} ${y2+10} M${mid-8} ${y2-9} V${y2+9}`
+                   : ` M${x2-10} ${y2-9} V${y2+9} M${x2-16} ${y2-9} V${y2+9}`;
+      const len=Math.ceil(x2-x1)+2;
+      out.push(`<path class="draw" style="--len:${len}" d="${d}"/><path d="${marks}"/>`);
+    });
+    svg.innerHTML=out.join('');
+  }
+  drawLinks(); addEventListener('resize',drawLinks);
+  document.fonts && document.fonts.ready.then(drawLinks);
+  requestAnimationFrame(()=>requestAnimationFrame(()=>root.classList.add('ready')));
+</script>
+</body>
+</html>

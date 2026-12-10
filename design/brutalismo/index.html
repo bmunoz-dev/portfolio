@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tres opciones brutalistas · Portafolio de Bayrol Muñoz</title>
+<style>
+  *{box-sizing:border-box} html,body{margin:0}
+  body{background:#efede8;color:#141414;font:400 17px/1.55 ui-monospace,"DejaVu Sans Mono",monospace;padding:48px clamp(20px,5vw,80px)}
+  h1{font:700 clamp(36px,5vw,72px)/1 system-ui,sans-serif;letter-spacing:-.02em;margin:0 0 12px}
+  p.sub{margin:0 0 40px;max-width:70ch}
+  .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:0;border:2px solid #141414}
+  a.opt{display:flex;flex-direction:column;gap:14px;padding:24px;border-right:2px solid #141414;color:inherit;text-decoration:none;transition:background .15s}
+  a.opt:last-child{border-right:0}
+  a.opt:hover{background:#141414;color:#efede8}
+  .k{font-size:13px}
+  h2{font:700 40px/1 system-ui,sans-serif;margin:0}
+  .sw{display:flex;gap:0;border:2px solid currentColor;width:max-content}
+  .sw i{width:44px;height:44px;display:block;border-right:2px solid currentColor}
+  .sw i:last-child{border-right:0}
+  .go{margin-top:auto;font-weight:600}
+  @media (max-width:900px){.grid{grid-template-columns:1fr} a.opt{border-right:0;border-bottom:2px solid #141414} a.opt:last-child{border-bottom:0}}
+</style>
+</head>
+<body>
+  <h1>Tres opciones brutalistas</h1>
+  <p class="sub">Maquetas para elegir la dirección del rediseño. Contenido real del portafolio, sin código ni imágenes de las referencias. La investigación y el porqué de cada una está en README.md.</p>
+  <div class="grid">
+    <a class="opt" href="opcion-a-plano.html">
+      <span class="k">Opción A</span><h2>Plano</h2>
+      <span class="sw"><i style="background:#d9d6ce"></i><i style="background:#171614"></i><i style="background:#1f3bd1"></i></span>
+      <span>Lámina de obra: el stack como corte de un edificio que se construye desde los datos, cotas sobre cada cifra, cuadro de materiales y cajetín. Plex Condensed y Plex Mono.</span>
+      <span class="go">Abrir la opción A →</span>
+    </a>
+    <a class="opt" href="opcion-b-indice.html">
+      <span class="k">Opción B</span><h2>Índice</h2>
+      <span class="sw"><i style="background:#f3f1eb"></i><i style="background:#111111"></i><i style="background:#0033e6"></i></span>
+      <span>Documento crudo: línea de estado HTTP, nombre en serif enorme, índice de proyectos que se selecciona en azul y abre su arquitectura, README y git log. Instrument Serif y Geist.</span>
+      <span class="go">Abrir la opción B →</span>
+    </a>
+    <a class="opt" href="opcion-c-entidades.html">
+      <span class="k">Opción C</span><h2>Entidades</h2>
+      <span class="sw"><i style="background:#f1ebdd"></i><i style="background:#ff86ad"></i><i style="background:#f4c22b"></i><i style="background:#0b5d4b"></i></span>
+      <span>Bloques de color como tablas de un modelo de datos, unidos con líneas pata de gallo; proyectos con columna, tipo y valor; stack como tabla N:M. Bricolage Grotesque y DM Mono.</span>
+      <span class="go">Abrir la opción C →</span>
+    </a>
+  </div>
+  <div class="grid" style="grid-template-columns:1fr;margin-top:24px">
+    <a class="opt" href="hero-ola.html">
+      <span class="k">Hero</span><h2>Ola</h2>
+      <span class="sw"><i style="background:#0a0a0b"></i><i style="background:#f1ede4"></i><i style="background:#1f3cc4"></i></span>
+      <span>Estructura de pinnacl (fondo negro, campo de partículas con brillo en el centro, nombre a todo el ancho abajo) con las letras de Gehry: dos líneas en un bloque cuya frontera ondula y sigue al cursor solo con hover. Cobalto oscuro; alternativas hero-ola.html?c=rojo o ?c=crema.</span>
+      <span class="go">Abrir el hero →</span>
+    </a>
+  </div>
+</body>
+</html>

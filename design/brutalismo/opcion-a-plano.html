@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="es" data-type="service">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Bayrol Muñoz · Desarrollador backend en Medellín</title>
+<meta name="description" content="Desarrollador backend en Medellín: APIs en NestJS, modelos de datos en PostgreSQL y pruebas antes de entregar.">
+<meta name="page-type" content="service">
+<meta name="site-kind" content="other">
+<meta name="theme-color" content="#d9d6ce">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans+Condensed:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500&display=swap" rel="stylesheet">
+<!--
+  OPCIÓN A · PLANO
+  Brutalismo arquitectónico: la página es una lámina de obra. Hormigón, tinta y un solo cobalto.
+  Firma propia: el corte del edificio (el stack por pisos, construido desde los datos hacia arriba)
+  y las cotas que miden cada cifra real. Sin sombras, sin radios, sin degradados.
+-->
+<style>
+  :root{
+    --concrete:#d9d6ce; --concrete-2:#ccc8bd; --ink:#171614; --ink-2:#4a4741;
+    --cobalt:#1f3bd1; --cobalt-ink:#ffffff; --line:rgba(23,22,20,.18);
+    --gut:80px; --nav:64px; --padt:120px; --padb:72px;
+    --f-cond:"IBM Plex Sans Condensed", "Arial Narrow", sans-serif;
+    --f-sans:"IBM Plex Sans", system-ui, sans-serif;
+    --f-mono:"IBM Plex Mono", ui-monospace, monospace;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  html{scroll-behavior:auto}
+  body{background:var(--concrete);color:var(--ink);font:400 17px/1.6 var(--f-sans);-webkit-font-smoothing:antialiased}
+  a{color:inherit}
+  .wrap{max-width:calc(1280px + 2*var(--gut));margin:0 auto;padding:0 var(--gut);position:relative;z-index:1}
+  .mono{font-family:var(--f-mono)}
+  .label{font:500 13px/1.3 var(--f-mono);letter-spacing:.04em;text-transform:uppercase}
+  .skip-link{position:absolute;left:-9999px;top:8px}
+  .skip-link:focus{left:var(--gut);z-index:50;background:var(--ink);color:var(--concrete);padding:8px 12px}
+  :focus-visible{outline:3px solid var(--cobalt);outline-offset:3px}
+
+  /* Blueprint field: the 12 columns are drawn, not hidden. */
+  body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;
+    background-image:linear-gradient(to right,var(--line) 1px,transparent 1px);
+    background-size:calc((min(100vw,1440px) - 2*var(--gut)) / 12) 100%;
+    background-position:max(var(--gut),calc(50vw - 640px)) 0;opacity:.55}
+
+  /* Header */
+  header.nav{position:fixed;inset:0 0 auto;height:var(--nav);z-index:20;background:var(--concrete);border-bottom:2px solid var(--ink)}
+  header.nav .wrap{height:100%;display:flex;align-items:center;gap:32px}
+  .mark{display:flex;align-items:center;gap:10px;text-decoration:none;font:600 15px var(--f-mono)}
+  .mark i{width:18px;height:18px;border:2px solid var(--ink);display:block;position:relative}
+  .mark i::after{content:"";position:absolute;inset:4px 4px 0 0;background:var(--cobalt)}
+  nav.links{display:flex;gap:28px;margin-left:auto}
+  nav.links a,.lang a{font:500 14px var(--f-mono);text-decoration:none;background:linear-gradient(var(--ink),var(--ink)) 0 100%/0 2px no-repeat;transition:background-size .25s}
+  nav.links a:hover,.lang a:hover{background-size:100% 2px}
+  .lang{display:flex;gap:10px;font:500 14px var(--f-mono)}
+  .lang [aria-current]{background-size:100% 2px}
+
+  /* Buttons: one square family */
+  .btn{display:inline-flex;align-items:center;gap:12px;min-height:52px;padding:0 22px;border:2px solid var(--ink);font:600 15px var(--f-mono);text-decoration:none;transition:transform .15s,background .15s,color .15s}
+  .btn--solid{background:var(--cobalt);color:var(--cobalt-ink);border-color:var(--cobalt)}
+  .btn--line{background:transparent}
+  .btn:hover{transform:translateY(-2px)}
+  .btn--line:hover{background:var(--ink);color:var(--concrete)}
+  .btn:active{transform:translateY(1px)}
+  .btn .arr{display:inline-block;transition:transform .2s}
+  .btn:hover .arr{transform:translateX(4px)}
+
+  /* Sections */
+  main > section, footer.closing{position:relative;min-height:calc(var(--h,1)*100svh);padding:var(--padt) 0 var(--padb)}
+  .sheet-tag{display:flex;justify-content:space-between;border-top:2px solid var(--ink);padding-top:10px;margin-bottom:40px}
+  h1,h2,h3{font-family:var(--f-cond);font-weight:700;letter-spacing:-.01em;margin:0}
+  h2{font-size:clamp(36px,4.4vw,64px);line-height:1;text-transform:uppercase;max-width:16ch}
+
+  /* Hero */
+  .hero{padding-top:calc(var(--nav) + 40px);padding-bottom:36px;min-height:100svh;display:flex}
+  .hero .wrap{display:grid;grid-template-columns:repeat(12,1fr);column-gap:24px;align-content:start;width:100%}
+  .hero-text{grid-column:1 / span 7;display:flex;flex-direction:column}
+  .hero h1{font-size:clamp(48px,6.9vw,104px);line-height:.92;text-transform:uppercase;margin:16px 0 24px}
+  .hero h1 .who{display:block;font:500 clamp(16px,1.4vw,20px)/1.2 var(--f-mono);text-transform:none;letter-spacing:0;margin-bottom:16px}
+  .hero h1 .blue{color:var(--cobalt)}
+  .lead{font-size:20px;line-height:1.5;max-width:34ch;margin:0 0 32px}
+  .facts{display:grid;grid-template-columns:repeat(3,auto);justify-content:start;gap:0;border:2px solid var(--ink);margin-bottom:32px}
+  .facts div{padding:10px 18px;border-right:2px solid var(--ink)}
+  .facts div:last-child{border-right:0}
+  .facts dt{font:500 13px var(--f-mono);color:var(--ink-2)}
+  .facts dd{margin:2px 0 0;font:600 15px var(--f-mono)}
+  .cta{display:flex;gap:16px;flex-wrap:wrap}
+
+  /* The cut: the stack drawn as a building section */
+  .cut{grid-column:8 / span 5;align-self:end;position:relative;padding-right:64px}
+  .cut-title{display:flex;justify-content:space-between;margin-bottom:12px}
+  .floor{position:relative;display:grid;grid-template-columns:56px 1fr;border:2px solid var(--ink);border-bottom-width:0;background:var(--concrete);transition:background .2s,color .2s}
+  .floor:last-child{border-bottom-width:2px}
+  .floor .lvl{font:600 14px var(--f-mono);display:flex;align-items:center;justify-content:center;border-right:2px solid var(--ink)}
+  .floor .body{padding:12px 14px;background-image:repeating-linear-gradient(135deg,transparent 0 9px,var(--line) 9px 10px)}
+  .floor b{display:block;font:700 22px/1.1 var(--f-cond);text-transform:uppercase}
+  .floor span{font:400 14px/1.4 var(--f-mono)}
+  .floor:hover,.floor:focus-visible{background:var(--ink);color:var(--concrete)}
+  .floor:hover .lvl,.floor:focus-visible .lvl{border-color:var(--concrete)}
+  .floor.base{background:var(--cobalt);color:#fff;border-color:var(--ink)}
+  .floor.base .body{background-image:repeating-linear-gradient(135deg,transparent 0 9px,rgba(255,255,255,.22) 9px 10px)}
+  .floor.under .body{background-image:repeating-linear-gradient(45deg,transparent 0 5px,var(--line) 5px 6px),repeating-linear-gradient(135deg,transparent 0 5px,var(--line) 5px 6px)}
+  .ground{height:14px;border-top:2px solid var(--ink);margin-top:-2px;background:repeating-linear-gradient(45deg,var(--ink) 0 2px,transparent 2px 10px)}
+  /* vertical dimension line pointing at the data floor */
+  .cota-v{position:absolute;right:0;width:48px;border-left:2px solid var(--ink);top:var(--top,0);height:var(--hgt,60px)}
+  .cota-v::before,.cota-v::after{content:"";position:absolute;left:-9px;width:16px;border-top:2px solid var(--ink)}
+  .cota-v::before{top:0}.cota-v::after{bottom:0}
+  .cota-v em{position:absolute;left:12px;top:50%;transform:translateY(-50%) rotate(180deg);writing-mode:vertical-rl;font:600 13px var(--f-mono);font-style:normal;white-space:nowrap;color:var(--cobalt)}
+  /* Entrance: built from the data floor upward, once. */
+  .js .floor{opacity:0;transform:translateY(14px)}
+  .js.ready .floor{opacity:1;transform:none;transition:opacity .45s ease,transform .45s ease,background .2s,color .2s;transition-delay:calc(var(--i)*110ms),calc(var(--i)*110ms),0s,0s}
+  .js .hero-text > *{opacity:0;transform:translateY(10px)}
+  .js.ready .hero-text > *{opacity:1;transform:none;transition:opacity .5s,transform .5s;transition-delay:calc(var(--d,0)*80ms + 500ms)}
+
+  /* Projects */
+  #proyectos{--h:2;background:var(--concrete)}
+  .proj{display:grid;grid-template-columns:repeat(12,1fr);column-gap:24px;border-top:2px solid var(--ink);padding:32px 0 36px}
+  .proj:last-child{border-bottom:2px solid var(--ink)}
+  .proj .num{grid-column:1 / span 1;font:600 15px var(--f-mono)}
+  .proj .info{grid-column:2 / span 5}
+  .proj h3{font-size:clamp(34px,3.4vw,52px);line-height:1;text-transform:uppercase}
+  .proj .kind{font:500 13px var(--f-mono);color:var(--ink-2);margin:10px 0 14px;text-transform:uppercase;letter-spacing:.04em}
+  .proj p{margin:0 0 18px;max-width:46ch}
+  .stack{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 18px;padding:0;list-style:none}
+  .stack li{font:500 13px var(--f-mono);border:1.5px solid var(--ink);padding:3px 8px}
+  .tlink{font:600 15px var(--f-mono);text-decoration:none;background:linear-gradient(var(--cobalt),var(--cobalt)) 0 100%/100% 2px no-repeat;color:var(--cobalt);padding-bottom:2px;transition:background-size .25s}
+  .tlink:hover{background-size:0 2px}
+  .draw{grid-column:7 / span 6;align-self:start}
+  .metric{display:grid;grid-template-columns:1fr;margin-bottom:14px}
+  .metric strong{font:700 clamp(44px,4.4vw,68px)/1 var(--f-cond);color:var(--cobalt)}
+  .cota-h{position:relative;height:16px;border-bottom:2px solid var(--ink);margin:6px 0 6px}
+  .cota-h::before,.cota-h::after{content:"";position:absolute;bottom:-9px;height:16px;border-left:2px solid var(--ink)}
+  .cota-h::before{left:0}.cota-h::after{right:0}
+  .metric small{font:500 13px var(--f-mono);text-transform:uppercase;letter-spacing:.04em}
+  pre{margin:0;font:400 13px/1.45 var(--f-mono);border:2px solid var(--ink);padding:14px 16px;background:rgba(255,255,255,.35);overflow:auto;transition:background .2s}
+  .proj:hover pre{background:#fff}
+
+  /* About + experience */
+  #experiencia{background:var(--concrete-2)}
+  .two{display:grid;grid-template-columns:repeat(12,1fr);column-gap:24px;margin-top:48px}
+  .about{grid-column:1 / span 6;font-size:20px;line-height:1.55}
+  .about p{margin:0 0 20px;max-width:40ch}
+  .log{grid-column:8 / span 5;border-top:2px solid var(--ink)}
+  .log article{border-bottom:2px solid var(--ink);padding:20px 0}
+  .log .row{display:flex;justify-content:space-between;gap:12px;font:600 14px var(--f-mono);margin-bottom:8px}
+  .log .row span:first-child{background:var(--ink);color:var(--concrete);padding:1px 8px}
+  .log h3{font-size:28px;text-transform:uppercase;line-height:1.05;margin-bottom:8px}
+  .log p{margin:0;font-size:16px}
+  .log .impact{margin-top:10px;font:500 14px/1.5 var(--f-mono);color:var(--ink-2)}
+  .bignum{display:flex;align-items:baseline;gap:16px;margin-top:28px;font-family:var(--f-mono);font-size:14px}
+  .bignum strong{font:700 64px/1 var(--f-cond);color:var(--cobalt)}
+
+  /* Stack schedule */
+  table{width:100%;border-collapse:collapse;margin-top:48px;font-size:16px}
+  caption{text-align:left}
+  th,td{border-bottom:2px solid var(--ink);padding:10px 12px 10px 0;text-align:left;vertical-align:middle}
+  thead th{font:600 13px var(--f-mono);text-transform:uppercase;letter-spacing:.04em;border-bottom-width:3px}
+  tbody tr{transition:background .15s}
+  tbody tr:hover{background:var(--ink);color:var(--concrete)}
+  tbody tr:hover .sq{border-color:var(--concrete)}
+  tbody tr:hover .sq.on{background:var(--concrete)}
+  td.mat{font:700 24px/1.1 var(--f-cond);text-transform:uppercase;width:28%}
+  td.cat{font:500 13px var(--f-mono);text-transform:uppercase;width:12%;color:inherit}
+  td.use{width:36%}
+  th.c,td.c{text-align:center;width:8%}
+  .sq{display:inline-block;width:18px;height:18px;border:2px solid var(--ink);vertical-align:middle}
+  .sq.on{background:var(--cobalt);border-color:var(--cobalt)}
+
+  /* Closing band */
+  footer.closing{background:var(--cobalt);color:#fff;padding-bottom:40px;display:flex}
+  footer.closing .wrap{display:flex;flex-direction:column;width:100%}
+  footer.closing .sheet-tag{border-color:#fff}
+  footer.closing h2{max-width:18ch}
+  .mail{display:block;margin:40px 0 36px;font:700 clamp(28px,8.2vw,112px)/.95 var(--f-cond);text-transform:uppercase;text-decoration:none;overflow-wrap:anywhere;background:linear-gradient(#fff,#fff) 0 100%/0 6px no-repeat;transition:background-size .35s;width:fit-content}
+  .mail:hover{background-size:100% 6px}
+  .closing .btn{border-color:#fff;color:#fff}
+  .closing .btn:hover{background:#fff;color:var(--cobalt)}
+  .titleblock{margin-top:auto;display:grid;grid-template-columns:2fr 1fr 1fr 1fr;border:2px solid #fff}
+  .titleblock div{padding:10px 14px;border-right:2px solid #fff;font:500 13px/1.4 var(--f-mono)}
+  .titleblock div:last-child{border-right:0}
+  .titleblock b{display:block;font-weight:600;font-size:15px}
+  .titleblock a{text-decoration:none;background:linear-gradient(#fff,#fff) 0 100%/0 2px no-repeat;transition:background-size .25s}
+  .titleblock a:hover{background-size:100% 2px}
+
+  @media (max-width:1023px){
+    :root{--gut:48px}
+    .hero-text{grid-column:1 / -1}
+    .cut{grid-column:1 / -1;margin-top:40px;max-width:560px}
+    .proj .info{grid-column:2 / -1}
+    .draw{grid-column:2 / -1;margin-top:24px}
+    .about,.log{grid-column:1 / -1}
+    .log{margin-top:32px}
+  }
+  @media (max-width:640px){
+    :root{--gut:20px;--nav:56px;--padt:96px;--padb:48px}
+    nav.links{display:none}
+    .lang{margin-left:auto}
+    .hero{padding-top:calc(var(--nav) + 32px)}
+    .facts{grid-template-columns:1fr}
+    .facts div{border-right:0;border-bottom:2px solid var(--ink)}
+    .facts div:last-child{border-bottom:0}
+    .cta .btn{width:100%;justify-content:space-between}
+    .mail{font-size:26px}
+    .cut{padding-right:44px}
+    .floor{grid-template-columns:44px 1fr}
+    .floor b{font-size:19px}
+    .floor span{font-size:13px}
+    .cota-v{width:36px}
+    .proj .num{grid-column:1 / -1;margin-bottom:8px}
+    .proj .info,.draw{grid-column:1 / -1}
+    pre{font-size:13px}
+    td.use,th.use,td.cat,th.cat{display:none}
+    td.mat{font-size:19px}
+    .titleblock{grid-template-columns:1fr 1fr}
+    .titleblock div:nth-child(2){border-right:0}
+    .titleblock div:nth-child(-n+2){border-bottom:2px solid #fff}
+  }
+  @media (prefers-reduced-motion:reduce){
+    *{transition:none!important;animation:none!important}
+    .js .floor,.js .hero-text > *{opacity:1;transform:none}
+  }
+</style>
+</head>
+<body>
+<header class="nav">
+  <div class="wrap">
+    <a class="skip-link" href="#top">Saltar al contenido</a>
+    <a class="mark" href="#top" aria-label="Bayrol Muñoz, inicio"><i></i>B. MUÑOZ</a>
+    <nav class="links" aria-label="Principal">
+      <a href="#proyectos">Proyectos</a>
+      <a href="#experiencia">Experiencia</a>
+      <a href="#stack">Stack</a>
+      <a href="#contacto">Contacto</a>
+    </nav>
+    <div class="lang"><a href="#" aria-current="true">ES</a><span aria-hidden="true">/</span><a href="#" lang="en">EN</a></div>
+  </div>
+</header>
+
+<main id="top">
+  <section class="hero" data-enter>
+    <div class="wrap">
+      <div class="hero-text">
+        <div class="sheet-tag label" style="--d:0"><span>A-01 · Alzado</span><span>Medellín, CO</span></div>
+        <h1 style="--d:1"><span class="who">Bayrol Muñoz</span>Desarrollador <span class="blue">backend</span> en Medellín</h1>
+        <p class="lead" style="--d:2">Construyo lo que nadie ve y todos usan: la API que responde, los datos que se guardan y la lógica que decide.</p>
+        <dl class="facts" style="--d:3">
+          <div><dt>Estado</dt><dd>Disponible</dd></div>
+          <div><dt>Modalidad</dt><dd>Presencial / híbrido</dd></div>
+          <div><dt>Ahora</dt><dd>Home Power, jul 2026</dd></div>
+        </dl>
+        <div class="cta" style="--d:4">
+          <a class="btn btn--solid" href="#proyectos">Ver los proyectos <span class="arr" aria-hidden="true">→</span></a>
+          <a class="btn btn--line" href="/cv/BM_CV_ES.pdf">Descargar el CV <span class="arr" aria-hidden="true">↓</span></a>
+        </div>
+      </div>
+
+      <figure class="cut" aria-label="Corte del stack por pisos, de la interfaz a los cimientos">
+        <div class="cut-title label"><span>Corte A–A</span><span>Esc. 1:1</span></div>
+        <div class="floor" tabindex="0" style="--i:4"><div class="lvl">+3</div><div class="body"><b>Interfaz</b><span>React · Next.js</span></div></div>
+        <div class="floor" tabindex="0" style="--i:3"><div class="lvl">+2</div><div class="body"><b>API</b><span>NestJS · Express 5 · OpenAPI</span></div></div>
+        <div class="floor" tabindex="0" style="--i:2"><div class="lvl">+1</div><div class="body"><b>Reglas</b><span>Servicios · validación con zod</span></div></div>
+        <div class="floor base" tabindex="0" style="--i:0"><div class="lvl">±0</div><div class="body"><b>Datos</b><span>PostgreSQL · RLS · triggers</span></div></div>
+        <div class="floor under" tabindex="0" style="--i:1"><div class="lvl">−1</div><div class="body"><b>Cimientos</b><span>Git · Docker · Vitest · Playwright</span></div></div>
+        <div class="ground" aria-hidden="true"></div>
+        <div class="cota-v" aria-hidden="true" style="--top:calc(100% - 196px);--hgt:76px"><em>Empiezo aquí</em></div>
+      </figure>
+    </div>
+  </section>
+
+  <section id="proyectos" style="--h:2">
+    <div class="wrap">
+      <div class="sheet-tag label"><span>A-02 · Planta de proyectos</span><span>3 publicados</span></div>
+      <h2>Tres proyectos con su arquitectura</h2>
+      <div style="margin-top:48px">
+        <article class="proj">
+          <div class="num">01</div>
+          <div class="info">
+            <h3>Nexus Soft</h3>
+            <div class="kind">Caso de estudio · en equipo desde mayo 2026</div>
+            <p>Software multiempresa para agencias de viajes: ventas, cartera, cotizaciones y vouchers, con cada agencia aislada por RLS en PostgreSQL.</p>
+            <ul class="stack"><li>Express 5</li><li>Prisma</li><li>PostgreSQL</li><li>Supabase</li><li>React 19</li></ul>
+            <a class="tlink" href="#">Leer el caso de Nexus Soft →</a>
+          </div>
+          <div class="draw">
+            <div class="metric"><strong>287 / 460</strong><div class="cota-h" aria-hidden="true"></div><small>Commits míos en el repositorio · 66 specs entregadas</small></div>
+<pre aria-label="Arquitectura de Nexus Soft">frontend/   React 19 + Vite + Tailwind
+    │ /api/v1  (rewrite, cookie httpOnly)
+    ▼
+backend/    Express 5: auth → authorize
+            → validate (Zod) → service → Prisma
+    │ SET LOCAL app.empresa_id
+    ▼
+PostgreSQL  RLS por agencia · Storage privado</pre>
+          </div>
+        </article>
+        <article class="proj">
+          <div class="num">02</div>
+          <div class="info">
+            <h3>andERP</h3>
+            <div class="kind">Proyecto propio · monorepo pnpm</div>
+            <p>Sistema de gestión de egresos, honorarios, prestadores y credenciales. Dinero exacto en numeric(14,2) y credenciales cifradas con AES-256-GCM.</p>
+            <ul class="stack"><li>NestJS</li><li>React</li><li>Drizzle ORM</li><li>PostgreSQL</li><li>zod</li><li>Playwright</li></ul>
+            <a class="tlink" href="https://github.com/bmunoz-dev/andERP">Ver el repo de andERP →</a>
+          </div>
+          <div class="draw">
+            <div class="metric"><strong>25 / 25</strong><div class="cota-h" aria-hidden="true"></div><small>Funcionalidades del roadmap terminadas, F00 a F24</small></div>
+<pre aria-label="Arquitectura de andERP">apps/web        React 19 + Vite, TanStack Query
+    │ /api/v1
+    ▼
+apps/api        NestJS 11, Swagger en /api/docs
+    │
+    ▼
+PostgreSQL      Drizzle + SQL a mano
+packages/shared esquemas zod, dinero y fechas</pre>
+          </div>
+        </article>
+        <article class="proj">
+          <div class="num">03</div>
+          <div class="info">
+            <h3>Portafolio + API</h3>
+            <div class="kind">Caso de estudio · este sitio</div>
+            <p>Este sitio y la API en NestJS que lo alimenta: estado en vivo, contacto y actividad de GitHub. Si la API cae, el sitio lo dice y sigue funcionando.</p>
+            <ul class="stack"><li>Next.js</li><li>TypeScript</li><li>NestJS</li><li>PostgreSQL</li><li>TypeORM</li></ul>
+            <a class="tlink" href="#">Leer el caso del portafolio →</a>
+          </div>
+          <div class="draw">
+            <div class="metric"><strong>100</strong><div class="cota-h" aria-hidden="true"></div><small>Accesibilidad en Lighthouse</small></div>
+<pre aria-label="Arquitectura del portafolio">Navegador
+  ├─ Next.js · páginas estáticas, zod al compilar
+  └─ fetch + zod ─► API NestJS
+       ├─ GET /status    SELECT 1 + GitHub
+       ├─ POST /contact  Postgres + Resend
+       └─ GET /activity  GraphQL + caché</pre>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section id="experiencia">
+    <div class="wrap">
+      <div class="sheet-tag label"><span>A-03 · Memoria descriptiva</span><span>2 entradas</span></div>
+      <h2>Experiencia y forma de trabajo</h2>
+      <div class="two">
+        <div class="about">
+          <p>Soy Bayrol, desarrollador backend en Medellín. Empiezo por los datos: si el modelo está bien, la API casi se diseña sola.</p>
+          <p>Construyo y aprendo al mismo tiempo. NestJS, TypeScript y PostgreSQL son mi base de hoy, no mi límite.</p>
+          <p>Doy por hecho que algo va a fallar: una dependencia lenta, un pago duplicado, una llave filtrada. Diseño para que el sistema lo note, lo diga y no pierda datos.</p>
+        </div>
+        <div class="log">
+          <article>
+            <div class="row"><span>v1.0</span><span>Jul 2026–hoy</span></div>
+            <h3>Home Power Colombia</h3>
+            <p>Mantengo y amplío un backend en NestJS: rastreo cada bug hasta su causa, diseño los endpoints que faltan y pruebo los cambios antes de entregarlos.</p>
+            <div class="impact">Entregas por pull request</div>
+          </article>
+          <article>
+            <div class="row"><span>v0.9</span><span>En curso</span></div>
+            <h3>SENA · Tecnología ADSO</h3>
+            <p>Análisis y desarrollo de software: requisitos, bases de datos y desarrollo. Hoy en etapa productiva.</p>
+          </article>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="stack">
+    <div class="wrap">
+      <div class="sheet-tag label"><span>A-04 · Cuadro de materiales</span><span>8 materiales</span></div>
+      <h2>Materiales del stack</h2>
+      <table>
+        <thead><tr><th>Material</th><th class="cat">Tipo</th><th class="use">Uso</th><th class="c">Trabajo</th><th class="c">Estudio</th><th class="c">Proyectos</th></tr></thead>
+        <tbody>
+          <tr><td class="mat">TypeScript</td><td class="cat">Lenguaje</td><td class="use">APIs en NestJS y frontends React</td><td class="c"><i class="sq on" aria-label="sí"></i></td><td class="c"><i class="sq" aria-label="no"></i></td><td class="c"><i class="sq on" aria-label="sí"></i></td></tr>
+          <tr><td class="mat">SQL</td><td class="cat">Lenguaje</td><td class="use">Consultas, vistas y restricciones</td><td class="c"><i class="sq on" aria-label="sí"></i></td><td class="c"><i class="sq on" aria-label="sí"></i></td><td class="c"><i class="sq on" aria-label="sí"></i></td></tr>
+          <tr><td class="mat">NestJS</td><td class="cat">Framework</td><td class="use">Endpoints, módulos y corrección de bugs</td><td class="c"><i class="sq on" aria-label="sí"></i></td><td class="c"><i class="sq" aria-label="no"></i></td><td class="c"><i class="sq on" aria-label="sí"></i></td></tr>
+          <tr><td class="mat">React · Next.js</td><td class="cat">Framework</td><td class="use">Interfaces, formularios y este portafolio</td><td class="c"><i class="sq on" aria-label="sí"></i></td><td class="c"><i class="sq on" aria-label="sí"></i></td><td class="c"><i class="sq on" aria-label="sí"></i></td></tr>
+          <tr><td class="mat">PostgreSQL</td><td class="cat">Datos</td><td class="use">Esquemas, migraciones y triggers</td><td class="c"><i class="sq on" aria-label="sí"></i></td><td class="c"><i class="sq" aria-label="no"></i></td><td class="c"><i class="sq on" aria-label="sí"></i></td></tr>
+          <tr><td class="mat">TypeORM · Drizzle</td><td class="cat">Datos</td><td class="use">Entidades, esquema tipado y SQL a mano</td><td class="c"><i class="sq on" aria-label="sí"></i></td><td class="c"><i class="sq" aria-label="no"></i></td><td class="c"><i class="sq on" aria-label="sí"></i></td></tr>
+          <tr><td class="mat">Git · Docker</td><td class="cat">Infra</td><td class="use">Ramas, pull requests y Postgres local</td><td class="c"><i class="sq on" aria-label="sí"></i></td><td class="c"><i class="sq" aria-label="no"></i></td><td class="c"><i class="sq on" aria-label="sí"></i></td></tr>
+          <tr><td class="mat">Vitest · Playwright</td><td class="cat">Pruebas</td><td class="use">QA funcional, unitarias y de punta a punta</td><td class="c"><i class="sq on" aria-label="sí"></i></td><td class="c"><i class="sq" aria-label="no"></i></td><td class="c"><i class="sq on" aria-label="sí"></i></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+</main>
+
+<footer class="closing" id="contacto">
+  <div class="wrap">
+    <div class="sheet-tag label"><span>A-05 · Contacto</span><span>Respuesta por correo</span></div>
+    <h2>Abierto a roles backend en Medellín</h2>
+    <a class="mail" href="mailto:bayrol.dev@gmail.com">bayrol.dev@gmail.com</a>
+    <div class="cta">
+      <a class="btn" href="mailto:bayrol.dev@gmail.com">Escribir un correo <span class="arr" aria-hidden="true">→</span></a>
+      <a class="btn" href="/cv/BM_CV_ES.pdf">Descargar el CV <span class="arr" aria-hidden="true">↓</span></a>
+    </div>
+    <div class="titleblock" style="margin-top:64px">
+      <div><b>Portafolio de Bayrol Muñoz</b>Desarrollador backend · Medellín, CO</div>
+      <div><b>Lámina</b>A-05 de 05</div>
+      <div><b>Revisión</b>2026-12</div>
+      <div><b>Enlaces</b><a href="https://github.com/bmunoz-dev">GitHub</a> · <a href="https://www.linkedin.com/in/bayrol-mu%C3%B1oz-212a3638b/">LinkedIn</a></div>
+    </div>
+  </div>
+</footer>
+<script>
+  document.documentElement.classList.add('js');
+  requestAnimationFrame(()=>requestAnimationFrame(()=>document.documentElement.classList.add('ready')));
+</script>
+</body>
+</html>

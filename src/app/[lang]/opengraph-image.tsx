@@ -35,7 +35,7 @@ export default async function Image({ params }: { params: Promise<{ lang: string
         <div style={{ display: "flex", flexDirection: "column", fontSize: 180, lineHeight: 1, textTransform: "uppercase" }}>
           <div style={{ color: "#ededf0" }}>BACK</div>
           {/* satori has no text-stroke support, so the outlined END. of the site becomes solid accent here */}
-          <div style={{ color: "#9b6bff" }}>END.</div>
+          <div style={{ color: "#2f54ff" }}>END.</div>
         </div>
         <div style={{ display: "flex", justifyContent: "space-between", fontSize: 34, color: "#9a9aa0", letterSpacing: 3 }}>
           <span style={{ color: "#ededf0" }}>{displayName.toUpperCase()}</span>

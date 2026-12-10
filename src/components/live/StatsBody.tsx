@@ -5,8 +5,8 @@ import { AREAS, areaShares, compactLines, testsRatio, topLanguages } from "@/lib
 import type { Calendar } from "@/lib/work-period";
 import s from "./ProjectsPanel.module.css";
 
-const HEAT = ["#ffffff12", "#3a2d5c", "#5d43a3", "#8b5cf6", "#c9b2ff"];
-const AREA_COLOR = { code: "#9b6bff", tests: "#5fd39a", docs: "#6aa8ff", styles: "#ff9466", config: "#55555c" };
+const HEAT = ["#ffffff12", "#16224f", "#1f3cc4", "#2f54ff", "#8b9dff"];
+const AREA_COLOR = { code: "#2f54ff", tests: "#5fd39a", docs: "#e8c547", styles: "#ff9466", config: "#55555c" };
 /** The personal cards' 16 weeks. A calendar with fewer columns keeps their cell size instead of stretching. */
 const MIN_COLUMNS = 16;
 

@@ -29,4 +29,15 @@ describe("NavLinks", () => {
     render(<NavLinks lang="en" labels={labels} />);
     for (const a of screen.getAllByRole("link")) expect(a).not.toHaveAttribute("aria-current");
   });
+
+  it("renders each note beside its link, numbered, outside the link", () => {
+    render(<NavLinks lang="en" labels={labels} notes={{ work: "3 drops", contact: "a@b.co" }} />);
+    const work = screen.getByRole("link", { name: "Work" });
+    expect(work).toHaveAccessibleName("Work");
+    const item = work.closest("li")!;
+    expect(item).toHaveTextContent("01");
+    expect(item).toHaveTextContent("3 drops");
+    expect(screen.getByRole("link", { name: "Contact" }).closest("li")).toHaveTextContent("04 a@b.co");
+    expect(screen.getByRole("link", { name: "About" }).closest("li")!.querySelector("span")).toBeNull();
+  });
 });

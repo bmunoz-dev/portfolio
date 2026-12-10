@@ -1,5 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
+import { openMenu } from "./menu";
 import { getProfile } from "@/content/read";
 import { linkLabel } from "@/lib/link-label";
 
@@ -50,9 +51,9 @@ const NAV = {
 };
 
 for (const lang of ["es", "en"] as const) {
-  test(`${lang}: nav links map to the right sections`, async ({ page }) => {
+  test(`${lang}: menu links map to the right sections`, async ({ page }) => {
     await page.goto(`/${lang}`);
-    const links = page.locator('header nav a[href^="#"]');
+    const links = page.locator('[data-menu-panel] nav a[href^="#"]');
     const got = await links.evaluateAll((els) =>
       els.map((a) => [a.textContent?.trim(), a.getAttribute("href")]),
     );
@@ -87,12 +88,12 @@ for (const lang of ["es", "en"] as const) {
   });
 }
 
-test("the header shows the checking status, in full from 1100px up", async ({ page }) => {
+test("the menu shows the checking status", async ({ page }) => {
   await page.route("**/status", () => {}); // never fulfil: stays in checking
   await page.goto("/es");
-  await expect(page.locator("nav [data-status-dot]")).toBeAttached();
-  await expect(page.locator("header")).toContainText("VERIFICANDO");
-  await expect(page.locator("header [data-status-foot]")).toHaveText("VERIFICANDO SISTEMAS…");
+  await openMenu(page);
+  await expect(page.locator("[data-menu-panel] [data-status-dot]")).toBeVisible();
+  await expect(page.locator("[data-menu-panel] [data-status-foot]")).toHaveText("VERIFICANDO SISTEMAS…");
 });
 
 test("CV links resolve to a PDF in both locales", async ({ page, request }) => {
@@ -118,10 +119,10 @@ test("no serious accessibility violations", async ({ page }) => {
   expect(r.violations.filter((v) => ["serious", "critical"].includes(v.impact!))).toEqual([]);
 });
 
-test("keyboard reaches nav, CV and contact links with visible focus", async ({ page }) => {
+test("keyboard reaches the menu, CV and contact links with visible focus", async ({ page }) => {
   await page.goto("/en");
   await page.keyboard.press("Tab");
-  await expect(page.locator(":focus")).toHaveCSS("outline-color", "rgb(155, 107, 255)");
+  await expect(page.locator(":focus")).toHaveCSS("outline-color", "rgb(47, 84, 255)");
 
   const reached = new Set<string>();
   for (let i = 0; i < 40; i++) {
@@ -129,14 +130,14 @@ test("keyboard reaches nav, CV and contact links with visible focus", async ({ p
       const el = document.activeElement as HTMLElement | null;
       if (!el) return null;
       return {
-        inNav: !!el.closest("nav"),
+        inNav: !!el.closest("header"),
         inContact: !!el.closest("#contact"),
         cursor: el.dataset.cursor ?? "",
         outline: getComputedStyle(el).outlineColor,
       };
     });
     if (info) {
-      expect(info.outline).toBe("rgb(155, 107, 255)");
+      expect(info.outline).toBe("rgb(47, 84, 255)");
       if (info.inNav) reached.add("nav");
       if (info.cursor === "cv") reached.add("cv");
       if (info.inContact) reached.add("contact");
@@ -166,13 +167,14 @@ test("@mobile: holds up at 375px", async ({ page }) => {
     () => document.documentElement.scrollWidth - window.innerWidth,
   );
   expect(overflow).toBeLessThanOrEqual(0);
-  // The route tabs, then the status line, then the headline; the tabs scroll inside their pill, never the page.
-  const tabs = (await page.getByRole("tablist").boundingBox())!;
-  const status = (await page.locator("[data-hero-status]").boundingBox())!;
+  // The role line, then the buttons, then the name, all inside the width (once the buttons have come in).
+  await expect(page.locator("[data-hero-cta]")).toHaveCSS("transform", /^(none|matrix\(1, 0, 0, 1, 0, 0\))$/);
+  const tag = (await page.locator("[data-hero-tag]").boundingBox())!;
+  const cta = (await page.locator("[data-hero-cta]").boundingBox())!;
   const h1 = (await page.locator("h1").boundingBox())!;
-  expect(status.y).toBeGreaterThanOrEqual(tabs.y + tabs.height);
-  expect(h1.y).toBeGreaterThanOrEqual(status.y + status.height);
-  expect(tabs.x + tabs.width).toBeLessThanOrEqual(375);
+  expect(cta.y).toBeGreaterThanOrEqual(tag.y + tag.height);
+  expect(h1.y).toBeGreaterThanOrEqual(cta.y + cta.height);
+  expect(cta.x + cta.width).toBeLessThanOrEqual(375);
 });
 
 test("material is a matrix of where each technology was used, never for how long", async ({ page }) => {

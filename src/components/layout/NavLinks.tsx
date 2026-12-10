@@ -6,18 +6,23 @@ import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/get-dictionary";
 import s from "./Nav.module.css";
 
-type Labels = Pick<Dictionary["nav"], "work" | "experience" | "about" | "contact">;
-type Props = { lang: Locale; labels: Labels };
-
 const SECTIONS = ["work", "changelog", "about", "contact"] as const;
 type Section = (typeof SECTIONS)[number];
+
+type Labels = Pick<Dictionary["nav"], "work" | "experience" | "about" | "contact">;
+type Props = {
+  lang: Locale;
+  labels: Labels;
+  /** The menu poster's note beside each word: numbered 01–04 in link order, outside the link. */
+  notes?: Partial<Record<Section, React.ReactNode>>;
+};
 
 /**
  * The section links. On the home page they are in-page anchors (Lenis scrolls them) and the link of the
  * section crossing a line at 40% of the viewport gets aria-current="location"; over the hero (or a section
  * without a link, like Material) none does. Anywhere else they go back to the locale's home and none is current.
  */
-export function NavLinks({ lang, labels }: Props) {
+export function NavLinks({ lang, labels, notes }: Props) {
   const pathname = usePathname();
   const home = pathname === `/${lang}` || pathname === `/${lang}/`;
   const base = home ? "" : `/${lang}`;
@@ -55,11 +60,16 @@ export function NavLinks({ lang, labels }: Props) {
 
   return (
     <ul className={s.links}>
-      {links.map((l) => (
-        <li key={l.id}>
+      {links.map((l, i) => (
+        <li key={l.id} style={{ "--i": i } as React.CSSProperties}>
           <a href={`${base}#${l.id}`} aria-current={current === l.id ? "location" : undefined} data-cursor="open">
             {l.label}
           </a>
+          {notes?.[l.id] != null && (
+            <span className={s.note}>
+              <b>{String(i + 1).padStart(2, "0")}</b> {notes[l.id]}
+            </span>
+          )}
         </li>
       ))}
     </ul>

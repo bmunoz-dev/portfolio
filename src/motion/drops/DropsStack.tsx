@@ -44,7 +44,6 @@ export function DropsStack({ heading, count, labels, children, ...props }: Props
         pin: true,
         anticipatePin: 1,
         invalidateOnRefresh: true,
-        // After the hero's pin (refreshPriority 0), so this start accounts for the hero's pin-spacer.
         refreshPriority: -1,
       });
     }, root);

@@ -26,3 +26,6 @@ skills-lock.json
 
 # Local work snapshot config and name guard (company names never enter the repo)
 scripts/*.local.*
+
+# Local screenshot browser profile and gate state of the taste skill (a full Chrome profile: history, logins)
+.taste-skill/

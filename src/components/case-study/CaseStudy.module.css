@@ -78,7 +78,7 @@
 }
 
 .cardHead i {
-  color: var(--acc);
+  color: var(--acc-2);
   font-style: normal;
 }
 
@@ -115,7 +115,7 @@
 }
 
 .metric b {
-  color: var(--acc);
+  color: var(--acc-2);
   font-weight: 500;
   font-size: 1.4em;
 }

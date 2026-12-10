@@ -47,7 +47,7 @@
   height: 6px;
   border-radius: 50%;
   background: var(--acc);
-  box-shadow: 0 0 8px var(--acc);
+  box-shadow: 0 0 8px var(--acc-line);
 }
 
 .lines {
