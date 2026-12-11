@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Contact · Sello</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Anybody:wdth,wght@50..150,400..900&family=Inter:wght@400;500&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  /*
+   * Contact · Sello. CONTACTO in outlined Anybody fills the width; a flat cobalt block (the form) is stamped over
+   * the lower right of the word. Sending fills the word letter by letter in ink while the request is out; an error
+   * empties it again; success leaves it filled and prints the receipt with its ENVIADO stamp inside the block.
+   * Tokens are the site's (src/styles/tokens.css).
+   */
+  :root {
+    --bg: #0a0a0c; --grid: #ffffff07; --ink: #ededf0; --ink-2: #9a9aa0; --ink-3: #6e6e76;
+    --line: #3a3a40; --paper: #111114; --strip: #0d0d10; --rule: #1f1f24; --label: #80808a;
+    --acc: #1f3cc4; --acc-line: #2f54ff; --acc-2: #8b9dff; --night: #151c3f;
+    --on-acc: #ffffff; --on-acc-2: #d4dafb;
+    --disp: "Anybody", "Arial Black", sans-serif;
+    --mono: "JetBrains Mono", ui-monospace, monospace;
+    --text: "Inter", system-ui, sans-serif;
+    --gutter: 16px; --nav-h: 64px;
+    --ease: cubic-bezier(.2, .7, 0, 1);
+  }
+  @media (min-width: 768px) { :root { --gutter: max(28px, calc(100vw * 28 / 1100)); --nav-h: 76px; } }
+
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--text); }
+  .vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  :focus-visible { outline: 2px solid var(--acc-line); outline-offset: 3px; }
+
+  /* ---------- Mockup chrome (not part of the design) ---------- */
+  .mock { padding: 28px var(--gutter) 32px; background: #161619; border-bottom: 1px solid #2a2a2e; font-family: var(--mono); }
+  .mock h1 { margin: 0 0 8px; font: 500 15px var(--mono); letter-spacing: .04em; text-transform: uppercase; }
+  .mock p { margin: 0 0 14px; max-width: 900px; font: 400 13px/1.6 var(--mono); color: var(--ink-2); }
+  .mock .ctrl { display: flex; flex-wrap: wrap; gap: 8px; }
+  .mock button { min-height: 44px; padding: 0 16px; border: 1px solid var(--ink); background: none; color: var(--ink); font: 500 12px var(--mono); text-transform: uppercase; cursor: pointer; }
+  .mock button[aria-pressed="true"] { background: var(--ink); color: var(--bg); }
+
+  /* ---------- The section ---------- */
+  .contact {
+    position: relative; isolation: isolate; overflow: hidden;
+    min-height: 100svh;
+    padding: calc(var(--nav-h) + 8px) var(--gutter) 0;
+    display: flex; flex-direction: column;
+    background:
+      linear-gradient(var(--grid) 1px, transparent 1px) 0 0 / 64px 64px,
+      linear-gradient(90deg, var(--grid) 1px, transparent 1px) 0 0 / 64px 64px,
+      var(--bg);
+  }
+  /* The hero's three cobalt hairlines. */
+  .axis { position: absolute; top: 0; bottom: 0; width: 1px; background: var(--acc); opacity: .5; z-index: -1; pointer-events: none; }
+  .axis.l { left: var(--gutter); } .axis.m { left: 50%; } .axis.r { right: var(--gutter); }
+
+  .navbar { position: absolute; top: 18px; right: var(--gutter); display: flex; gap: 14px; align-items: center; font: 500 11px var(--mono); color: var(--ink-2); letter-spacing: .08em; }
+  .navbar b { color: var(--ink); font-weight: 500; text-decoration: underline; text-underline-offset: 4px; }
+  .navbar span:last-child { display: inline-flex; align-items: center; min-height: 44px; padding: 0 14px; border: 1px solid var(--ink); color: var(--ink); }
+
+  /* ---------- The word ---------- */
+  .word { position: relative; margin: 0; line-height: 0; }
+  .num { position: absolute; top: 0; left: 0; transform: translateY(-130%); font: 500 12px var(--mono); letter-spacing: .14em; color: var(--acc-2); line-height: 1; }
+  .letters {
+    display: flex; justify-content: space-between; width: 100%;
+    font-family: var(--disp); font-weight: 900; text-transform: uppercase; white-space: nowrap;
+    font-size: var(--fs, 18vw); line-height: .74;
+    font-variation-settings: "wdth" var(--wdth, 100);
+    opacity: 0; transition: opacity .3s;
+  }
+  .letters.ready { opacity: 1; }
+  .letters i {
+    font-style: normal; color: transparent;
+    -webkit-text-stroke: max(1.5px, calc(var(--fs, 18vw) * .007)) var(--ink-3);
+    transition: color .28s var(--ease), -webkit-text-stroke-color .28s var(--ease);
+  }
+  .letters i.on { color: var(--ink); -webkit-text-stroke-color: var(--ink); }
+
+  /* ---------- Below the word: channels (left) and the stamped form (right) ---------- */
+  .body { display: grid; grid-template-columns: minmax(0, 1fr); gap: 32px; margin-top: 28px; }
+
+  .intro { margin: 0 0 20px; max-width: 42ch; font: 400 16px/1.55 var(--text); color: var(--ink-2); }
+
+  /* Email across the top row, the other three below; 2px rules drawn by the gap. */
+  .ficha { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-rows: 1fr; gap: 2px; background: var(--line); border: 2px solid var(--line); margin: 0; padding: 0; list-style: none; }
+  .ficha li { position: relative; min-width: 0; background: var(--bg); }
+  .ficha li:first-child { grid-column: 1 / -1; }
+  .cell {
+    display: flex; flex-direction: column; justify-content: space-between; gap: 18px;
+    min-height: 112px; height: 100%; padding: 14px 16px 16px;
+    color: var(--ink); text-decoration: none;
+    transition: background .2s, box-shadow .2s;
+  }
+  .cell:hover, .cell:focus-visible { background: var(--night); box-shadow: inset 0 0 0 2px var(--acc-line); outline: none; }
+  .k { display: flex; justify-content: space-between; align-items: center; font: 500 11px var(--mono); letter-spacing: .14em; color: var(--label); }
+  .k .arr { font-size: 15px; color: var(--ink-3); transition: transform .25s var(--ease), color .2s; }
+  .cell:hover .arr, .cell:focus-visible .arr { color: var(--acc-2); transform: translate(3px, -3px); }
+  .cell[data-dir="down"]:hover .arr, .cell[data-dir="down"]:focus-visible .arr { transform: translateY(3px); }
+  .v { font: 900 clamp(17px, 1.5vw, 26px)/1.05 var(--disp); font-variation-settings: "wdth" 64; text-transform: uppercase; white-space: nowrap; }
+  .v.mail { text-transform: none; font-variation-settings: "wdth" 66; font-size: clamp(22px, 2.2vw, 34px); overflow-wrap: normal; }
+  .v span { background: linear-gradient(currentColor, currentColor) 0 100% / 0 2px no-repeat; transition: background-size .3s var(--ease); padding-bottom: 2px; }
+  .cell:hover .v span, .cell:focus-visible .v span { background-size: 100% 2px; }
+  .copy {
+    position: absolute; right: 12px; bottom: 12px; min-height: 32px; padding: 0 10px;
+    border: 1px solid var(--line); background: var(--bg); color: var(--ink-2);
+    font: 500 10.5px var(--mono); letter-spacing: .12em; cursor: pointer; transition: color .2s, border-color .2s, transform .1s;
+  }
+  .copy:hover { color: var(--ink); border-color: var(--ink-2); }
+  .copy:active { transform: translateY(1px); }
+  .ficha li.has-copy .cell { padding-bottom: 54px; }
+
+  /* ---------- The stamp: the form block ---------- */
+  .block {
+    position: relative; z-index: 2;
+    background: var(--acc); color: var(--on-acc); border: 2px solid var(--acc-line);
+    font-family: var(--mono);
+    transition: background .3s, border-color .3s;
+  }
+  .bhead { display: flex; justify-content: space-between; gap: 12px; padding: 10px 16px; border-bottom: 2px solid var(--acc-line); font: 500 11px var(--mono); letter-spacing: .12em; text-transform: uppercase; }
+  .api { display: inline-flex; align-items: center; gap: 8px; }
+  .api::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: #3ad07a; box-shadow: 0 0 0 2px #0a0a0c55; }
+  [data-api="offline"] .api::before { background: #ff5a5a; }
+
+  form { padding: 20px 16px 18px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px 24px; }
+  form[hidden] { display: none; }
+  .f { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+  .f label { font: 500 11px var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--on-acc-2); transition: color .2s; }
+  .f:focus-within label { color: var(--on-acc); }
+  .f input, .f textarea {
+    width: 100%; padding: 6px 0 8px; border: 0; border-bottom: 2px solid #ffffff73; border-radius: 0;
+    background: transparent; color: var(--on-acc); font: 500 17px/1.4 var(--text); resize: none;
+    transition: border-color .2s, box-shadow .2s;
+  }
+  .f textarea { height: 96px; }
+  .f input::placeholder, .f textarea::placeholder { color: #ffffffa8; }
+  .f input:focus, .f textarea:focus { outline: none; border-bottom-color: var(--on-acc); box-shadow: 0 2px 0 var(--on-acc); }
+  .f[data-err] input, .f[data-err] textarea { border-bottom-color: #ffd0d0; }
+  .err { margin: 2px 0 0; font: 500 12px/1.4 var(--mono); color: #fff; }
+  .err::before { content: "× "; color: #ffb4b4; }
+  .err[hidden] { display: none; }
+  .hp { position: absolute; left: -9999px; }
+
+  .send-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 18px; }
+  .send {
+    display: inline-flex; align-items: center; gap: 12px; min-height: 52px; padding: 0 22px;
+    border: 2px solid var(--on-acc); background: var(--on-acc); color: var(--bg);
+    font: 500 13px var(--mono); letter-spacing: .1em; text-transform: uppercase; cursor: pointer;
+    transition: background .2s, color .2s, transform .12s var(--ease);
+  }
+  .send .arr { transition: transform .25s var(--ease); }
+  .send:hover { background: var(--bg); color: var(--on-acc); border-color: var(--bg); transform: translateY(-2px); }
+  .send:hover .arr { transform: translateX(4px); }
+  .send:active { transform: translateY(1px); }
+  .send:focus-visible { outline: 2px solid var(--on-acc); outline-offset: 3px; }
+  .send[disabled] { cursor: progress; background: transparent; color: var(--on-acc); transform: none; }
+  .meta { font: 400 12px var(--mono); color: var(--on-acc-2); }
+  .meta kbd { padding: 1px 6px; border: 1px solid #ffffff73; font: inherit; color: var(--on-acc); }
+  .note { margin: 0; font: 500 12.5px/1.5 var(--mono); }
+  .note[hidden] { display: none; }
+
+  /* Receipt printed inside the block. */
+  .receipt { position: relative; padding: 22px 16px 20px; }
+  .receipt[hidden] { display: none; }
+  .receipt dl { margin: 0 0 18px; display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 8px 22px; font: 500 13px var(--mono); }
+  .receipt dt { color: var(--on-acc-2); letter-spacing: .12em; }
+  .receipt dd { margin: 0; overflow-wrap: anywhere; }
+  .receipt .ok { color: #9ff0c0; }
+  .stamp {
+    position: absolute; right: 18px; top: 18px;
+    padding: 6px 12px; border: 3px solid var(--on-acc);
+    font: 900 28px/1 var(--disp); font-variation-settings: "wdth" 70; letter-spacing: .02em; color: var(--on-acc);
+    transform: rotate(-6deg) scale(1.6); opacity: 0;
+    transition: transform .35s cubic-bezier(.3, 1.6, .5, 1), opacity .15s;
+  }
+  .receipt.in .stamp { transform: rotate(-6deg) scale(1); opacity: 1; }
+  .again { min-height: 44px; padding: 0; border: 0; background: none; color: var(--on-acc); font: 500 13px var(--mono); letter-spacing: .06em; text-decoration: underline; text-underline-offset: 5px; cursor: pointer; }
+  .again:hover { text-decoration-thickness: 2px; }
+
+  /* API down: the block loses its cobalt and points to email. */
+  .block[data-api="offline"] { background: var(--paper); border-color: var(--line); }
+  .block[data-api="offline"] .bhead { border-bottom-color: var(--line); color: var(--ink-2); }
+  .block[data-api="offline"] .f label, .block[data-api="offline"] .meta { color: var(--label); }
+  .block[data-api="offline"] .f input, .block[data-api="offline"] .f textarea { border-bottom-color: var(--line); color: var(--ink-2); }
+  .block[data-api="offline"] .f input::placeholder, .block[data-api="offline"] .f textarea::placeholder { color: var(--ink-3); }
+  .block[data-api="offline"] .send { background: transparent; color: var(--ink-3); border-color: var(--line); cursor: not-allowed; transform: none; }
+  .block[data-api="offline"] .meta kbd { border-color: var(--line); color: var(--ink-2); }
+  .mailto { color: var(--acc-2); text-underline-offset: 4px; }
+
+  /* ---------- Bottom strip: real, live data only ---------- */
+  .strip {
+    margin-top: auto; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 24px;
+    padding: 14px 0 18px; border-top: 1px solid var(--rule);
+    font: 500 11px var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--label);
+  }
+  .strip b { color: var(--ink); font-weight: 500; }
+  .body { margin-bottom: 28px; }
+
+  /* Footer stub, to see the hand-off to END. */
+  .footer { padding: 48px var(--gutter) 28px; border-top: 1px solid var(--rule); }
+  .end { margin: 0; font: 400 clamp(96px, 16vw, 260px)/.8 "Anton", Impact, sans-serif; color: transparent; -webkit-text-stroke: 1.5px var(--acc-line); }
+  .end i { font-style: normal; display: inline-block; width: .16em; height: .16em; background: var(--acc-line); margin-left: .03em; }
+
+  /* ---------- Desktop: the block stamped over the lower right of the word ---------- */
+  @media (min-width: 1024px) {
+    .body { grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 0 32px; margin-top: 0; }
+    .side { grid-column: 1 / span 5; padding-top: 36px; display: flex; flex-direction: column; }
+    .block { grid-column: 6 / -1; margin-top: calc(var(--fs, 18vw) * -.3); display: flex; flex-direction: column; }
+    /* The message field takes whatever height the block has left, so the block never shows empty cobalt. */
+    form { flex: 1; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: auto 1fr; padding: 22px 22px 20px; }
+    .f.msg textarea { flex: 1; min-height: 96px; height: auto; }
+    .receipt { flex: 1; }
+    .f.msg, .send-row, .note { grid-column: 1 / -1; }
+    .bhead { padding: 12px 22px; }
+    .receipt { padding: 26px 22px 22px; }
+    .ficha { flex: 1; }
+    .cell { min-height: 0; }
+  }
+  /* Tablet and phone: the form, the main action, comes right after the intro; the channels follow. */
+  @media (max-width: 1023px) {
+    .body { gap: 24px; }
+    .side { display: contents; }
+    .intro { order: 1; margin: 0; }
+    .block { order: 2; }
+    .ficha { order: 3; }
+  }
+  /* Small laptops: an even split, so the three channel cells keep their values on one line. */
+  @media (min-width: 1024px) and (max-width: 1279px) {
+    .side { grid-column: 1 / span 6; }
+    .block { grid-column: 7 / -1; }
+  }
+  @media (min-width: 1600px) {
+    .intro { font-size: 18px; }
+    .f input, .f textarea { font-size: 19px; }
+    .f textarea { height: 120px; }
+  }
+  /* Phones: one column of channels. */
+  @media (max-width: 520px) {
+    .ficha { grid-template-columns: minmax(0, 1fr); grid-auto-rows: auto; }
+    .cell { min-height: 0; gap: 10px; }
+    .send { width: 100%; justify-content: center; }
+    .meta { display: none; }
+    .stamp { font-size: 22px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { transition-duration: 0s !important; }
+  }
+</style>
+</head>
+<body>
+
+<header class="mock">
+  <h1>Contact · Sello</h1>
+  <p>Dirección B. CONTACTO en contorno a todo el ancho; el formulario es un bloque cobalto estampado sobre su parte baja derecha. Al enviar, la palabra se rellena letra por letra mientras sale la petición; si falla, se vacía; si llega, queda llena y el bloque imprime el comprobante con el sello ENVIADO.</p>
+  <p>Para probar los estados sin backend: llena el formulario y envíalo, o usa estos controles.</p>
+  <div class="ctrl">
+    <button type="button" id="m-fail" aria-pressed="false">El próximo envío falla</button>
+    <button type="button" id="m-off" aria-pressed="false">API caída</button>
+    <button type="button" id="m-fill">Llenar con un ejemplo</button>
+  </div>
+</header>
+
+<section class="contact" id="contact" aria-labelledby="contact-title">
+  <span class="axis l" aria-hidden="true"></span><span class="axis m" aria-hidden="true"></span><span class="axis r" aria-hidden="true"></span>
+  <div class="navbar" aria-hidden="true"><b>ES</b><span>EN</span><span>MENÚ ≡</span></div>
+
+  <h2 class="word" id="contact-title">
+    <span class="num" aria-hidden="true">04</span>
+    <span class="vh">Contacto</span>
+    <span class="letters" id="letters" aria-hidden="true"></span>
+  </h2>
+
+  <div class="body">
+    <div class="side">
+      <p class="intro">¿Tienes un proyecto, una vacante o solo una pregunta? Escríbeme y te respondo pronto.</p>
+      <ul class="ficha">
+        <li class="has-copy">
+          <a class="cell" href="mailto:bayrol.dev@gmail.com">
+            <span class="k">CORREO <span class="arr" aria-hidden="true">→</span></span>
+            <span class="v mail"><span>bayrol.dev@gmail.com</span></span>
+          </a>
+          <button type="button" class="copy" id="copy" aria-label="Copiar dirección de correo"><span aria-live="polite">COPIAR</span></button>
+        </li>
+        <li>
+          <a class="cell" href="https://www.linkedin.com/in/bayrol-mu%C3%B1oz-212a3638b/" target="_blank" rel="noopener noreferrer">
+            <span class="k">LINKEDIN <span class="arr" aria-hidden="true">↗</span></span>
+            <span class="v"><span>Bayrol Muñoz</span></span>
+          </a>
+        </li>
+        <li>
+          <a class="cell" href="https://github.com/bmunoz-dev" target="_blank" rel="noopener noreferrer">
+            <span class="k">GITHUB <span class="arr" aria-hidden="true">↗</span></span>
+            <span class="v"><span>@bmunoz-dev</span></span>
+          </a>
+        </li>
+        <li>
+          <a class="cell" href="../../public/cv/BM_CV_ES.pdf" download data-dir="down">
+            <span class="k">CV <span class="arr" aria-hidden="true">↓</span></span>
+            <span class="v"><span>Descargar PDF</span></span>
+          </a>
+        </li>
+      </ul>
+    </div>
+
+    <div class="block" id="block" data-api="online">
+      <p class="bhead"><span>Mensaje · POST /contact</span><span class="api" id="api">API en línea</span></p>
+
+      <form id="form" novalidate>
+        <div class="f" data-field="name">
+          <label for="cf-name">Nombre</label>
+          <input id="cf-name" name="name" autocomplete="name" aria-describedby="cf-name-err">
+          <p class="err" id="cf-name-err" hidden>Escribe un nombre de entre 2 y 100 caracteres.</p>
+        </div>
+        <div class="f" data-field="email">
+          <label for="cf-email">Correo</label>
+          <input id="cf-email" name="email" type="email" autocomplete="email" aria-describedby="cf-email-err">
+          <p class="err" id="cf-email-err" hidden>Escribe un correo válido.</p>
+        </div>
+        <div class="f msg" data-field="message">
+          <label for="cf-message">Mensaje</label>
+          <textarea id="cf-message" name="message" maxlength="2000" placeholder="Cuéntame del proyecto o la vacante…" aria-describedby="cf-message-err"></textarea>
+          <p class="err" id="cf-message-err" hidden>El mensaje debe tener entre 10 y 2000 caracteres.</p>
+        </div>
+        <label class="hp" aria-hidden="true">Deja este campo vacío <input name="website" tabindex="-1" autocomplete="off"></label>
+        <div class="send-row">
+          <button class="send" id="send" type="submit"><span id="send-label">Enviar mensaje</span> <span class="arr" aria-hidden="true">→</span></button>
+          <span class="meta"><kbd>Ctrl</kbd> + <kbd>Enter</kbd> también envía · <span id="count">0</span> / 2000</span>
+        </div>
+        <p class="note" id="note" role="status" hidden></p>
+      </form>
+
+      <div class="receipt" id="receipt" hidden tabindex="-1">
+        <dl>
+          <dt>DE</dt><dd id="r-from"></dd>
+          <dt>RESPONDER A</dt><dd id="r-mail"></dd>
+          <dt>FECHA</dt><dd id="r-date"></dd>
+          <dt>ESTADO</dt><dd class="ok">202 ACCEPTED</dd>
+        </dl>
+        <span class="stamp" aria-hidden="true">ENVIADO</span>
+        <p class="note" style="margin-bottom:6px">Mensaje enviado. Gracias, te escribo pronto.</p>
+        <button type="button" class="again" id="again">Escribir otro mensaje</button>
+      </div>
+    </div>
+  </div>
+
+  <p class="strip">
+    <span>Medellín · CO</span>
+    <span>Hora local <b id="clock">--:--</b></span>
+    <span>Respuesta al correo que dejes</span>
+  </p>
+</section>
+
+<footer class="footer" aria-hidden="true">
+  <p class="end">END<i></i></p>
+</footer>
+
+<script>
+(() => {
+  const WORD = "CONTACTO";
+  const letters = document.getElementById("letters");
+  letters.innerHTML = [...WORD].map((c) => `<i>${c}</i>`).join("");
+  const glyphs = [...letters.children];
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  /* Fit: one font size for the word (capped by the screen height on desktop), then the wdth that runs it edge to edge. */
+  function fit() {
+    const W = letters.parentElement.clientWidth;
+    const desk = innerWidth >= 1024;
+    const capH = desk ? innerHeight * 0.39 : Infinity;
+    // Measure the glyphs' own width, not the flex box's (which is always 100%).
+    letters.style.width = "max-content";
+    letters.style.setProperty("--wdth", 50);
+    letters.style.setProperty("--fs", "100px");
+    const at50 = letters.scrollWidth / 100; // width per px of font size at wdth 50
+    const fs = Math.min(capH, W / at50);
+    letters.style.setProperty("--fs", fs + "px");
+    let lo = 50, hi = 150;
+    for (let k = 0; k < 14; k++) {
+      const mid = (lo + hi) / 2;
+      letters.style.setProperty("--wdth", mid);
+      if (letters.scrollWidth <= W) lo = mid; else hi = mid;
+    }
+    letters.style.setProperty("--wdth", lo);
+    letters.style.width = "";
+    document.documentElement.style.setProperty("--fs", fs + "px");
+    letters.classList.add("ready");
+  }
+  document.fonts.ready.then(fit);
+  new ResizeObserver(() => document.fonts.status === "loaded" && fit()).observe(document.body);
+
+  /* The fill: letters turn on one by one while the request is out. */
+  let fillTimer;
+  function fillTo(n, step = 140) {
+    clearInterval(fillTimer);
+    const lit = () => glyphs.filter((g) => g.classList.contains("on")).length;
+    if (reduce) { glyphs.forEach((g, i) => g.classList.toggle("on", i < n)); return Promise.resolve(); }
+    return new Promise((res) => {
+      fillTimer = setInterval(() => {
+        const cur = lit();
+        if (cur === n) { clearInterval(fillTimer); res(); return; }
+        if (cur < n) glyphs[cur].classList.add("on"); else glyphs[cur - 1].classList.remove("on");
+      }, step);
+    });
+  }
+
+  /* Live Medellín clock. */
+  const clock = document.getElementById("clock");
+  const tick = () => clock.textContent = new Intl.DateTimeFormat("es-CO", { timeZone: "America/Bogota", hour: "2-digit", minute: "2-digit", hour12: false }).format(new Date());
+  tick(); setInterval(tick, 15000);
+
+  /* Copy email. */
+  const copy = document.getElementById("copy");
+  copy.addEventListener("click", async () => {
+    try { await navigator.clipboard.writeText("bayrol.dev@gmail.com"); } catch { return; }
+    copy.firstElementChild.textContent = "COPIADO";
+    setTimeout(() => copy.firstElementChild.textContent = "COPIAR", 2000);
+  });
+
+  /* The form. */
+  const form = document.getElementById("form"), block = document.getElementById("block");
+  const send = document.getElementById("send"), sendLabel = document.getElementById("send-label");
+  const note = document.getElementById("note"), receipt = document.getElementById("receipt");
+  const msg = document.getElementById("cf-message"), count = document.getElementById("count");
+  const api = document.getElementById("api");
+  let failNext = false, offline = false, busy = false;
+
+  msg.addEventListener("input", () => count.textContent = msg.value.length);
+  form.addEventListener("keydown", (e) => { if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) { e.preventDefault(); form.requestSubmit(); } });
+
+  function validate() {
+    const v = Object.fromEntries(new FormData(form));
+    const bad = {
+      name: v.name.trim().length < 2 || v.name.trim().length > 100,
+      email: !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.email.trim()),
+      message: v.message.trim().length < 10 || v.message.trim().length > 2000,
+    };
+    let first = null;
+    for (const [k, isBad] of Object.entries(bad)) {
+      const f = form.querySelector(`[data-field="${k}"]`), input = f.querySelector("input, textarea");
+      f.toggleAttribute("data-err", isBad);
+      input.setAttribute("aria-invalid", isBad ? "true" : "false");
+      document.getElementById(`cf-${k}-err`).hidden = !isBad;
+      if (isBad && !first) first = input;
+    }
+    if (first) first.focus();
+    return first ? null : v;
+  }
+
+  form.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    if (busy || offline) return;
+    note.hidden = true;
+    const v = validate();
+    if (!v) return;
+    busy = true;
+    send.disabled = true; sendLabel.textContent = "Enviando…";
+    const willFail = failNext;
+    // The request "takes" as long as five letters; the rest fill when it answers.
+    const request = new Promise((r) => setTimeout(r, reduce ? 300 : 700 + Math.random() * 500));
+    const partial = fillTo(5);
+    await request; await partial;
+    if (willFail) {
+      await fillTo(0, 60);
+      note.textContent = "Algo salió mal. Inténtalo de nuevo."; note.hidden = false;
+      send.disabled = false; sendLabel.textContent = "Enviar mensaje"; busy = false;
+      return;
+    }
+    await fillTo(glyphs.length, 90);
+    const d = new Date(), p = (n) => String(n).padStart(2, "0");
+    document.getElementById("r-from").textContent = v.name.trim();
+    document.getElementById("r-mail").textContent = v.email.trim();
+    document.getElementById("r-date").textContent = `${d.getFullYear()}.${p(d.getMonth() + 1)}.${p(d.getDate())} · ${p(d.getHours())}:${p(d.getMinutes())}`;
+    form.hidden = true; receipt.hidden = false;
+    requestAnimationFrame(() => requestAnimationFrame(() => receipt.classList.add("in")));
+    document.getElementById("again").focus();
+    form.reset(); count.textContent = "0";
+    send.disabled = false; sendLabel.textContent = "Enviar mensaje"; busy = false;
+  });
+
+  document.getElementById("again").addEventListener("click", () => {
+    receipt.classList.remove("in"); receipt.hidden = true; form.hidden = false;
+    fillTo(0, 50);
+    document.getElementById("cf-name").focus();
+  });
+
+  /* Mockup controls. */
+  const mFail = document.getElementById("m-fail"), mOff = document.getElementById("m-off");
+  mFail.addEventListener("click", () => { failNext = !failNext; mFail.setAttribute("aria-pressed", failNext); });
+  mOff.addEventListener("click", () => {
+    offline = !offline; mOff.setAttribute("aria-pressed", offline);
+    block.dataset.api = offline ? "offline" : "online";
+    api.textContent = offline ? "API sin conexión" : "API en línea";
+    form.querySelectorAll("input, textarea, button").forEach((el) => el.disabled = offline);
+    if (offline) { note.innerHTML = 'El formulario no está disponible ahora mismo. <a class="mailto" href="mailto:bayrol.dev@gmail.com">Enviar un correo</a>'; note.hidden = false; }
+    else note.hidden = true;
+  });
+  document.getElementById("m-fill").addEventListener("click", () => {
+    document.getElementById("cf-name").value = "Ana Restrepo";
+    document.getElementById("cf-email").value = "ana@empresa.example";
+    msg.value = "Hola, tenemos una vacante backend con NestJS y PostgreSQL. ¿Hablamos esta semana?";
+    count.textContent = msg.value.length;
+    document.getElementById("contact").scrollIntoView();
+  });
+})();
+</script>
+</body>
+</html>

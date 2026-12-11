@@ -62,7 +62,6 @@
     "checking": "CHECKING SYSTEMS…"
   },
   "contact": {
-    "title": "Let's talk",
     "intro": "Have a project, a role or just a question? Send a message and I'll reply soon.",
     "name": "Name",
     "email": "Email",
@@ -80,14 +79,9 @@
       "message": "The message must be between 10 and 2000 characters."
     },
     "honeypot": "Leave this field empty",
-    "prompt": "visitor@portfolio:~/contact$",
-    "command": "./send-message",
-    "hint": "Tell me what you need; I'll reply to the email you leave.",
     "placeholder": "Tell me about the project or the role…",
     "shortcut": "sends too",
-    "chars": "characters",
     "receipt": {
-      "hint": "Received. Here's what reached me:",
       "title": "DELIVERY RECEIPT",
       "from": "FROM",
       "replyTo": "REPLY TO",
@@ -100,7 +94,9 @@
     "copy": "COPY",
     "copied": "COPIED",
     "copyLabel": "Copy email address",
-    "downloadCv": "Download PDF"
+    "downloadCv": "Download PDF",
+    "localTime": "Local time",
+    "replyNote": "Reply goes to the email you leave"
   },
   "projects": {
     "panelLabel": "GitHub activity",

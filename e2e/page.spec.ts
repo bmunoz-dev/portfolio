@@ -290,14 +290,69 @@ test("contact card shows readable links and copies the email", async ({ page, co
   expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(profile.email);
 });
 
-test("the contact terminal fits a phone without horizontal scroll", async ({ page }) => {
+test("the contact section fits a phone without horizontal scroll", async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 800 });
   await page.goto("/es");
   const form = page.locator("#contact-form-slot form");
   await form.scrollIntoViewIfNeeded();
   expect((await form.boundingBox())!.width).toBeLessThanOrEqual(320);
+  const word = (await page.locator("[data-contact-word] [data-letters]").boundingBox())!;
+  expect(word.x + word.width).toBeLessThanOrEqual(320);
+  // The section clips what spills, so check the block's own children stay inside it.
+  const spills = await form.evaluate((f) => {
+    const right = f.getBoundingClientRect().right;
+    return [...f.querySelectorAll("*")].filter((el) => el.getBoundingClientRect().right > right + 1).length;
+  });
+  expect(spills).toBe(0);
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
 });
+
+const statusCors = { "access-control-allow-origin": "*", "access-control-allow-headers": "*", "access-control-allow-methods": "*" };
+
+/** The API up (an open form) or down (the grey block with its fallback text and mail link, which is taller). */
+async function mockStatus(page: Page, api: "online" | "offline") {
+  await page.route("**/status", (route) =>
+    api === "offline"
+      ? route.abort()
+      : route.fulfill({
+          status: 200,
+          contentType: "application/json",
+          headers: statusCors,
+          body: JSON.stringify({
+            status: "ONLINE",
+            version: "t",
+            uptimeSeconds: 1,
+            timestamp: new Date().toISOString(),
+            dependencies: { database: { status: "up", latencyMs: 1 }, github: { status: "up", lastSyncAt: null } },
+          }),
+        }),
+  );
+}
+
+// 1366×640 and 1280×720: the viewports a 1366×768 laptop and a 1280×800 one leave under the browser's bars.
+for (const [w, h, api] of [
+  [1440, 900, "online"], [1440, 900, "offline"],
+  [1024, 768, "online"], [1024, 768, "offline"],
+  [1366, 640, "online"], [1366, 640, "offline"],
+  [1280, 720, "online"], [1280, 720, "offline"],
+] as const) {
+  test(`contact is one screen at ${w}×${h} with the API ${api} and channel values stay on one line`, async ({ page }) => {
+    await page.setViewportSize({ width: w, height: h });
+    await mockStatus(page, api);
+    await page.goto("/es");
+    await expect(page.locator("#contact-form-slot [data-api-state]")).toHaveAttribute("data-api-state", api);
+    await expect(page.locator("#contact-form-slot form")).toHaveAttribute("data-state", api === "online" ? "idle" : "unavailable");
+    const section = page.locator("#contact");
+    await section.scrollIntoViewIfNeeded();
+    await expect(page.locator("[data-contact-word][data-fit]")).toHaveCount(1);
+    expect((await section.boundingBox())!.height).toBeLessThanOrEqual(h + 1);
+    const word = (await page.locator("[data-contact-word] [data-letters]").boundingBox())!;
+    expect(word.x + word.width).toBeLessThanOrEqual(w);
+    const values = page.locator("[data-contact-value]");
+    await expect(values).toHaveCount(4);
+    for (const v of await values.all()) expect(await v.evaluate((el) => el.scrollWidth <= el.clientWidth + 1)).toBe(true);
+  });
+}
 
 test("coming-soon and one-word names fit their cards too @fixtures", async ({ page }) => {
   await page.setViewportSize({ width: 700, height: 900 }); // the plain list: every card at rest
@@ -321,4 +376,42 @@ test("coming-soon and one-word names fit their cards too @fixtures", async ({ pa
       if (wd[i] < 150) expect(f).toBeGreaterThan(0.95);
     });
   }
+});
+
+test("the form block rises 30% of the word's size over it, even on a wide screen", async ({ page }) => {
+  await page.setViewportSize({ width: 2560, height: 900 });
+  await page.goto("/es");
+  await page.locator("#contact").scrollIntoViewIfNeeded();
+  await expect(page.locator("[data-contact-word][data-fit]")).toHaveCount(1);
+  const { fs, margin } = await page.evaluate(() => ({
+    fs: parseFloat(document.querySelector<HTMLElement>("[data-contact-word]")!.style.getPropertyValue("--fs")),
+    margin: parseFloat(getComputedStyle(document.getElementById("contact-form-slot")!).marginTop),
+  }));
+  expect(Math.abs(margin + fs * 0.3)).toBeLessThan(1);
+});
+
+test("the word follows a height-only resize of the window", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/es");
+  const word = page.locator("[data-contact-word][data-fit]");
+  await word.scrollIntoViewIfNeeded();
+  await page.setViewportSize({ width: 1440, height: 600 });
+  await expect
+    .poll(async () => parseFloat(await word.evaluate((h: HTMLElement) => h.style.getPropertyValue("--fs"))))
+    .toBeLessThanOrEqual(600 * 0.39 + 1);
+});
+
+test("a contact field on the cobalt block shows a white ring while it has focus", async ({ page }) => {
+  await mockStatus(page, "online");
+  await page.goto("/es");
+  const name = page.locator("#contact-form-slot input[autocomplete=name]");
+  await name.scrollIntoViewIfNeeded();
+  await expect(name).toBeEnabled();
+  const ring = () => name.evaluate((el) => {
+    const c = getComputedStyle(el);
+    return { style: c.outlineStyle, width: parseFloat(c.outlineWidth), color: c.outlineColor };
+  });
+  expect((await ring()).style).toBe("none");
+  await name.focus();
+  expect(await ring()).toEqual({ style: "solid", width: 2, color: "rgb(255, 255, 255)" });
 });
