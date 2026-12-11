@@ -1,9 +1,19 @@
 /*
+ * The wrappers are always rendered (DropsStack keeps one tree, so hydration and the switch to full motion never
+ * rebuild the cards), but they only make boxes in the stacked mode; elsewhere the section lays out its heading and grid.
+ */
+.layout,
+.aside,
+.stage {
+  display: contents;
+}
+
+/*
  * Stacked (full motion) mode only. Two columns that fill the pinned viewport:
  * left, the section heading on top and the "01 / 03" counter at the bottom;
  * right, the progress bars and the card stack, aligned with the heading's top.
  */
-.layout {
+[data-stack] .layout {
   flex: 1;
   display: grid;
   grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
@@ -11,7 +21,7 @@
   min-height: 0;
 }
 
-.aside {
+[data-stack] .aside {
   display: flex;
   flex-direction: column;
   justify-content: space-between;
@@ -19,7 +29,7 @@
 }
 
 /* The heading's own bottom margin is for the flow layout; here the column handles spacing. */
-.aside > :first-child {
+[data-stack] .aside > :first-child {
   margin-bottom: 0;
 }
 
@@ -61,7 +71,7 @@
   color: var(--ink-2);
 }
 
-.stage {
+[data-stack] .stage {
   display: flex;
   flex-direction: column;
   /* Room for the covered cards that peek out above the top one (14px per level). */

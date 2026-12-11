@@ -146,6 +146,31 @@ test("keyboard reaches the menu, CV and contact links with visible focus", async
   expect([...reached].sort()).toEqual(["contact", "cv", "nav"]);
 });
 
+test("keyboard focus on the first drop survives the switch to the story stack", async ({ page }) => {
+  // Keep the server-rendered link of the first card: once motion turns full, the stack must keep that same node.
+  await page.addInitScript(() => {
+    document.addEventListener("DOMContentLoaded", () => {
+      (window as unknown as { __firstDrop: Element | null }).__firstDrop = document.querySelector("#work [data-drop] a");
+    });
+  });
+  await page.goto("/en");
+  // Tab straight there (no waiting for hydration), like a keyboard user landing on the page.
+  for (let i = 0; i < 30; i++) {
+    await page.keyboard.press("Tab");
+    if (await page.evaluate(() => !!document.activeElement?.closest("#work [data-drop]"))) break;
+  }
+  await expect(page.locator("#work")).toHaveAttribute("data-stack", "");
+  const state = await page.evaluate(() => {
+    const first = (window as unknown as { __firstDrop: Element | null }).__firstDrop;
+    return {
+      kept: !!first && first.isConnected,
+      focused: !!first && document.activeElement === first,
+      outline: first ? getComputedStyle(first).outlineColor : "",
+    };
+  });
+  expect(state).toEqual({ kept: true, focused: true, outline: "rgb(47, 84, 255)" });
+});
+
 test("@mobile: no horizontal overflow and all sections visible", async ({ page }) => {
   for (const lang of ["es", "en"]) {
     await page.goto(`/${lang}`);
