@@ -370,7 +370,8 @@
 
 .letter {
   color: transparent;
-  -webkit-text-stroke: max(1.5px, calc(var(--fs, 18vw) * 0.007)) var(--ink-3);
+  /* Cobalt outline, the palette's stroke strength (--acc-line). */
+  -webkit-text-stroke: max(1.5px, calc(var(--fs, 18vw) * 0.007)) var(--acc-line);
 }
 
 /* ---------- The fill: the form's data-state lights the letters in order ---------- */
