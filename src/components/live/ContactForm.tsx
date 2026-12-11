@@ -36,7 +36,6 @@ export function ContactForm({ dict, email }: { dict: Dictionary; email: string }
     setSeenStatus(status);
     if ((status === "online" || status === "degraded") && state === "unavailable") setState("idle");
   }
-  const [focused, setFocused] = useState(false);
   // What was sent, kept for the receipt after the fields are cleared.
   const [receipt, setReceipt] = useState<Receipt | null>(null);
   const againRef = useRef<HTMLButtonElement>(null);
@@ -110,12 +109,9 @@ export function ContactForm({ dict, email }: { dict: Dictionary; email: string }
     }
   };
 
-  // One terminal line: a numbered prompt "? label" and its value; errors print as their own output line.
+  // A labelled field: the label above, the input on a line below; its error prints under it.
   const field = (name: ContactField, label: string, input: React.ReactNode) => (
-    <div className={`${s.line} ${s.field}`} data-field={name}>
-      <span className={s.q} aria-hidden="true">
-        ?
-      </span>
+    <div className={s.field} data-field={name}>
       <label htmlFor={`cf-${name}`} className={s.label}>
         {label}
       </label>
@@ -132,8 +128,6 @@ export function ContactForm({ dict, email }: { dict: Dictionary; email: string }
     name,
     value: values[name],
     onChange: set(name),
-    onFocus: () => setFocused(true),
-    onBlur: () => setFocused(false),
     disabled,
     "aria-invalid": errors[name] ? (true as const) : undefined,
     "aria-describedby": errors[name] ? `cf-${name}-err` : undefined,
@@ -149,64 +143,40 @@ export function ContactForm({ dict, email }: { dict: Dictionary; email: string }
       noValidate
       data-state={unavailable ? "unavailable" : state}
     >
-      <div className={s.bar} aria-hidden="true">
-        <span className={s.lights}>
-          <i />
-          <i />
-          <i />
-        </span>
-        <span className={s.title}>contact.sh — bayrol@portfolio</span>
+      <p className={s.head} data-block-head aria-hidden="true">
+        <span>{c.message} · POST /contact</span>
         <span className={s.api} data-api-state={status}>
           API · {dict.status[status]}
         </span>
-      </div>
+      </p>
       <div className={s.body}>
-        <p className={s.line} aria-hidden="true">
-          <span className={s.prompt}>{c.prompt}</span> {c.command}
-        </p>
         {state === "sent" && receipt ? (
-          <>
-            <p className={`${s.line} ${s.comment}`}># {c.receipt.hint}</p>
+          <div className={s.sent}>
             <ContactReceipt receipt={receipt} labels={c.receipt} />
-            <div className={s.actions}>
-              <button ref={againRef} type="button" className={s.again} onClick={writeAnother} data-cursor="open">
-                <span aria-hidden="true">↺ </span>
-                {c.receipt.again}
-              </button>
-            </div>
-          </>
+            <button ref={againRef} type="button" className={s.again} onClick={writeAnother} data-cursor="open">
+              {c.receipt.again}
+            </button>
+          </div>
         ) : (
           <>
-          <p className={`${s.line} ${s.comment}`}># {c.hint}</p>
-          <p className={s.line} aria-hidden="true" />
-          {field("name", c.name, <input type="text" autoComplete="name" {...aria("name")} />)}
-          {field("email", c.email, <input type="email" autoComplete="email" {...aria("email")} />)}
-          {field(
-            "message",
-            c.message,
-            <>
-              <span className={s.heredoc} aria-hidden="true">
-                &lt;&lt;EOF
+            {field("name", c.name, <input type="text" autoComplete="name" {...aria("name")} />)}
+            {field("email", c.email, <input type="email" autoComplete="email" {...aria("email")} />)}
+            {field("message", c.message, <textarea rows={3} placeholder={c.placeholder} {...aria("message")} />)}
+            <div className={s.hp} aria-hidden="true">
+              <label htmlFor="cf-website">{c.honeypot}</label>
+              <input id="cf-website" name="website" type="text" tabIndex={-1} autoComplete="off" value={values.website} onChange={set("website")} />
+            </div>
+            <div className={s.actions}>
+              <button type="submit" className={s.send} disabled={disabled} data-cursor="send">
+                {state === "sending" ? c.sending : c.send}
+                <span className={s.arrow} aria-hidden="true">
+                  →
+                </span>
+              </button>
+              <span className={s.keys} aria-hidden="true">
+                <kbd>Ctrl</kbd> + <kbd>Enter</kbd> {c.shortcut} · {values.message.length} / {MESSAGE_MAX}
               </span>
-              <textarea rows={5} placeholder={c.placeholder} {...aria("message")} />
-            </>,
-          )}
-          <p className={`${s.line} ${s.eof}`} aria-hidden="true">
-            EOF
-          </p>
-          <div className={s.hp} aria-hidden="true">
-            <label htmlFor="cf-website">{c.honeypot}</label>
-            <input id="cf-website" name="website" type="text" tabIndex={-1} autoComplete="off" value={values.website} onChange={set("website")} />
-          </div>
-          <div className={s.actions}>
-            <button type="submit" className={s.send} disabled={disabled} data-cursor="open">
-              <span aria-hidden="true">⏎ </span>
-              {state === "sending" ? c.sending : c.send}
-            </button>
-            <span className={s.keys} aria-hidden="true">
-              <kbd>Ctrl</kbd> + <kbd>Enter</kbd> {c.shortcut}
-            </span>
-          </div>
+            </div>
           </>
         )}
         {/* On success the receipt says it visually; the live region still announces it. */}
@@ -223,17 +193,6 @@ export function ContactForm({ dict, email }: { dict: Dictionary; email: string }
             {c.emailLink}
           </a>
         )}
-      </div>
-      <div className={s.status} aria-hidden="true">
-        <span>
-          <span className={s.mode} data-mode={focused ? "insert" : "normal"}>
-            {focused ? "INSERT" : "NORMAL"}
-          </span>
-          <span className={s.endpoint}>POST /contact{state === "sent" ? " · 202" : ""}</span>
-        </span>
-        <span className={s.count}>
-          {values.message.length} / {MESSAGE_MAX} {c.chars}
-        </span>
       </div>
     </form>
   );

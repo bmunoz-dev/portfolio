@@ -148,24 +148,36 @@ describe("ContactForm", () => {
     expect(postContact).toHaveBeenCalledTimes(1);
   });
 
-  it("counts message characters and switches to INSERT while a field has focus", () => {
+  it("counts message characters as 0 / 2000", () => {
     const { container } = renderForm();
-    const message = screen.getByLabelText(dict.contact.message);
-    fireEvent.change(message, { target: { value: "Hola" } });
-    expect(container).toHaveTextContent(`4 / 2000 ${dict.contact.chars}`);
-    const mode = container.querySelector("[data-mode]")!;
-    expect(mode).toHaveTextContent("NORMAL");
-    fireEvent.focus(message);
-    expect(mode).toHaveTextContent("INSERT");
-    fireEvent.blur(message);
-    expect(mode).toHaveTextContent("NORMAL");
+    fireEvent.change(screen.getByLabelText(dict.contact.message), { target: { value: "Hola" } });
+    expect(container).toHaveTextContent("4 / 2000");
+    expect(container.querySelector("[data-mode]")).toBeNull();
   });
 
-  it("shows the live API state in the window bar", () => {
+  it("shows the live API state in the block head", () => {
     status = "offline";
     const { container } = renderForm();
     expect(container.querySelector("[data-api-state]")).toHaveTextContent(`API · ${dict.status.offline}`);
   });
+
+  it.each(["checking", "degraded", "online", "offline"])(
+    "marks the API state once, as it is (%s), in the block head and nowhere else",
+    (state) => {
+      status = state;
+      const { container } = renderForm();
+      expect(container.querySelector("[data-api-state]")).toHaveAttribute("data-api-state", state);
+      expect(container.querySelector("form")).not.toHaveAttribute("data-api");
+    },
+  );
+
+  it("names the block after the endpoint and sends with the site's ENVIAR cursor", () => {
+    const { container } = renderForm();
+    expect(container.querySelector("[data-block-head]")).toHaveTextContent(`${dict.contact.message} · POST /contact`);
+    expect(screen.getByRole("button", { name: dict.contact.send })).toHaveAttribute("data-cursor", "send");
+    expect(container).not.toHaveTextContent("EOF");
+  });
+
   it("prints a sealed receipt with what was sent and moves focus to write another", async () => {
     postContact.mockResolvedValue(undefined);
     const { container } = renderForm();

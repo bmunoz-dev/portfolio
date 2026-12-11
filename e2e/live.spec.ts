@@ -182,3 +182,60 @@ test("a 200 {} from /status reads BACKEND UNREACHABLE, not CHECKING forever", as
   await expect(page.locator("[data-status-foot]")).toHaveText("BACKEND UNREACHABLE");
   await expect(page.locator("[data-status-dot]")).toHaveAttribute("data-state", "offline");
 });
+
+// ---------- Contact · Sello: the word fills while the message goes out ----------
+const letters = (page: Page) => page.locator("[data-contact-word] [data-letter]");
+const INK = "rgb(237, 237, 240)";
+const EMPTY = "rgba(0, 0, 0, 0)";
+
+async function sendContact(page: Page, contactStatus: number) {
+  await page.route("**/status", (route) =>
+    route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      headers: cors,
+      body: JSON.stringify({
+        status: "ONLINE",
+        version: "t",
+        uptimeSeconds: 1,
+        timestamp: new Date().toISOString(),
+        dependencies: { database: { status: "up", latencyMs: 1 }, github: { status: "up", lastSyncAt: null } },
+      }),
+    }),
+  );
+  await page.route("**/contact", (route) => {
+    if (route.request().method() === "OPTIONS") return route.fulfill({ status: 204, headers: cors });
+    return route.fulfill({ status: contactStatus, contentType: "application/json", headers: cors, body: JSON.stringify({ received: contactStatus < 300 }) });
+  });
+  await page.goto("/en");
+  const slot = page.locator("#contact-form-slot");
+  await slot.getByLabel("Name", { exact: true }).fill("Ada Lovelace");
+  await slot.getByLabel("Email", { exact: true }).fill("ada@example.com");
+  await slot.getByLabel("Message", { exact: true }).fill("Hello, I like your portfolio");
+  await slot.getByRole("button", { name: "Send message" }).click();
+  return slot;
+}
+
+test("the word fills while the message goes out and stays filled when it lands", async ({ page }) => {
+  await sendContact(page, 202);
+  await expect(letters(page).last()).toHaveCSS("color", INK);
+  await expect(letters(page).first()).toHaveCSS("color", INK);
+});
+
+test("the word empties again when the send fails", async ({ page }) => {
+  const slot = await sendContact(page, 500);
+  await expect(slot.getByRole("status")).toHaveText("Something went wrong. Please try again.");
+  await expect(letters(page).first()).toHaveCSS("color", EMPTY);
+});
+
+test("the word stays outlined while the API is down", async ({ page }) => {
+  await page.route("**/status", (r) => r.abort());
+  await page.goto("/en");
+  await expect(page.locator('#contact-form-slot input[name="email"]')).toBeDisabled();
+  await expect(letters(page).first()).toHaveCSS("color", EMPTY);
+});
+
+test("letters change at once under reduced motion @reduced", async ({ page }) => {
+  await page.goto("/en");
+  await expect(letters(page).first()).toHaveCSS("transition-duration", "0s");
+});
