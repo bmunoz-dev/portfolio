@@ -13,7 +13,7 @@ const pad = (n: number) => String(n).padStart(2, "0");
 /**
  * The drops <section>, turned into a pinned story stack on the client in `full` motion mode:
  * the cards share one grid cell, a row of progress bars sits above them, and the scroll drives the timeline.
- * Any other mode (touch, narrow, reduced) renders the server markup untouched: the plain grid/list, no pin.
+ * Any other mode (touch, narrow, reduced) keeps the server layout: the plain grid/list, no pin.
  * `data-stack` on the section switches the stacked layout in Drops.module.css: two columns, the heading and a
  * large "01 / 03" counter (with the kind of the card on top) on the left, the bars and cards on the right.
  */
@@ -34,7 +34,30 @@ export function DropsStack({ heading, count, labels, children, ...props }: Props
       { buildDropsTimeline, clearDropsState },
     ]) => {
       if (disposed) return;
+      // Pinning moves the section into its pin-spacer (on create, and out and back on every refresh, global or of
+      // this trigger alone), and moving an element that holds focus blurs it to <body>: a keyboard user who tabbed
+      // into a card before the pin was set up would lose their place. Note the focused element before each move
+      // and put focus back after it.
+      let held: HTMLElement | null = null;
+      let restoring = false;
+      const holdFocus = () => {
+        const active = document.activeElement;
+        if (!held && active instanceof HTMLElement && root.contains(active)) held = active;
+      };
+      const restoreFocus = () => {
+        const el = held;
+        held = null;
+        const active = document.activeElement;
+        if (!el?.isConnected || active === el || (active && active !== document.body)) return;
+        restoring = true;
+        el.focus({ preventScroll: true });
+        restoring = false;
+      };
+      ScrollTrigger.addEventListener("refreshInit", holdFocus);
+      ScrollTrigger.addEventListener("refresh", restoreFocus);
+
       let trigger: ScrollTrigger | undefined;
+      holdFocus();
       const ctx = gsap.context(() => {
         trigger = ScrollTrigger.create({
           trigger: root,
@@ -50,8 +73,12 @@ export function DropsStack({ heading, count, labels, children, ...props }: Props
           anticipatePin: 1,
           invalidateOnRefresh: true,
           refreshPriority: -1,
+          // A refresh of this trigger alone (it can run from a scroll update) skips the global refresh events.
+          onRefreshInit: holdFocus,
+          onRefresh: restoreFocus,
         });
       }, root);
+      restoreFocus();
 
       // A card's link taking keyboard focus brings that card's story on top (the others are off-screen or covered).
       // Keyboard only (:focus-visible): a click on the card already on top must not jump the scroll.
@@ -60,7 +87,8 @@ export function DropsStack({ heading, count, labels, children, ...props }: Props
         const target = e.target instanceof Element && e.target.matches(":focus-visible") ? e.target : null;
         const card = target?.closest("[data-drop]");
         const i = card ? [...root.querySelectorAll("[data-drop]")].indexOf(card) : -1;
-        if (!trigger || i < 0) return;
+        // Focus put back after a pin move is not a new visit: the page is already where the user left it.
+        if (restoring || !trigger || i < 0) return;
         const y = trigger.start + ((i + 0.6) / count) * (trigger.end - trigger.start);
         // The browser runs its own scroll-into-view for the focused element after the focus event and would
         // override a synchronous scroll, so wait one frame (it is done by then) and scroll immediately.
@@ -87,9 +115,13 @@ export function DropsStack({ heading, count, labels, children, ...props }: Props
       dispose = () => {
         cancelAnimationFrame(raf);
         root.removeEventListener("focusin", onFocus);
+        ScrollTrigger.removeEventListener("refreshInit", holdFocus);
+        ScrollTrigger.removeEventListener("refresh", restoreFocus);
         document.removeEventListener("click", onWorkLink, true);
+        holdFocus();
         ctx.revert();
         clearDropsState(root);
+        restoreFocus();
       };
     });
 
@@ -99,40 +131,38 @@ export function DropsStack({ heading, count, labels, children, ...props }: Props
     };
   }, [full, count, labels]);
 
-  if (!full) {
-    return (
-      <section ref={ref} {...props}>
-        {heading}
-        <div>{children}</div>
-      </section>
-    );
-  }
-
+  // One tree in every mode: `full` flips after hydration, and moving the heading or the cards under another parent
+  // would make React drop and rebuild their DOM (a link that already had keyboard focus would lose it to <body>).
+  // Without `data-stack` the wrappers are `display: contents`, so the section lays out as the plain heading + grid.
   return (
-    <section ref={ref} {...props} data-stack="">
+    <section ref={ref} {...props} data-stack={full ? "" : undefined}>
       <div className={st.layout}>
         <div className={st.aside}>
           {heading}
-          <div className={st.counterBlock} data-drops-counter aria-hidden="true">
-            <p className={st.counter}>
-              <span ref={currentRef} className={st.current} data-drops-current>
-                01
-              </span>
-              <span className={st.total}>/ {pad(count)}</span>
-            </p>
-            <p ref={kindRef} className={st.kind} data-drops-kind>
-              {labels[0]}
-            </p>
-          </div>
+          {full && (
+            <div className={st.counterBlock} data-drops-counter aria-hidden="true">
+              <p className={st.counter}>
+                <span ref={currentRef} className={st.current} data-drops-current>
+                  01
+                </span>
+                <span className={st.total}>/ {pad(count)}</span>
+              </p>
+              <p ref={kindRef} className={st.kind} data-drops-kind>
+                {labels[0]}
+              </p>
+            </div>
+          )}
         </div>
         <div className={st.stage}>
-          <div className={st.bars} aria-hidden="true">
-            {Array.from({ length: count }, (_, i) => (
-              <span key={i} className={st.bar} data-progress="0">
-                <span className={st.fill} data-progress-fill />
-              </span>
-            ))}
-          </div>
+          {full && (
+            <div className={st.bars} aria-hidden="true">
+              {Array.from({ length: count }, (_, i) => (
+                <span key={i} className={st.bar} data-progress="0">
+                  <span className={st.fill} data-progress-fill />
+                </span>
+              ))}
+            </div>
+          )}
           {children}
         </div>
       </div>
