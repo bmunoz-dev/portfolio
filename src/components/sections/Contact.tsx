@@ -1,6 +1,5 @@
 import type { Profile } from "@/content/schemas";
 import type { Dictionary } from "@/i18n/get-dictionary";
-import { MedellinClock } from "@/components/layout/MedellinClock";
 import { ContactForm } from "@/components/live/ContactForm";
 import { linkLabel } from "@/lib/link-label";
 import { ContactWord } from "./ContactWord";
@@ -12,8 +11,8 @@ type Props = { profile: Profile; dict: Dictionary };
 
 /**
  * 04 CONTACT as the "Sello": the word in outlined Anybody runs edge to edge as the title, and the form, a flat
- * cobalt block, is stamped over its lower right. The channels sit in a ruled card beside it; a strip of real data
- * closes the section. While a message goes out the word fills letter by letter (CSS reads the form's data-state).
+ * orchid block, is stamped over its lower right. The channels sit in a ruled card beside it. While a message goes
+ * out the word fills letter by letter (CSS reads the form's data-state).
  */
 export function Contact({ profile, dict }: Props) {
   const c = dict.contact;
@@ -26,9 +25,6 @@ export function Contact({ profile, dict }: Props) {
   ];
   return (
     <section id="contact" className={`${sectionClass} ${s.contact}`} aria-labelledby="contact-title" data-cursor="write">
-      <span className={`${s.axis} ${s.axisL}`} aria-hidden="true" />
-      <span className={`${s.axis} ${s.axisM}`} aria-hidden="true" />
-      <span className={`${s.axis} ${s.axisR}`} aria-hidden="true" />
       <ContactWord id="contact-title" num="04" word={dict.nav.contact} />
       <div className={s.body}>
         <div className={s.side}>
@@ -64,13 +60,6 @@ export function Contact({ profile, dict }: Props) {
           <ContactForm dict={dict} email={profile.email} />
         </div>
       </div>
-      <p className={s.strip}>
-        <span>{dict.nav.poster.place}</span>
-        <span>
-          {c.localTime} <MedellinClock />
-        </span>
-        <span>{c.replyNote}</span>
-      </p>
     </section>
   );
 }

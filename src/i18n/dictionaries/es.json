@@ -94,9 +94,7 @@
     "copy": "COPIAR",
     "copied": "COPIADO",
     "copyLabel": "Copiar dirección de correo",
-    "downloadCv": "Descargar PDF",
-    "localTime": "Hora local",
-    "replyNote": "Respuesta al correo que dejes"
+    "downloadCv": "Descargar PDF"
   },
   "projects": {
     "panelLabel": "Actividad en GitHub",

@@ -1,23 +1,53 @@
 :root {
-  --bg: #0a0a0c;
-  --grid: #ffffff07;
-  --ink: #ededf0;
-  --ink-2: #9a9aa0;
-  --ink-3: #6e6e76;
-  --line: #3a3a40;
-  /* Cobalt, in three strengths: --acc fills (white text on it, 8.4:1), --acc-line strokes, borders and the
-     focus ring (3.6:1 on --bg), --acc-2 text and hovers on dark (7.9:1). */
-  --acc: #1f3cc4;
-  --acc-line: #2f54ff;
-  --acc-2: #8b9dff;
+  /* Palette "Orquídea": five purples from one hue (design reference "Velvet Orchid & Midnight Obsidian"), dark to
+     light, framed in rose gold like the reference's contours.
+       p950 #11010C · p900 #1A0129 · p800 #220135 · p700 #3A025B · p600 #520380 · gold #C9A08A
+     The reference has no light tone: text and the visible accent are p600 lifted toward white (or ink toward p700),
+     noted beside each one. 60 % surfaces (p950/p900), 30 % structure and text, 10 % accent (p600 and its lifts),
+     gold only on contours. Contrast ratios are WCAG, on --bg. */
 
-  /* Surfaces and small-text greys from the approved hero mockup
-     (greys lifted just enough to pass WCAG AA on dark surfaces). */
-  --paper: #111114;
-  --strip: #0d0d10;
-  --rule: #1f1f24;
-  --ink-label: #80808a;
-  --ink-foot: #7a7a82;
+  /* Surfaces */
+  --bg: #11010c; /* p950: the page */
+  --strip: #16011a; /* p950 + p900, 50 %: bands between sections */
+  --paper: #1a0129; /* p900: cards and panels */
+  --grid: #f1ebf508;
+
+  /* Text */
+  --ink: #f1ebf5; /* p600 + white, 92 % white: 17.4:1 */
+  --ink-2: #ab92ba; /* ink + p700, 62 %: body copy, 7.3:1 */
+  --ink-3: #9676a8; /* ink + p700, 50 %: muted text, 5.3:1 (5.1 on --paper) */
+  --ink-label: #9f82b0; /* ink + p700, 55 %: mono labels, 6.1:1 (5.8 on --paper) */
+  --ink-foot: #9676a8;
+
+  /* Structure */
+  --rule: #3a025b; /* p700: hairline dividers */
+  /* Card and field borders: p600's hue with most of its colour drawn out (2.0:1), so a border reads as structure and
+     never as the accent it would equal at full p600. */
+  --line: #4d3a5c;
+
+  /* Accent, in three strengths: --acc fills (with --on-acc text on it, 12.5:1), --acc-line strokes and the focus
+     ring (5.5:1), --acc-2 accent text and hovers on dark (9.5:1, 7.3 on --acc-tint). */
+  --acc: #520380; /* p600 */
+  --on-acc: #ffffff;
+  --acc-line: #a074b9; /* p600 + white, 55 % white */
+  --acc-2: #c2a7d3; /* p600 + white, 65 % white */
+  /* p600's hue at full saturation, lifted to the 3:1 large text needs (3.1:1): draws the outlined words (drops
+     counter, CONTACTO, END.). */
+  --acc-vivid: #8c06db;
+  /* The hero name takes the fill of the hero's main button (--acc-vivid): 3.1:1 on --bg, the 3:1 large text needs. */
+  --acc-name: var(--acc-vivid);
+  --acc-tint: #3a025b; /* p700: the surface a card takes under the pointer */
+  --acc-glow: #a074b966;
+
+  /* Contours: the reference's rose gold, kept for the 404's outlined code (8.6:1). */
+  --contour: #c9a08a;
+  --contour-glow: #c9a08a59;
+
+  /* State: outside the palette on purpose, so a status never reads as decoration. */
+  --ok: #6fe3a0;
+  --warn: #e8c547;
+  --err: #ff7a6b;
+
   --focus-ring: 2px solid var(--acc-line);
 
   --font-anton: "Anton";

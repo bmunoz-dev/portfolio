@@ -3,7 +3,7 @@
 import { useEffect, useRef } from "react";
 import { useMotion } from "../MotionProvider";
 import { createStarRenderer } from "./starRender";
-import { MENU_OPEN_ATTR, type StarFrameKind } from "./stars";
+import { dollyProgress, MENU_OPEN_ATTR, type StarFrameKind } from "./stars";
 import type { StarWorkerMessage } from "./stars.worker";
 
 /** Backing-store pixels per CSS pixel, at most. */
@@ -14,13 +14,15 @@ const MAX_SCALE = 1.25;
  * study. It keeps its shape; a slow noise flow only lets it breathe while the view sways. About 30 fps, stopped off
  * screen, in a hidden tab and (for the hero) while the menu covers it; with reduced motion it draws one still frame.
  * The menu poster mounts a second one with frame="menu" (a larger cloud centred in its box).
+ * As the hero scrolls away, its camera flies into the cloud (dollyProgress): the glow grows to fill the frame and the
+ * nearest particles stream past the edges. Not with reduced motion, and never in the menu's field.
  *
  * Frames are drawn in a worker on an OffscreenCanvas where the browser allows it, so the main thread stays free
  * for scrolling; otherwise the same renderer runs here.
  */
 export function StarField({ className, frame = "hero" }: { className?: string; frame?: StarFrameKind }) {
   const ref = useRef<HTMLSpanElement>(null);
-  const { reduced } = useMotion();
+  const { reduced, wide } = useMotion();
 
   useEffect(() => {
     const host = ref.current;
@@ -57,6 +59,7 @@ export function StarField({ className, frame = "hero" }: { className?: string; f
     let setRun: (run: boolean) => void;
     let setSize: () => void;
     let stop: () => void;
+    let setDolly: (dolly: number) => void;
 
     const canWork =
       typeof Worker !== "undefined" && typeof OffscreenCanvas !== "undefined" && "transferControlToOffscreen" in cv;
@@ -79,6 +82,7 @@ export function StarField({ className, frame = "hero" }: { className?: string; f
       post({ type: "init", canvas: offscreen, frame, ...pixels(), run: shouldRun() }, [offscreen]);
       setRun = (run) => post({ type: "run", run });
       setSize = () => post({ type: "size", ...pixels() });
+      setDolly = (dolly) => post({ type: "dolly", dolly });
       stop = () => w.terminate();
     } else {
       const ctx = cv.getContext("2d");
@@ -89,9 +93,14 @@ export function StarField({ className, frame = "hero" }: { className?: string; f
       let last = 0;
       let raf = 0;
       let running = false;
-      const draw = () => ctx.putImageData(renderer.render(clock, small), 0, 0);
+      let dolly = 0;
+      let dollyDirty = false;
+      const draw = () => {
+        ctx.putImageData(renderer.render(clock, small, dolly), 0, 0);
+        dollyDirty = false;
+      };
       const loop = (now: number) => {
-        if (now - last > 33) {
+        if (dollyDirty || now - last > 33) {
           clock += last ? Math.min(0.05, (now - last) / 1000) : 0;
           draw();
           last = now;
@@ -115,6 +124,11 @@ export function StarField({ className, frame = "hero" }: { className?: string; f
         renderer.resize(p.width, p.height);
         draw();
       };
+      setDolly = (d) => {
+        dolly = d;
+        dollyDirty = true;
+        if (!running) draw();
+      };
       stop = () => cancelAnimationFrame(raf);
       setSize();
       ready();
@@ -127,7 +141,9 @@ export function StarField({ className, frame = "hero" }: { className?: string; f
       onScreen = e.isIntersecting;
       update();
     });
-    io.observe(cv);
+    // The hero's field may be fixed to the viewport while it flies (below), where it always intersects: watch the hero.
+    const hero = frame === "hero" ? host.closest<HTMLElement>("[data-hero]") : null;
+    io.observe(hero ?? cv);
     document.addEventListener("visibilitychange", update);
     const menu = frame === "hero" ? new MutationObserver(update) : null;
     menu?.observe(document.documentElement, { attributes: true, attributeFilter: [MENU_OPEN_ATTR] });
@@ -142,7 +158,39 @@ export function StarField({ className, frame = "hero" }: { className?: string; f
     });
     ro.observe(cv);
 
+    // ---- the flight into the cloud, while the hero scrolls away ----
+    // Wide screens only: the field is fixed to the viewport (`data-flying`; the hero's clip-path still cuts it at the
+    // hero's bottom edge), so the cloud stays in view while the hero's text scrolls away and the camera flies into
+    // it. On a phone the viewport's height changes with the address bar while scrolling, which would resize the
+    // canvas mid-flight, so the field there scrolls with the hero as before. One measure per animation frame at most;
+    // the drawing side redraws only when the rounded value changes.
+    let flightRaf = 0;
+    let lastDolly = -1;
+    const fly = () => {
+      flightRaf = 0;
+      if (!hero) return;
+      const box = hero.getBoundingClientRect();
+      const d = Math.round(dollyProgress(-box.top, box.height) * 1000) / 1000;
+      if (d === lastDolly) return;
+      lastDolly = d;
+      setDolly(d);
+    };
+    const onScroll = () => {
+      if (!flightRaf) flightRaf = requestAnimationFrame(fly);
+    };
+    const flies = !!hero && !reduced && wide;
+    if (flies) {
+      host.setAttribute("data-flying", "");
+      fly();
+      addEventListener("scroll", onScroll, { passive: true });
+    }
+
     return () => {
+      cancelAnimationFrame(flightRaf);
+      if (flies) {
+        removeEventListener("scroll", onScroll);
+        host.removeAttribute("data-flying");
+      }
       io.disconnect();
       ro.disconnect();
       menu?.disconnect();
@@ -151,7 +199,7 @@ export function StarField({ className, frame = "hero" }: { className?: string; f
       cv.remove();
       host.removeAttribute("data-ready");
     };
-  }, [reduced, frame]);
+  }, [reduced, wide, frame]);
 
   return <span ref={ref} className={className} aria-hidden="true" data-stars-host />;
 }

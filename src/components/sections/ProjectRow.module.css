@@ -135,7 +135,7 @@
 
 .bars i[data-zero] {
   height: 2px;
-  background: #ffffff14;
+  background: var(--rule);
 }
 
 .row[data-open] .bars i:not([data-zero]) {

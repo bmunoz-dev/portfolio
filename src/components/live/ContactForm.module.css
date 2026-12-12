@@ -1,13 +1,17 @@
 /*
- * The contact form as the "Sello": a flat cobalt block stamped over the CONTACT word (see Contact.module.css).
+ * The contact form as the "Sello": a flat orchid block (--acc) stamped over the CONTACT word (see Contact.module.css).
  * A mono head names the endpoint and the live API state; each field is a mono label over a 2px line; the send
- * button is a white block. When the message lands, the receipt prints inside the same block. With the API down,
- * the block loses its cobalt. White on --acc is 8.4:1; the #d4dafb labels hold AA on it too.
+ * button is a block of --on. When the message lands, the receipt prints inside the same block. With the API down,
+ * the block loses its colour. --on is the text on the block (white, 12.5:1), --off the colour opposite it (the
+ * send button's text); the lavender labels hold AA on the block too (7.8:1).
  */
 .form {
-  --on: #ffffff;
-  --on-2: #d4dafb;
+  --on: var(--on-acc);
+  --off: var(--bg);
+  --on-2: #d9c4f0;
   --line-on: #ffffff73;
+  /* Errors on the block: a pale rose, 7.4:1 on --acc. */
+  --err-on: #ffb4b4;
   display: flex;
   flex-direction: column;
   height: 100%;
@@ -15,7 +19,8 @@
   background: var(--acc);
   color: var(--on);
   font-family: var(--font-mono);
-  transition: background 0.3s, border-color 0.3s;
+  /* No fade between states: the texts switch colour at once, so a fading background would leave a frame of pale
+     text on the purple block (under 4.5:1) as the form turns unavailable. */
 }
 
 /* ---------- Head: endpoint and live API state ---------- */
@@ -25,7 +30,7 @@
   gap: 0.75rem;
   margin: 0;
   padding: 0.625rem 1rem;
-  border-bottom: 2px solid var(--acc-line);
+  border-bottom: 2px solid var(--line-on);
   font-size: 0.6875rem;
   letter-spacing: 0.12em;
   text-transform: uppercase;
@@ -43,20 +48,20 @@
   width: 0.5rem;
   height: 0.5rem;
   border-radius: 50%;
-  background: #6e6e76;
-  box-shadow: 0 0 0 2px #0a0a0c55;
+  background: var(--ink-3);
+  box-shadow: 0 0 0 2px #11010c55;
 }
 
 .api[data-api-state="online"]::before {
-  background: #3ad07a;
+  background: var(--ok);
 }
 
 .api[data-api-state="degraded"]::before {
-  background: #e0a030;
+  background: var(--warn);
 }
 
 .api[data-api-state="offline"]::before {
-  background: #ff5a5a;
+  background: var(--err);
 }
 
 /* ---------- Fields ---------- */
@@ -114,14 +119,14 @@
   box-shadow: 0 2px 0 var(--on);
 }
 
-/* The site's cobalt ring would vanish on the cobalt block: a white one marks the field with focus. */
+/* The site's accent ring would vanish on the accent block: one in --on marks the field with focus. */
 .input:focus-visible {
   outline: 2px solid var(--on);
   outline-offset: 3px;
 }
 
 .input[aria-invalid="true"] {
-  border-bottom-color: #ffd0d0;
+  border-bottom-color: var(--err-on);
 }
 
 .input:disabled {
@@ -141,7 +146,7 @@ textarea.input {
 
 .err::before {
   content: "× ";
-  color: #ffb4b4;
+  color: var(--err-on);
 }
 
 .hp {
@@ -170,7 +175,7 @@ textarea.input {
   padding: 0 1.375rem;
   border: 2px solid var(--on);
   background: var(--on);
-  color: var(--bg);
+  color: var(--off);
   font: inherit;
   font-size: 0.8125rem;
   letter-spacing: 0.1em;
@@ -184,8 +189,8 @@ textarea.input {
 }
 
 .send:hover:not(:disabled) {
-  background: var(--bg);
-  border-color: var(--bg);
+  background: var(--off);
+  border-color: var(--off);
   color: var(--on);
   transform: translateY(-2px);
 }
@@ -198,11 +203,11 @@ textarea.input {
   transform: translateY(1px);
 }
 
-/* The site's cobalt ring vanishes on cobalt: ink here. */
+/* The site's accent ring vanishes on the accent block: --on here. */
 .send:focus-visible,
 .again:focus-visible,
 .mail:focus-visible {
-  outline: 2px solid var(--ink);
+  outline: 2px solid var(--on);
   outline-offset: 3px;
 }
 
@@ -236,16 +241,18 @@ textarea.input {
 
 .mail {
   justify-self: start;
-  color: var(--acc-2);
+  color: var(--on);
   font-size: 0.8125rem;
   text-decoration: underline;
   text-underline-offset: 4px;
 }
 
-/* ---------- API down: the block loses its cobalt and points to email ---------- */
+/* ---------- API down: the block loses its colour and points to email ---------- */
 .form[data-state="unavailable"] {
+  --on: var(--ink);
   --on-2: var(--ink-label);
   --line-on: var(--line);
+  --err-on: var(--err);
   background: var(--paper);
   border-color: var(--line);
   color: var(--ink-2);
@@ -257,6 +264,15 @@ textarea.input {
 
 .form[data-state="unavailable"] .input {
   color: var(--ink-2);
+}
+
+.form[data-state="unavailable"] .mail {
+  color: var(--acc-2);
+}
+
+/* Off the purple block the site's own accent ring shows again, like every other link on the page. */
+.form[data-state="unavailable"] .mail:focus-visible {
+  outline: var(--focus-ring);
 }
 
 .form[data-state="unavailable"] .input::placeholder {
@@ -413,7 +429,6 @@ textarea.input {
     animation: none;
   }
 
-  .form,
   .send,
   .arrow,
   .input,

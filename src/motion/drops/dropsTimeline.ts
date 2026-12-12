@@ -2,7 +2,8 @@ import { gsap } from "@/motion/gsap";
 
 /*
  * Story-stack choreography for the pinned drops (`full` motion mode). Targets the DOM DropsStack renders:
- * [data-drop] cards stacked in one grid cell, and one [data-progress] bar (with a [data-progress-fill]) per card.
+ * [data-drop] cards stacked in one grid cell, one [data-progress] bar (with a [data-progress-fill]) per card, and one
+ * [data-drop-info] panel per card in the left column.
  *
  * One timeline, one unit per card, scrubbed by the pin. Unit i is card i's "story":
  *   bar i fills linearly across the whole unit;
@@ -11,7 +12,8 @@ import { gsap } from "@/motion/gsap";
  *   each lifted so its top edge peeks out above the card in front of it.
  * Only transform and opacity are animated, so the compositor moves the cards without repainting them: a covered card
  * is dimmed by a black shade laid over it ([data-drop-shade], added here) at 40% opacity, which looks the same as
- * brightness(0.6). The bars are painted from the playhead (data-progress + scaleX).
+ * brightness(0.6). The bars are painted from the playhead (data-progress + scaleX). The info panel of the card on top
+ * is marked data-active, and Drops.module.css crossfades the panels in a fixed time.
  */
 
 /** How a card looks once it's covered (depth 1); deeper cards repeat the step. */
@@ -47,10 +49,12 @@ export function clearDropsState(root: HTMLElement): void {
     c.style.removeProperty("--open");
     c.querySelector(`:scope > [${SHADE}]`)?.remove();
   }
+  for (const el of root.querySelectorAll<HTMLElement>("[data-drop-info]")) el.removeAttribute("data-active");
 }
 
 export function buildDropsTimeline(root: HTMLElement, onActive?: (index: number) => void): gsap.core.Timeline {
   const cards = [...root.querySelectorAll<HTMLElement>("[data-drop]")];
+  const infos = [...root.querySelectorAll<HTMLElement>("[data-drop-info]")];
   const bars = [...root.querySelectorAll<HTMLElement>("[data-progress]")].map((bar) => ({
     bar,
     fill: bar.querySelector<HTMLElement>("[data-progress-fill]"),
@@ -78,6 +82,8 @@ export function buildDropsTimeline(root: HTMLElement, onActive?: (index: number)
       active = a;
       // Every card under the one on top is drawn in outline.
       cards.forEach((c, i) => c.toggleAttribute("data-covered", i < a));
+      // The left column shows the info of the card on top.
+      infos.forEach((el, i) => el.toggleAttribute("data-active", i === a));
       onActive?.(a);
     }
   };

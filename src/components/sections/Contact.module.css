@@ -1,43 +1,12 @@
 /*
  * 04 CONTACT as the "Sello". The word (ContactWord) runs edge to edge; below it the channels card (left) and the
- * form slot (right), which on desktop rises over the word's lower part. A strip of real data closes the section.
+ * form slot (right), which on desktop rises over the word's lower part.
  * Below 1024px the order is word, intro, form, card, and the section grows with what it holds.
  */
 .contact {
   position: relative;
   isolation: isolate;
   overflow: hidden;
-}
-
-/* The hero's three cobalt hairlines, behind the section. */
-.axis {
-  display: none;
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  z-index: -1;
-  width: 1px;
-  background: var(--acc);
-  opacity: 0.5;
-  pointer-events: none;
-}
-
-.axisL {
-  left: var(--gutter);
-}
-
-.axisM {
-  left: 50%;
-}
-
-.axisR {
-  right: var(--gutter);
-}
-
-@media (min-width: 768px) {
-  .axis {
-    display: block;
-  }
 }
 
 .body {
@@ -114,7 +83,7 @@
 
 .link:hover,
 .link:focus-visible {
-  background: #151c3f;
+  background: var(--acc-tint);
   box-shadow: inset 0 0 0 2px var(--acc-line);
 }
 
@@ -209,26 +178,6 @@
   outline-offset: 3px;
 }
 
-/* ---------- Strip: real, live data only ---------- */
-.strip {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  gap: 0.5rem 1.5rem;
-  margin: 0;
-  padding-top: 0.875rem;
-  border-top: 1px solid var(--rule);
-  font-family: var(--font-mono);
-  font-size: 0.6875rem;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--ink-label);
-}
-
-.strip time {
-  color: var(--ink);
-}
-
 /* Phones: one channel per row. */
 @media (max-width: 519px) {
   .card {
@@ -258,7 +207,9 @@
     scroll-margin-top: 0;
   }
 
+  /* The body takes the height the word leaves, so the card and the form reach the foot of the screen. */
   .body {
+    flex: 1;
     grid-template-columns: repeat(12, minmax(0, 1fr));
     gap: 0 2rem;
     margin: 0 0 1.25rem;
@@ -288,11 +239,6 @@
     grid-column: 6 / -1;
     margin-top: calc(var(--fs, 18vw) * -0.3);
   }
-
-  .strip {
-    margin-top: auto;
-    font-size: calc(11 * var(--su));
-  }
 }
 
 /* Short desktops (a 1366×768 or 1280×800 laptop leaves 640–720px under the browser's bars): less air above and
@@ -313,10 +259,6 @@
   .mailCell .link {
     padding-right: 7.5rem;
     padding-bottom: 1rem;
-  }
-
-  .strip {
-    padding-top: 0.625rem;
   }
 }
 
@@ -369,9 +311,9 @@
 }
 
 .letter {
+  /* A bare vivid purple outline, like the drops counter and the footer's END. */
   color: transparent;
-  /* Cobalt outline, the palette's stroke strength (--acc-line). */
-  -webkit-text-stroke: max(1.5px, calc(var(--fs, 18vw) * 0.007)) var(--acc-line);
+  -webkit-text-stroke: max(1.5px, calc(var(--fs, 18vw) * 0.007)) var(--acc-vivid);
 }
 
 /* ---------- The fill: the form's data-state lights the letters in order ---------- */

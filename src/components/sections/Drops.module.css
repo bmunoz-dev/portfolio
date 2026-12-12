@@ -4,6 +4,7 @@
  * the metric and link label at the foot. In the pinned stack the timeline opens the rows from wdth 50 through
  * --open and outlines the covered cards ([data-covered]); without the stack --open is unset, so rows sit fully open.
  */
+
 .drops {
   padding: 2.5rem 1rem 3rem;
   background: var(--strip);
@@ -54,7 +55,7 @@
 
 .tag {
   padding: 1px 6px;
-  color: #fff;
+  color: var(--on-acc);
   background: var(--acc);
   transition: background-color 0.2s;
 }
@@ -147,12 +148,12 @@
   -webkit-text-stroke: 1px var(--line);
 }
 
-/* The card on top turns night blue under the pointer or keyboard focus: a dark cobalt tint (about #151c3f) with a
-   cobalt border, so the colour stays in the edge and the small text instead of flooding the card. The name stays
-   --ink; the number and the metric take --acc-2 (6.6:1 on the tint). */
+/* The card on top takes the accent tint (--acc-tint) under the pointer or keyboard focus, with an accent border, so
+   the colour stays in the edge and the small text instead of flooding the card. The name stays --ink; the number
+   and the metric take --acc-2 (7.3:1 on the tint). */
 .card:not([data-covered]) .link:hover,
 .card:not([data-covered]) .link:focus-visible {
-  background: color-mix(in srgb, var(--acc) 24%, var(--paper));
+  background: var(--acc-tint);
 }
 
 .card:not([data-covered]):has(.link:hover),
@@ -168,7 +169,7 @@
   transform: translateX(0.375rem);
 }
 
-/* The site's cobalt ring, pushed clear of the card's own border (cobalt too while hovered or focused). */
+/* The site's accent ring, pushed clear of the card's own border (accent too while hovered or focused). */
 .link:focus-visible {
   outline-offset: 6px;
 }
@@ -176,13 +177,6 @@
 @media (min-width: 768px) {
   .drops {
     padding: 2.5rem var(--gutter) 3.5rem;
-    /* The hero's three cobalt hairlines, carried behind the section. */
-    background:
-      linear-gradient(var(--axis), var(--axis)) var(--gutter) 0 / 1px 100% no-repeat,
-      linear-gradient(var(--axis), var(--axis)) 50% 0 / 1px 100% no-repeat,
-      linear-gradient(var(--axis), var(--axis)) calc(100% - var(--gutter)) 0 / 1px 100% no-repeat,
-      var(--strip);
-    --axis: color-mix(in srgb, var(--acc) 55%, transparent);
   }
 
   .grid {
@@ -245,6 +239,52 @@
 
 .drops[data-stack] .card:first-child > [data-drop-shade] {
   box-shadow: 5px 5px 0 #000;
+}
+
+/* ---------- Info panels (left column of the pinned panel) ---------- */
+.info {
+  grid-area: 1 / 1;
+  display: grid;
+  align-content: end;
+  gap: calc(20 * var(--su));
+  opacity: 0;
+  transform: translateY(calc(12 * var(--su)));
+  transition:
+    opacity 0.5s ease,
+    transform 0.6s cubic-bezier(0.2, 0.7, 0, 1);
+}
+
+.info[data-active] {
+  opacity: 1;
+  transform: none;
+}
+
+.summary {
+  margin: 0;
+  padding-top: calc(20 * var(--su));
+  border-top: 1px solid var(--line);
+  font-size: calc(19 * var(--su));
+  line-height: 1.45;
+  color: var(--ink-2);
+}
+
+.stack {
+  display: flex;
+  flex-wrap: wrap;
+  gap: calc(8 * var(--su));
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-family: var(--font-mono);
+  font-size: calc(11 * var(--su));
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ink-label);
+}
+
+.stack li {
+  padding: calc(3 * var(--su)) calc(8 * var(--su));
+  border: 1px solid var(--line);
 }
 
 .drops[data-stack] .box {

@@ -145,5 +145,5 @@ test("the label keeps a ground of its own over the menu's white words", async ({
   const label = page.getByTestId("cursor").locator("span");
   await expect(label).toHaveText("OPEN");
   // Without a ground, the light label vanishes where it crosses a glyph ("OPEN" read as "EN").
-  expect(await label.evaluate((el) => getComputedStyle(el).backgroundColor)).toBe("rgb(10, 10, 12)");
+  expect(await label.evaluate((el) => getComputedStyle(el).backgroundColor)).toBe("rgb(17, 1, 12)");
 });

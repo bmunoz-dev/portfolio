@@ -54,3 +54,15 @@ export function starFrame(kind: StarFrameKind, cw: number, ch: number, small: bo
   if (kind === "menu") return { f: m * 2.6, ox: cw * 0.5, oy: ch * 0.5 };
   return { f: m * (small ? 0.72 : 1.15), ox: cw * 0.5, oy: ch * (small ? 0.36 : 0.42) };
 }
+
+/**
+ * How far the hero's camera has flown into the cloud (0..1) when `scrolled` pixels of the hero have gone past the
+ * top of the viewport: all the way in once 45 % of it has gone, eased in and out (smoothstep), so the flight starts
+ * and lands softly. It ends early on purpose: the name rises over the middle of the frame as the hero leaves, and the
+ * flight has to happen in the sky above it.
+ */
+export function dollyProgress(scrolled: number, heroHeight: number): number {
+  if (heroHeight <= 0) return 0;
+  const t = Math.min(1, Math.max(0, scrolled / (heroHeight * 0.45)));
+  return t * t * (3 - 2 * t);
+}

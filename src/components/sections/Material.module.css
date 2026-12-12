@@ -171,8 +171,8 @@ span.icon {
 }
 
 .markWork {
-  background: var(--acc);
-  box-shadow: 0 0 calc(10 * var(--su)) #2f54ff66;
+  background: var(--acc-vivid);
+  box-shadow: 0 0 calc(10 * var(--su)) var(--acc-glow);
 }
 
 .markProjects {

@@ -185,7 +185,7 @@ test("a 200 {} from /status reads BACKEND UNREACHABLE, not CHECKING forever", as
 
 // ---------- Contact · Sello: the word fills while the message goes out ----------
 const letters = (page: Page) => page.locator("[data-contact-word] [data-letter]");
-const INK = "rgb(237, 237, 240)";
+const INK = "rgb(241, 235, 245)";
 const EMPTY = "rgba(0, 0, 0, 0)";
 
 async function sendContact(page: Page, contactStatus: number) {

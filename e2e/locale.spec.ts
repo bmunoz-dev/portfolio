@@ -27,5 +27,5 @@ test("body uses the dark background token", async ({ page }) => {
   await page.goto("/en");
   await expect(page.locator("main")).toBeAttached();
   const bg = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
-  expect(bg).toBe("rgb(10, 10, 12)");
+  expect(bg).toBe("rgb(17, 1, 12)");
 });

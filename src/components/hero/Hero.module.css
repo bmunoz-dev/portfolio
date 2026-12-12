@@ -1,17 +1,16 @@
-/* The "Ola" hero (design/brutalismo/hero-ola.html). Dark cobalt on near-black, a particle field behind three
-   hairlines, the role line top left, one button on each edge and the name at the bottom. Small text is sized in
+/* The "Ola" hero (design/brutalismo/hero-ola.html). Purple on obsidian: a particle field, the role
+   line top left, one button on each edge and the name at the bottom. Small text is sized in
    --su from 768px up, so it follows the page's type scale (1.2× at 1920, see tokens.css). */
 
 .hero {
-  --acc: #1f3cc4;
-  --on-acc: #ffffff;
-  --hero-bg: #0a0a0b;
   position: relative;
   isolation: isolate;
   overflow: hidden;
+  /* Unlike overflow, a clip-path also cuts fixed descendants: the field while it flies. */
+  clip-path: inset(0);
   height: 100svh;
   min-height: 600px;
-  background: var(--hero-bg);
+  background: var(--bg);
 }
 
 .stars {
@@ -29,28 +28,10 @@
   opacity: 1;
 }
 
-/* Three structural hairlines, like a drawing's axes. */
-.axis {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  z-index: 0;
-  width: 1px;
-  background: var(--acc);
-  opacity: 0.55;
-  pointer-events: none;
-}
-
-.a1 {
-  left: var(--gutter);
-}
-
-.a2 {
-  left: 50%;
-}
-
-.a3 {
-  right: var(--gutter);
+/* While the camera flies into the cloud (StarField, wide screens), the field stays put in the viewport and the
+   hero's clip-path cuts it at the hero's bottom edge: the text scrolls away over a still frame and Drops covers it. */
+.stars[data-flying] {
+  position: fixed;
 }
 
 .inner {
@@ -115,10 +96,11 @@
   transform: translateY(1px);
 }
 
+/* The main action is the one filled button (ink on the vivid purple, 5.7:1), so it outranks the CV's outline; on
+   hover it turns to ink like the CV button. */
 .primary {
-  color: var(--on-acc);
-  background: var(--acc);
-  border-color: var(--acc);
+  background: var(--acc-vivid);
+  border-color: var(--acc-vivid);
 }
 
 .primary:hover {
@@ -170,7 +152,7 @@
   width: 100%;
   height: var(--mh, min(36svh, (100vw - 2 * var(--gutter)) * 0.26));
   font-family: var(--font-anybody), "Arial Black", sans-serif;
-  color: var(--acc);
+  color: var(--acc-name);
   user-select: none;
   clip-path: inset(100% 0 0 0);
 }
@@ -219,10 +201,6 @@
 
   .mark {
     height: var(--mh, max(150px, 20svh));
-  }
-
-  .a2 {
-    display: none;
   }
 
   .inner {

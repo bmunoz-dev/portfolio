@@ -34,7 +34,7 @@
 
 .statement {
   background: var(--acc);
-  color: #fff;
+  color: var(--on-acc);
 }
 
 .lead {

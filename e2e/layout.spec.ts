@@ -60,9 +60,9 @@ test("the menu marks the section in view, and none over the hero", async ({ page
   const about = menuLinks(page).filter({ hasText: "About" });
   await expect(about).toHaveAttribute("aria-current", "location");
   await expect(menuPanel(page).locator("a[aria-current='location']")).toHaveCount(1);
-  expect(await about.evaluate((el) => getComputedStyle(el).color)).toBe("rgb(139, 157, 255)");
+  expect(await about.evaluate((el) => getComputedStyle(el).color)).toBe("rgb(194, 167, 211)");
   expect(await menuLinks(page).filter({ hasText: "Contact" }).evaluate((el) => getComputedStyle(el).color)).toBe(
-    "rgb(237, 237, 240)",
+    "rgb(241, 235, 245)",
   );
   await page.keyboard.press("Escape");
   await page.evaluate(() => window.scrollTo(0, 0));
@@ -92,7 +92,7 @@ test("keyboard focus on a menu word outlines the others", async ({ page }) => {
   // Opened with the mouse, the poster rests with every word solid, though the first link holds the focus.
   await page.mouse.move(0, page.viewportSize()!.height - 1);
   await page.waitForTimeout(300);
-  expect(await color(1)).toBe("rgb(237, 237, 240)");
+  expect(await color(1)).toBe("rgb(241, 235, 245)");
   await page.keyboard.press("Tab");
   await expect(menuLinks(page).nth(1)).toBeFocused();
   await expect.poll(() => color(0)).toBe("rgba(0, 0, 0, 0)");
@@ -133,7 +133,7 @@ for (const [width, height] of [
     const grounds = await menuPanel(page)
       .locator("nav li > span")
       .evaluateAll((els) => els.map((el) => getComputedStyle(el).backgroundColor));
-    for (const g of grounds) expect(g).toBe("rgb(10, 10, 12)");
+    for (const g of grounds) expect(g).toBe("rgb(17, 1, 12)");
   });
 }
 
@@ -249,7 +249,7 @@ test("the 404 is a two-column composition on wide screens", async ({ page }) => 
   expect(label.y).toBeGreaterThan(await controlsBottom(page));
   expect(card.x).toBeGreaterThan(label.x + 1920 * 0.3);
   expect(await page.locator("[data-error-code]").evaluate((el) => getComputedStyle(el).webkitTextStrokeColor)).toBe(
-    "rgb(47, 84, 255)",
+    "rgb(201, 160, 138)",
   );
 });
 

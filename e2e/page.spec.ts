@@ -113,6 +113,13 @@ test("footer links to the API docs", async ({ page }) => {
 
 test("no serious accessibility violations", async ({ page }) => {
   await page.goto("/en");
+  // The hero's role line and buttons fade in on load: let the entrance finish, or axe reads their colour half way.
+  await page.waitForFunction(() =>
+    document
+      .querySelector("[data-hero]")!
+      .getAnimations({ subtree: true })
+      .every((a) => a.playState !== "running"),
+  );
   const r = await new AxeBuilder({ page }).analyze();
   expect(r.violations.filter((v) => ["serious", "critical"].includes(v.impact!))).toEqual([]);
 });
@@ -120,7 +127,7 @@ test("no serious accessibility violations", async ({ page }) => {
 test("keyboard reaches the menu, CV and contact links with visible focus", async ({ page }) => {
   await page.goto("/en");
   await page.keyboard.press("Tab");
-  await expect(page.locator(":focus")).toHaveCSS("outline-color", "rgb(47, 84, 255)");
+  await expect(page.locator(":focus")).toHaveCSS("outline-color", "rgb(160, 116, 185)");
 
   const reached = new Set<string>();
   for (let i = 0; i < 40; i++) {
@@ -135,7 +142,7 @@ test("keyboard reaches the menu, CV and contact links with visible focus", async
       };
     });
     if (info) {
-      expect(info.outline).toBe("rgb(47, 84, 255)");
+      expect(info.outline).toBe("rgb(160, 116, 185)");
       if (info.inNav) reached.add("nav");
       if (info.cursor === "cv") reached.add("cv");
       if (info.inContact) reached.add("contact");
@@ -144,6 +151,18 @@ test("keyboard reaches the menu, CV and contact links with visible focus", async
     await page.keyboard.press("Tab");
   }
   expect([...reached].sort()).toEqual(["contact", "cv", "nav"]);
+});
+
+test("keyboard focus on a hero button survives the drops being pinned", async ({ page }) => {
+  await page.goto("/en");
+  // Tab straight to the CV button (no waiting for hydration): the drops pin is set up while it holds focus.
+  for (let i = 0; i < 20; i++) {
+    await page.keyboard.press("Tab");
+    if (await page.evaluate(() => (document.activeElement as HTMLElement | null)?.dataset.cursor === "cv")) break;
+  }
+  await expect(page.locator(".pin-spacer:has([data-hero])")).toHaveCount(0);
+  await expect(page.locator(".pin-spacer:has([data-drops])")).toHaveCount(1);
+  expect(await page.evaluate(() => (document.activeElement as HTMLElement | null)?.dataset.cursor)).toBe("cv");
 });
 
 test("keyboard focus on the first drop survives the switch to the story stack", async ({ page }) => {
@@ -168,7 +187,7 @@ test("keyboard focus on the first drop survives the switch to the story stack", 
       outline: first ? getComputedStyle(first).outlineColor : "",
     };
   });
-  expect(state).toEqual({ kept: true, focused: true, outline: "rgb(47, 84, 255)" });
+  expect(state).toEqual({ kept: true, focused: true, outline: "rgb(160, 116, 185)" });
 });
 
 test("@mobile: no horizontal overflow and all sections visible", async ({ page }) => {
@@ -426,7 +445,7 @@ test("the word follows a height-only resize of the window", async ({ page }) => 
     .toBeLessThanOrEqual(600 * 0.39 + 1);
 });
 
-test("a contact field on the cobalt block shows a white ring while it has focus", async ({ page }) => {
+test("a contact field on the accent block shows a white ring while it has focus", async ({ page }) => {
   await mockStatus(page, "online");
   await page.goto("/es");
   const name = page.locator("#contact-form-slot input[autocomplete=name]");

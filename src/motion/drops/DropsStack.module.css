@@ -9,8 +9,8 @@
 }
 
 /*
- * Stacked (full motion) mode only. Two columns that fill the pinned viewport:
- * left, the section heading on top and the "01 / 03" counter at the bottom;
+ * Pinned (full motion) mode only. Two columns that fill the pinned viewport:
+ * left, the section heading on top, the active drop's info panel and the "01 / 03" counter at the bottom;
  * right, the progress bars and the card stack, aligned with the heading's top.
  */
 [data-stack] .layout {
@@ -25,6 +25,14 @@
   display: flex;
   flex-direction: column;
   justify-content: space-between;
+  gap: calc(40 * var(--su));
+  min-height: 0;
+}
+
+/* The info panels share one cell between the heading and the counter, so they swap in place. */
+.info {
+  display: grid;
+  flex: 1;
   min-height: 0;
 }
 
@@ -49,18 +57,18 @@
   line-height: 0.85;
 }
 
-/* Same treatment as the footer's END.: cobalt outline, glow on the stroke (never text-shadow). */
+/* The counter as a bare vivid purple outline, no fill and no glow. The total takes the same purple, solid
+   (3.1:1, large text). */
 .current {
   font-size: calc(200 * var(--su));
   color: transparent;
-  -webkit-text-stroke: 1.5px var(--acc-line);
-  filter: drop-shadow(0 0 10px #2f54ff66);
+  -webkit-text-stroke: 1.5px var(--acc-vivid);
   font-variant-numeric: tabular-nums;
 }
 
 .total {
   font-size: calc(56 * var(--su));
-  color: var(--ink-3);
+  color: var(--acc-vivid);
 }
 
 .kind {
@@ -90,13 +98,14 @@
   flex: 1;
   height: 2px;
   overflow: hidden;
-  background: var(--line);
+  /* Track and fill must differ: the track takes p700, the fill the vivid purple of the outlined words. */
+  background: var(--rule);
 }
 
 .fill {
   display: block;
   height: 100%;
-  background: var(--acc);
+  background: var(--acc-vivid);
   transform: scaleX(0);
   transform-origin: 0 50%;
 }

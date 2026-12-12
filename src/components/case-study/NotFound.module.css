@@ -19,15 +19,16 @@
   color: var(--ink-2);
 }
 
-/* Same treatment as the footer's END.: cobalt outline, glow on the stroke (a drop-shadow filter, never text-shadow). */
+/* The palette's rose-gold contour, glow on the stroke (a drop-shadow filter, never text-shadow). The 404 is the one
+   place the gold shows; the footer's END. stays a bare vivid purple outline. */
 .code {
   margin: 0;
   font-family: var(--font-display);
   font-size: clamp(7.5rem, 30vw, 17.5rem);
   line-height: 0.9;
   color: transparent;
-  -webkit-text-stroke: 1.5px var(--acc-line);
-  filter: drop-shadow(0 0 10px #2f54ff66);
+  -webkit-text-stroke: 1.5px var(--contour);
+  filter: drop-shadow(0 0 10px var(--contour-glow));
 }
 
 .title {

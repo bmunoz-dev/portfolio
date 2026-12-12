@@ -3,13 +3,14 @@ import { afterEach, describe, expect, it } from "vitest";
 import { gsap } from "@/motion/gsap";
 import { activeCard, barProgress, buildDropsTimeline, clearDropsState, COVERED } from "./dropsTimeline";
 
-// Mirrors the DOM DropsStack renders in full mode: bars above the card stack (Drops.tsx / DropCard.tsx).
+// Mirrors the DOM DropsStack renders in full mode: info panels on the left, bars above the card stack on the right.
 function dropsFixture(n = 3): HTMLElement {
   const root = document.createElement("section");
   root.setAttribute("data-drops", "");
+  const infos = Array.from({ length: n }, (_, i) => `<div data-drop-info>SUMMARY 0${i + 1}</div>`).join("");
   const bars = Array.from({ length: n }, () => '<span data-progress="0"><span data-progress-fill></span></span>').join("");
   const cards = Array.from({ length: n }, (_, i) => `<article data-drop>DROP 0${i + 1}</article>`).join("");
-  root.innerHTML = `<h2>01 DROPS</h2><div aria-hidden="true">${bars}</div><div>${cards}</div>`;
+  root.innerHTML = `<h2>01 DROPS</h2><div>${infos}</div><div aria-hidden="true">${bars}</div><div>${cards}</div>`;
   document.body.appendChild(root);
   return root;
 }
@@ -186,5 +187,21 @@ describe("buildDropsTimeline", () => {
     }
     clearDropsState(root);
     expect(root.querySelectorAll("[data-drop-shade]")).toHaveLength(0);
+  });
+
+  const activeInfo = (root: HTMLElement) => [...root.querySelectorAll("[data-drop-info]")].map((el) => el.hasAttribute("data-active"));
+
+  it("shows the info of the card on top, and clears it once reverted", () => {
+    const root = dropsFixture();
+    const tl = build(root);
+    expect(activeInfo(root)).toEqual([true, false, false]);
+    tl.time(1.5);
+    expect(activeInfo(root)).toEqual([false, true, false]);
+    tl.progress(1);
+    expect(activeInfo(root)).toEqual([false, false, true]);
+    ctx!.revert();
+    ctx = undefined;
+    clearDropsState(root);
+    expect(activeInfo(root)).toEqual([false, false, false]);
   });
 });

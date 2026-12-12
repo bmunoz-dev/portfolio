@@ -8,7 +8,7 @@ type Props = { title: string; rows: string[]; className?: string; rowsClassName?
 /**
  * A drop's name as a "Carta": the rows share one font size and each stretches on the wdth axis to fill its box.
  * Measured on the client once the font is in and again on every resize; it writes `--fs` on the heading and
- * `--wd` on each row (the stack's timeline opens the rows towards it through `--open`, see dropsTimeline).
+ * `--wd` on each row (in the pinned panel the active card's rows open towards it through `--open`, see Drops.module.css).
  * Screen readers get the title once, from the hidden copy; the rows are presentational.
  */
 export function DropTitle({ title, rows, className, rowsClassName }: Props) {

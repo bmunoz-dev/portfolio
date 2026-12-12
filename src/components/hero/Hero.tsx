@@ -7,7 +7,7 @@ import { HeroName } from "./HeroName";
 type Props = { profile: Profile; dict: Dictionary };
 
 /**
- * The hero (design/brutalismo/hero-ola.html): a field of particles behind three hairlines, the role line top left,
+ * The hero (design/brutalismo/hero-ola.html): a field of particles, the role line top left,
  * one button on each edge and the name across the full width at the bottom. The name's letters stretch to a soft
  * boundary between its two rows, which rises under the pointer only while it hovers.
  */
@@ -16,9 +16,6 @@ export function Hero({ profile, dict }: Props) {
   return (
     <section className={s.hero} aria-labelledby="hero-title" data-hero>
       <StarField className={s.stars} />
-      <span className={`${s.axis} ${s.a1}`} aria-hidden="true" />
-      <span className={`${s.axis} ${s.a2}`} aria-hidden="true" />
-      <span className={`${s.axis} ${s.a3}`} aria-hidden="true" />
       <div className={s.inner}>
         <p className={`${s.tag} ${s.fade}`} data-hero-tag>
           {t.tag.role} · {t.tag.place} · <b>{t.tag.available}</b> {t.tag.mode}

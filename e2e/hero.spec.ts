@@ -156,3 +156,62 @@ test("on phones the hero fits the width and the buttons share one row @mobile", 
   const mark = (await name(page).boundingBox())!;
   expect(mark.y + mark.height).toBeLessThanOrEqual(vh);
 });
+
+/** How many pixels of the field are well into the glow (red channel past 90). */
+const brightPixels = (page: Page) =>
+  stars(page).evaluate((c) => {
+    // The field draws in a worker (an OffscreenCanvas): copy what is on screen into a canvas we can read.
+    const canvas = c as HTMLCanvasElement;
+    const copy = document.createElement("canvas");
+    copy.width = canvas.width;
+    copy.height = canvas.height;
+    const g = copy.getContext("2d")!;
+    g.drawImage(canvas, 0, 0);
+    const d = g.getImageData(0, 0, copy.width, copy.height).data;
+    let n = 0;
+    for (let i = 0; i < d.length; i += 4) if (d[i] > 90) n++;
+    return n;
+  });
+
+/** Scrolls (natively) to `y` and lets Lenis settle. */
+async function scrollTo(page: Page, y: number) {
+  await page.evaluate((top) => window.scrollTo(0, top), y);
+  await page.waitForFunction((top) => Math.abs(window.scrollY - top) < 2, y);
+  await page.waitForTimeout(200);
+}
+
+test("scrolling flies the camera into the cloud, which stays in view while the hero's text scrolls away", async ({
+  page,
+}) => {
+  await page.goto("/en");
+  await expect.poll(() => litPixels(page), { timeout: 5000 }).toBeGreaterThan(500);
+  const host = page.locator("[data-hero] [data-stars-host]");
+  await expect(host).toHaveAttribute("data-flying", "");
+  const rest = await brightPixels(page);
+
+  // Three quarters of the way in (the flight ends once 45 % of the hero has gone): the glow has grown around us.
+  const vh = page.viewportSize()!.height;
+  await scrollTo(page, Math.round(vh * 0.3));
+  await expect.poll(() => brightPixels(page), { timeout: 3000 }).toBeGreaterThan(rest * 2);
+  // The field stays put in the viewport while the name has risen with the page.
+  expect((await stars(page).boundingBox())!.y).toBe(0);
+  expect((await name(page).boundingBox())!.y).toBeLessThan(vh * 0.62 - vh * 0.3 + 2);
+  // The hero still cuts it at its bottom edge, where the drops begin.
+  expect(await page.locator("[data-hero]").evaluate((el) => getComputedStyle(el).clipPath)).toBe("inset(0px)");
+
+  // Back at the top the cloud is where it started.
+  await scrollTo(page, 0);
+  await expect.poll(() => brightPixels(page), { timeout: 3000 }).toBeLessThan(rest * 1.5);
+});
+
+test("the field never flies under reduced motion @reduced", async ({ page }) => {
+  await page.goto("/en");
+  const host = page.locator("[data-hero] [data-stars-host]");
+  await expect(host).not.toHaveAttribute("data-flying");
+  expect(await host.evaluate((el) => getComputedStyle(el).position)).toBe("absolute");
+});
+
+test("on phones the field scrolls with the hero instead of flying @mobile", async ({ page }) => {
+  await page.goto("/en");
+  await expect(page.locator("[data-hero] [data-stars-host]")).not.toHaveAttribute("data-flying");
+});

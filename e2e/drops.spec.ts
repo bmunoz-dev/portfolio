@@ -37,7 +37,7 @@ test("desktop pins the drops once, with one decorative bar per card", async ({ p
   expect(await progress(page)).toEqual([0, 0, 0]);
 });
 
-test("cards stack like stories: each new card covers the previous one", async ({ page }) => {
+test("cards stack like stories: each new card covers the previous one, and its info shows on the left", async ({ page }) => {
   await page.goto("/en");
   await expect(dropsPin(page)).toHaveCount(1);
   await page.mouse.move(640, 300);
@@ -57,10 +57,13 @@ test("cards stack like stories: each new card covers the previous one", async ({
   expect(b1.y).toBeLessThan(b2.y); // the covered card peeks out above the top one
   // Dimmed by a black shade at 40% (looks like brightness(0.6), but only opacity moves).
   expect(Number(await c1.locator(":scope > [data-drop-shade]").evaluate((el) => getComputedStyle(el).opacity))).toBeCloseTo(0.4, 2);
-  // The section heading stays on screen for the whole pin.
+  // The left column shows the info of the card on top, in place of the first one's.
+  const infos = page.locator("[data-drop-info]");
+  await expect(infos.nth(1)).toHaveAttribute("data-active", "");
+  await expect.poll(() => infos.nth(1).evaluate((el) => Number(getComputedStyle(el).opacity))).toBe(1);
+  await expect.poll(() => infos.nth(0).evaluate((el) => Number(getComputedStyle(el).opacity))).toBe(0);
+  // The section heading stays on screen for the whole pin, and the counter follows the card on top.
   await expect(page.getByRole("heading", { level: 2, name: "01 DROPS" })).toBeInViewport({ ratio: 1 });
-
-  // The counter on the left follows the card on top.
   await expect(page.locator("[data-drops-current]")).toHaveText("02");
   await expect(page.locator("[data-drops-kind]")).toHaveText("SIDE PROJECT");
 
@@ -71,9 +74,24 @@ test("cards stack like stories: each new card covers the previous one", async ({
   expect(late[1]).toBe(1);
   expect(late[2]).toBeGreaterThan(0);
   await expect(page.locator("[data-drop]").nth(2)).toBeInViewport({ ratio: 1 });
+  await expect(infos.nth(2)).toHaveAttribute("data-active", "");
   await expect(page.getByRole("heading", { level: 2, name: "01 DROPS" })).toBeInViewport({ ratio: 1 });
   await expect(page.locator("[data-drops-current]")).toHaveText("03");
   await expect(page.locator("[data-drops-kind]")).toHaveText("CASE STUDY");
+});
+
+test("the hero is not pinned: it scrolls away before the drops pin", async ({ page }) => {
+  await page.goto("/en");
+  await expect(dropsPin(page)).toHaveCount(1);
+  await expect(page.locator(".pin-spacer:has([data-hero])")).toHaveCount(0);
+  const vh = page.viewportSize()!.height;
+  await page.evaluate((y) => window.scrollTo(0, y), Math.round(vh / 2));
+  await page.waitForTimeout(800);
+  // Half way the hero has moved up with the page, and the drops section starts right below it.
+  const heroBox = (await page.locator("[data-hero]").boundingBox())!;
+  expect(heroBox.y).toBeLessThan(-vh * 0.4);
+  const top = await page.locator("#work").evaluate((el) => el.getBoundingClientRect().top);
+  expect(Math.abs(top - (heroBox.y + heroBox.height))).toBeLessThan(2);
 });
 
 test("the pinned stack is a two-column composition: heading and counter left, cards right", async ({ page }) => {
@@ -258,7 +276,7 @@ for (const width of [375, 1000]) {
   });
 }
 
-test("the keyboard ring on a drop card stands clear of the card's cobalt border", async ({ page }) => {
+test("the keyboard ring on a drop card stands clear of the card's accent border", async ({ page }) => {
   await page.goto("/es");
   const link = page.locator("[data-drop] a").first();
   for (let i = 0; i < 40 && !(await link.evaluate((a) => a === document.activeElement)); i++) await page.keyboard.press("Tab");

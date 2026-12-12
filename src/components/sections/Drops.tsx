@@ -17,6 +17,19 @@ export function Drops({ drops, lang, viewLabel }: Props) {
       count={drops.length}
       labels={drops.map(dropLabel)}
       heading={<SectionHeader id="work-title" num="01" title="DROPS" />}
+      info={drops.map((d) => (
+        // The summary also opens the drop's own page; here it only travels with its card, so it is not read twice.
+        <div key={d.slug} className={s.info} data-drop-info aria-hidden="true">
+          <p className={s.summary}>{d.summary}</p>
+          {d.stack && d.stack.length > 0 && (
+            <ul className={s.stack}>
+              {d.stack.map((t) => (
+                <li key={t}>{t}</li>
+              ))}
+            </ul>
+          )}
+        </div>
+      ))}
     >
       <div className={s.grid}>
         {drops.map((d, i) => (

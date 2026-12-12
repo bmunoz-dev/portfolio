@@ -9,7 +9,7 @@
 }
 
 .dot[data-state="online"] {
-  background: var(--acc);
+  background: var(--acc-vivid);
   box-shadow: 0 0 8px var(--acc-line);
 }
 
@@ -18,8 +18,8 @@
 }
 
 .dot[data-state="offline"] {
-  background: #6e6e76;
-  border-color: #6e6e76;
+  background: var(--ink-3);
+  border-color: var(--ink-3);
   box-shadow: none;
 }
 

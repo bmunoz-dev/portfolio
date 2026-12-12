@@ -21,21 +21,21 @@ export async function shareImage(lang: Locale) {
           display: "flex",
           flexDirection: "column",
           justifyContent: "space-between",
-          background: "#0a0a0c",
+          background: "#11010c",
           padding: 72,
           fontFamily: "Anton",
         }}
       >
-        <div style={{ display: "flex", fontSize: 24, color: "#6e6e76", letterSpacing: 4 }}>
+        <div style={{ display: "flex", fontSize: 24, color: "#9676a8", letterSpacing: 4 }}>
           {spec.collection}
         </div>
         <div style={{ display: "flex", flexDirection: "column", fontSize: 180, lineHeight: 1, textTransform: "uppercase" }}>
-          <div style={{ color: "#ededf0" }}>BACK</div>
-          {/* satori has no text-stroke support, so the outlined END. of the site becomes solid accent here */}
-          <div style={{ color: "#2f54ff" }}>END.</div>
+          <div style={{ color: "#f1ebf5" }}>BACK</div>
+          {/* satori has no text-stroke support, so the site's outlined END. becomes solid --acc-vivid here */}
+          <div style={{ color: "#8c06db" }}>END.</div>
         </div>
-        <div style={{ display: "flex", justifyContent: "space-between", fontSize: 34, color: "#9a9aa0", letterSpacing: 3 }}>
-          <span style={{ color: "#ededf0" }}>{displayName.toUpperCase()}</span>
+        <div style={{ display: "flex", justifyContent: "space-between", fontSize: 34, color: "#ab92ba", letterSpacing: 3 }}>
+          <span style={{ color: "#f1ebf5" }}>{displayName.toUpperCase()}</span>
           <span>{spec.role}</span>
         </div>
       </div>

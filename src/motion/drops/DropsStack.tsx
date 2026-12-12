@@ -6,18 +6,26 @@ import { useMotion } from "../MotionProvider";
 import { scrollToY } from "../SmoothScroll";
 import st from "./DropsStack.module.css";
 
-type Props = ComponentProps<"section"> & { heading: ReactNode; count: number; labels: string[] };
+type Props = ComponentProps<"section"> & {
+  heading: ReactNode;
+  count: number;
+  labels: string[];
+  /** One [data-drop-info] panel per card for the left column, shown only in the pinned layout. */
+  info?: ReactNode;
+};
 
 const pad = (n: number) => String(n).padStart(2, "0");
 
 /**
- * The drops <section>, turned into a pinned story stack on the client in `full` motion mode:
- * the cards share one grid cell, a row of progress bars sits above them, and the scroll drives the timeline.
+ * The drops <section>, turned into a pinned story stack on the client in `full` motion mode: the cards share one
+ * grid cell on the right under a row of progress bars, and the scroll drives the timeline (each new card slides up
+ * over the previous one, see dropsTimeline). Each card's info panel shares one cell on the left and shows while its
+ * card is on top. The hero above is not pinned: it scrolls away before the section pins.
  * Any other mode (touch, narrow, reduced) keeps the server layout: the plain grid/list, no pin.
- * `data-stack` on the section switches the stacked layout in Drops.module.css: two columns, the heading and a
- * large "01 / 03" counter (with the kind of the card on top) on the left, the bars and cards on the right.
+ * `data-stack` on the section switches the pinned layout in Drops.module.css: two columns, the heading, the info
+ * panels and a large "01 / 03" counter (with the kind of the card on top) on the left, the bars and cards on the right.
  */
-export function DropsStack({ heading, count, labels, children, ...props }: Props) {
+export function DropsStack({ heading, count, labels, info, children, ...props }: Props) {
   const { full } = useMotion();
   const ref = useRef<HTMLElement>(null);
   const currentRef = useRef<HTMLSpanElement>(null);
@@ -36,8 +44,8 @@ export function DropsStack({ heading, count, labels, children, ...props }: Props
       if (disposed) return;
       // Pinning moves the section into its pin-spacer (on create, and out and back on every refresh, global or of
       // this trigger alone), and moving an element that holds focus blurs it to <body>: a keyboard user who tabbed
-      // into a card before the pin was set up would lose their place. Note the focused element before each move
-      // and put focus back after it.
+      // into a card before the pin was set up would lose their place. Note the focused element before each move and
+      // put focus back after it.
       let held: HTMLElement | null = null;
       let restoring = false;
       const holdFocus = () => {
@@ -139,6 +147,7 @@ export function DropsStack({ heading, count, labels, children, ...props }: Props
       <div className={st.layout}>
         <div className={st.aside}>
           {heading}
+          {full && info && <div className={st.info}>{info}</div>}
           {full && (
             <div className={st.counterBlock} data-drops-counter aria-hidden="true">
               <p className={st.counter}>
