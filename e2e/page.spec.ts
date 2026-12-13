@@ -210,7 +210,7 @@ test("material is two tapes of technologies, never how long", async ({ page }) =
   await page.setViewportSize({ width: 1920, height: 1080 });
   await page.goto("/en");
   await expect(page.locator("[data-material-tape]")).toHaveCount(2);
-  await expect(page.locator("[data-material-item]")).toHaveCount(12);
+  await expect(page.locator("[data-material-item]")).toHaveCount(11);
   const first = page.locator("[data-material-item]").first();
   await expect(first).toContainText("TypeScript");
   await expect(first.locator("[data-material-usage]")).toHaveCount(2);
