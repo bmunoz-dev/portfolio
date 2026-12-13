@@ -1,0 +1,16 @@
+/* The numbers of a work area, in the panel About's open row used to draw them in. */
+.stats {
+  margin-top: 2rem;
+  border: 1px solid var(--rule);
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+}
+
+@media (min-width: 1024px) {
+  .stats {
+    margin-top: calc(64 * var(--su));
+    font-size: calc(12 * var(--su));
+  }
+}

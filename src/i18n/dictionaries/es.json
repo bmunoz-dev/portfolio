@@ -199,6 +199,17 @@
       "demo": "DEMO"
     }
   },
+  "work": {
+    "back": "Sobre mí",
+    "details": "Detalles del trabajo",
+    "card": "TRABAJO",
+    "spec": {
+      "company": "EMPRESA",
+      "period": "PERIODO",
+      "repos": "REPOS",
+      "prs": "PRS"
+    }
+  },
   "meta": {
     "title": "B. Muñoz · Desarrollador Backend",
     "description": "Portafolio de desarrollador backend: APIs, datos y arquitectura pensadas para escalar. Trabajo seleccionado, stack y estado de sistemas en vivo."

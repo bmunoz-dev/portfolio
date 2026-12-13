@@ -8,7 +8,7 @@ type Props = { lang: Locale; pathname: string; label: string };
 /** On a case study, the other locale's link keeps the slug; anywhere else it goes to that locale's home. */
 function hrefFor(target: Locale, pathname: string | null): string {
   const [, , section, slug, ...rest] = (pathname ?? "").split("/");
-  return section === "drops" && slug && rest.length === 0 ? `/${target}/drops/${slug}` : `/${target}`;
+  return (section === "drops" || section === "work") && slug && rest.length === 0 ? `/${target}/${section}/${slug}` : `/${target}`;
 }
 
 export function LangSwitch({ lang, pathname, label }: Props) {

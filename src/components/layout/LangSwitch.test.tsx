@@ -26,6 +26,12 @@ describe("LangSwitch", () => {
     expect(href("EN")).toBe("/en/drops/fixture-drop");
   });
 
+  it("keeps the work area when switching", () => {
+    pathname = "/en/work/erp";
+    render(<LangSwitch pathname={pathname} lang="en" label="Language" />);
+    expect(href("ES")).toBe("/es/work/erp");
+  });
+
   it("goes to the other locale's home from any other page", () => {
     pathname = "/es/nope";
     render(<LangSwitch pathname={pathname} lang="es" label="Idioma" />);

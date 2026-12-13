@@ -1,0 +1,24 @@
+---
+import { WorkPage } from "@/components/case-study/WorkPage";
+import { getWork } from "@/content/work";
+import { locales } from "@/i18n/config";
+import { frameProps } from "@/layouts/frame-props";
+import SiteLayout from "@/layouts/SiteLayout.astro";
+import { siteName } from "@/lib/site";
+
+export function getStaticPaths() {
+  return locales.flatMap((lang) =>
+    getWork(lang).groups.map((group, index) => ({ params: { lang, id: group.id }, props: { number: index + 1 } })),
+  );
+}
+
+const { lang, id } = Astro.params;
+const { number } = Astro.props;
+const work = getWork(lang);
+const group = work.groups.find((g) => g.id === id)!;
+const frame = frameProps(lang, Astro.url.pathname);
+---
+<SiteLayout lang={lang} title={`${group.name} · ${siteName}`} description={group.description}
+  canonical={`/${lang}/work/${id}`} alternates={{ es: `/es/work/${id}`, en: `/en/work/${id}` }} article>
+  <WorkPage {...frame} work={work} group={group} {number} client:load />
+</SiteLayout>

@@ -1,5 +1,6 @@
 import type { APIRoute } from "astro";
 import { getDrops } from "@/content/read";
+import { getWork } from "@/content/work";
 import { locales } from "@/i18n/config";
 import { siteUrl } from "@/lib/env";
 
@@ -17,8 +18,10 @@ export const GET: APIRoute = () => {
   const drops = locales.flatMap((lang) => getDrops(lang)
     .filter((drop) => drop.status === "published")
     .map((drop) => `<url><loc>${xml(`${base}/${lang}/drops/${drop.slug}`)}</loc></url>`));
+  const work = locales.flatMap((lang) => getWork(lang).groups
+    .map((group) => `<url><loc>${xml(`${base}/${lang}/work/${group.id}`)}</loc></url>`));
   const body = `<?xml version="1.0" encoding="UTF-8"?>\n`
     + `<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n`
-    + `${[...homes, ...drops].join("\n")}\n</urlset>\n`;
+    + `${[...homes, ...drops, ...work].join("\n")}\n</urlset>\n`;
   return new Response(body, { headers: { "Content-Type": "application/xml; charset=utf-8" } });
 };
