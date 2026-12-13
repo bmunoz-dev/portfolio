@@ -68,8 +68,8 @@ describe("content loaders", () => {
   it("says where each stack item was used, never for how long", () => {
     for (const lang of ["es", "en"] as const) {
       const groups = getStack(lang);
-      // The cards show a "03" count: three items per group.
-      expect(groups.map((g) => g.items.length)).toEqual([3, 3, 3, 3]);
+      // Three items per group, except frameworks (NestJS, React).
+      expect(groups.map((g) => g.items.length)).toEqual([3, 2, 3, 3]);
       for (const item of groups.flatMap((g) => g.items)) {
         expect(item.usedIn.length).toBeGreaterThan(0);
         expect(item).not.toHaveProperty("years");

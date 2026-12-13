@@ -36,8 +36,8 @@ describe("Material", () => {
 
   it("each technology is listed once for assistive tech", () => {
     const { container } = setup();
-    expect(container.querySelectorAll("[data-material-item]")).toHaveLength(12);
-    expect(screen.getAllByRole("listitem")).toHaveLength(12);
+    expect(container.querySelectorAll("[data-material-item]")).toHaveLength(11);
+    expect(screen.getAllByRole("listitem")).toHaveLength(11);
     const copies = [...container.querySelectorAll("ul[aria-hidden]")];
     // Three hidden copies per tape keep the track wider than any screen through the whole loop.
     expect(copies).toHaveLength(6);

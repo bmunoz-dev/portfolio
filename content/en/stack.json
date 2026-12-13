@@ -6,8 +6,7 @@
   ] },
   { "category": "frameworks", "items": [
     { "name": "NestJS", "context": "Endpoints, modules and bug fixes", "usedIn": ["work", "projects"] },
-    { "name": "React", "context": "Interfaces and forms", "usedIn": ["work", "studies", "projects"] },
-    { "name": "Astro", "context": "This portfolio and its bilingual, prerendered pages", "usedIn": ["projects"] }
+    { "name": "React", "context": "Interfaces and forms", "usedIn": ["work", "studies", "projects"] }
   ] },
   { "category": "data", "items": [
     { "name": "PostgreSQL", "context": "Schemas, migrations and triggers", "usedIn": ["work", "projects"] },
