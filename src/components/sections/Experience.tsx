@@ -1,4 +1,3 @@
-import { StatsBody } from "@/components/live/StatsBody";
 import type { WorkView } from "@/content/work";
 import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/get-dictionary";
@@ -19,7 +18,7 @@ function BlockHead({ title, meta }: { title: string; meta: string }) {
 
 /**
  * The job block of About: the company and its period, one line on the work, and one row per area with the numbers
- * of the last snapshot. The first area opens on load. Nothing links out: there is no public case to open.
+ * of the last snapshot. Each row links to the area's own page, where the full numbers are.
  */
 export function Experience({ work, dict, lang }: { work: WorkView; dict: Dictionary; lang: Locale }) {
   const e = dict.experience;
@@ -38,16 +37,13 @@ export function Experience({ work, dict, lang }: { work: WorkView; dict: Diction
               data-group={id}
               index={i + 1}
               id={`work-${id}`}
-              defaultOpen={i === 0}
               name={name}
               description={description}
               count={String(stats.commits)}
               weeks={view.weeks}
               spoken={view.spoken}
-              where={view.repos}
-            >
-              <StatsBody {...view.stats} />
-            </ProjectRow>
+              href={`/${lang}/work/${id}`}
+            />
           );
         })}
       </div>

@@ -1,55 +1,42 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
-import { ProjectRow, RowsGroup } from "./ProjectRow";
+import { ProjectRow } from "./ProjectRow";
 
-const row = (id: string, name: string, defaultOpen = false) => (
+const row = (spoken: string | null = "7 commits on Alpha.") => (
   <ProjectRow
-    key={id}
-    id={id}
-    index={1}
-    name={name}
-    description={`What ${name} is.`}
+    id="a"
+    index={2}
+    name="Alpha"
+    description="What Alpha is."
     count="7"
     weeks={[0, 2, 5]}
-    spoken={`7 commits on ${name}.`}
-    defaultOpen={defaultOpen}
-    where="me/repo"
-    action={<button type="button">Open the case</button>}
-  >
-    <p>numbers of {name}</p>
-  </ProjectRow>
+    spoken={spoken}
+    href="/en/work/alpha"
+  />
 );
 
-const expanded = () => screen.getAllByRole("button", { name: /Alpha|Beta|Gamma/ }).map((b) => b.getAttribute("aria-expanded"));
-
 describe("ProjectRow", () => {
-  it("is a heading holding a button named by the project, which controls its panel", () => {
-    render(row("a", "Alpha"));
-    const button = screen.getByRole("button", { name: "Alpha" });
-    expect(button.closest("h4")).toBe(screen.getByRole("heading", { level: 4, name: "Alpha" }));
-    const panel = document.getElementById(button.getAttribute("aria-controls")!)!;
-    expect(panel.textContent).toContain("numbers of Alpha");
+  it("is a heading holding a link named by the area, pointing at its page", () => {
+    render(row());
+    const link = screen.getByRole("link", { name: "Alpha" });
+    expect(link).toHaveAttribute("href", "/en/work/alpha");
+    expect(link.closest("h4")).toBe(screen.getByRole("heading", { level: 4, name: "Alpha" }));
+    expect(screen.queryByRole("button")).toBeNull();
   });
 
-  it("keeps a closed panel inert and opens it on click", () => {
-    render(row("a", "Alpha"));
-    const button = screen.getByRole("button", { name: "Alpha" });
-    const panel = document.getElementById("a-panel")!;
-    expect(button).toHaveAttribute("aria-expanded", "false");
-    expect(panel).toHaveAttribute("inert");
-    fireEvent.click(button);
-    expect(button).toHaveAttribute("aria-expanded", "true");
-    expect(panel).not.toHaveAttribute("inert");
-    fireEvent.click(button);
-    expect(button).toHaveAttribute("aria-expanded", "false");
+  it("shows its number, name, line, weeks and count", () => {
+    const { container } = render(row());
+    expect(container.textContent).toMatch(/^02AlphaWhat Alpha is\..*7/);
+    expect(container.querySelectorAll("[aria-hidden] i")).toHaveLength(3);
   });
 
-  it("opens one row at a time inside a group, starting from the group's choice", () => {
-    render(<RowsGroup initial="b">{[row("a", "Alpha", true), row("b", "Beta"), row("c", "Gamma")]}</RowsGroup>);
-    expect(expanded()).toEqual(["false", "true", "false"]);
-    fireEvent.click(screen.getByRole("button", { name: "Gamma" }));
-    expect(expanded()).toEqual(["false", "false", "true"]);
-    fireEvent.click(screen.getByRole("button", { name: "Gamma" }));
-    expect(expanded()).toEqual(["false", "false", "false"]);
+  it("says the count and weeks to screen readers only through spoken", () => {
+    render(row());
+    expect(screen.getByText("7 commits on Alpha.")).toBeInTheDocument();
+  });
+
+  it("says nothing extra while there is no data", () => {
+    const { container } = render(row(null));
+    expect(container.textContent).not.toContain("commits on");
   });
 });

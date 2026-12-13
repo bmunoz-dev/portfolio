@@ -4,7 +4,6 @@ import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/get-dictionary";
 import s from "./About.module.css";
 import { Experience } from "./Experience";
-import { RowsGroup } from "./ProjectRow";
 import { sectionClass } from "./SectionHeader";
 
 export function About({ about, dict, lang, work }: { about: AboutContent; dict: Dictionary; lang: Locale; work: WorkView }) {
@@ -31,9 +30,7 @@ export function About({ about, dict, lang, work }: { about: AboutContent; dict: 
           </div>
         )}
       </div>
-      <RowsGroup initial={work.groups[0] ? `work-${work.groups[0].id}` : null}>
-        <Experience work={work} dict={dict} lang={lang} />
-      </RowsGroup>
+      <Experience work={work} dict={dict} lang={lang} />
     </section>
   );
 }

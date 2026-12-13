@@ -20,28 +20,13 @@ for (const lang of ["es", "en"]) {
     await expect(page.locator("[data-drop]").nth(2)).toContainText("DROP 03");
     await expect(page.locator("[data-drop]").nth(2)).toContainText("CASE STUDY");
     await expect(page.locator("#about [data-project]")).toHaveCount(0);
-    // The job block sits above the personal projects: one row per area, never a link; only the first row is open.
+    // The job block sits above the personal projects: one row per area, each a link to the area's page.
     await expect(page.locator("#about #experience [data-group]")).toHaveCount(2);
-    await expect(page.locator("#about [data-open]")).toHaveCount(1);
-    await expect(page.locator("#about [data-group]").first()).toHaveAttribute("data-open", "");
-    await expect(page.locator("#about #experience a")).toHaveCount(0);
+    await expect(page.locator(`#about #experience a[href="/${lang}/work/identity"]`)).toHaveCount(1);
+    await expect(page.locator(`#about #experience a[href="/${lang}/work/erp"]`)).toHaveCount(1);
     await expect(page.locator("#contact #contact-form-slot")).toBeAttached();
   });
 }
-
-test("About opens one private work area at a time", async ({ page }) => {
-  await page.goto("/en");
-  const about = page.locator("#about");
-  await expect(about.getByRole("heading", { level: 4 })).toHaveCount(2);
-  const [first, second] = await about.locator("#experience button").all();
-  await expect(first).toHaveAttribute("aria-expanded", "true");
-  await second.click();
-  await expect(second).toHaveAttribute("aria-expanded", "true");
-  await expect(first).toHaveAttribute("aria-expanded", "false");
-  await expect(about.locator("[data-open]")).toHaveCount(1);
-  await second.click();
-  await expect(about.locator("[data-open]")).toHaveCount(0);
-});
 
 const NAV = {
   es: ["Trabajo", "Sobre mí", "Contacto"],
