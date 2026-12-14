@@ -24,6 +24,27 @@ function mapServerErrors(details: string[] | undefined): ContactErrors | null {
   return Object.keys(errors).length ? errors : null;
 }
 
+/** The board nailed over the message box while the API is down: the last word drops to its own line, hollow. */
+function OffSign({ dict }: { dict: Dictionary }) {
+  const c = dict.contact;
+  const words = c.outOfService.split(" ");
+  const last = words.pop();
+  return (
+    <span className={s.offSign} aria-hidden="true" data-off-sign>
+      <span className={s.offHead}>
+        <span>POST /contact</span>
+        <span className={s.offState}>{dict.status.offline}</span>
+      </span>
+      <span className={s.offWord}>
+        <span>{words.join(" ")}</span>
+        <span className={s.offHollow}>{last}</span>
+      </span>
+      <span className={s.offNote}>{c.outOfServiceNote}</span>
+      <span className={s.offTape} />
+    </span>
+  );
+}
+
 export function ContactForm({ dict, email }: { dict: Dictionary; email: string }) {
   const c = dict.contact;
   const status = useSystemStatus();
@@ -110,12 +131,13 @@ export function ContactForm({ dict, email }: { dict: Dictionary; email: string }
   };
 
   // A labelled field: the label above, the input on a line below; its error prints under it.
-  const field = (name: ContactField, label: string, input: React.ReactNode) => (
+  const field = (name: ContactField, label: string, input: React.ReactNode, over?: React.ReactNode) => (
     <div className={s.field} data-field={name}>
       <label htmlFor={`cf-${name}`} className={s.label}>
         {label}
       </label>
       {input}
+      {over}
       {errors[name] && (
         <p id={`cf-${name}-err`} className={s.err}>
           {c.errors[name]}
@@ -161,7 +183,13 @@ export function ContactForm({ dict, email }: { dict: Dictionary; email: string }
           <>
             {field("name", c.name, <input type="text" autoComplete="name" {...aria("name")} />)}
             {field("email", c.email, <input type="email" autoComplete="email" {...aria("email")} />)}
-            {field("message", c.message, <textarea rows={3} placeholder={c.placeholder} {...aria("message")} />)}
+            {field(
+              "message",
+              c.message,
+              <textarea rows={3} placeholder={c.placeholder} {...aria("message")} />,
+              // The sign is decoration: the fallback line below already says the same to a screen reader.
+              unavailable && <OffSign dict={dict} />,
+            )}
             <div className={s.hp} aria-hidden="true">
               <label htmlFor="cf-website">{c.honeypot}</label>
               <input id="cf-website" name="website" type="text" tabIndex={-1} autoComplete="off" value={values.website} onChange={set("website")} />

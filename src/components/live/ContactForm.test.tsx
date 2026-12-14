@@ -89,6 +89,14 @@ describe("ContactForm", () => {
     renderForm();
     expect(screen.getByLabelText(dict.contact.name)).toBeDisabled();
     expect(screen.getByRole("link", { name: dict.contact.emailLink })).toBeInTheDocument();
+    // The sign splits its last word onto a line of its own.
+    expect(document.querySelector("[data-off-sign]")).toHaveTextContent(dict.contact.outOfService.replace(/ (\S+)$/, "$1"));
+    expect(screen.getByText(dict.contact.outOfServiceNote)).toBeInTheDocument();
+  });
+
+  it("shows no out-of-service sign while the backend is up", () => {
+    renderForm();
+    expect(document.querySelector("[data-off-sign]")).toBeNull();
   });
 
   it("clears a latched unavailable state when the backend recovers, keeping the typed text", async () => {

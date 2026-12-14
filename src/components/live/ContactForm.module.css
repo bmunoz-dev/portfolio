@@ -290,6 +290,97 @@ textarea.input {
   color: var(--ink-2);
 }
 
+/* ---------- Out of service: a board nailed over the message box ----------
+   The block's own colour comes back only as the notice: an --acc board with white text (12.5:1), the hollow word
+   outlined like CONTACT, the hard offset shadow of the first drop card, and a tape of --bg and --acc-line stripes.
+   The board takes its size from the field (inset), so its type scales with the box through container units. */
+.field[data-field="message"] {
+  position: relative;
+}
+
+.offSign {
+  position: absolute;
+  inset: 1.375rem -0.375rem 0.375rem;
+  container-type: size;
+  display: grid;
+  grid-template-rows: auto 1fr auto auto;
+  border: 3px solid var(--acc-line);
+  background: var(--acc);
+  box-shadow: 6px 6px 0 var(--acc-line);
+  color: var(--on-acc);
+  text-transform: uppercase;
+  transform: rotate(-1.5deg);
+  pointer-events: none;
+  overflow: hidden;
+  animation: off-sign 0.4s cubic-bezier(0.3, 1.6, 0.5, 1) both;
+}
+
+.offHead {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.375rem 0.75rem;
+  border-bottom: 2px solid #ffffff73;
+  font-size: 0.625rem;
+  letter-spacing: 0.14em;
+  white-space: nowrap;
+}
+
+.offState {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.offState::before {
+  content: "";
+  width: 0.5rem;
+  height: 0.5rem;
+  background: var(--err);
+  box-shadow: 0 0 0 2px #11010c55;
+}
+
+.offWord {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: 0;
+  padding: 0 0.75rem;
+  font-family: var(--font-anybody), "Anybody", "Arial Black", sans-serif;
+  font-weight: 900;
+  font-size: min(36cqh, 16cqi);
+  font-variation-settings: "wdth" 62;
+  line-height: 0.8;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+}
+
+.offHollow {
+  color: transparent;
+  -webkit-text-stroke: max(1.5px, 0.02em) var(--on-acc);
+}
+
+.offNote {
+  padding: 0.375rem 0.75rem 0.5rem;
+  font-size: 0.6875rem;
+  letter-spacing: 0.1em;
+  color: #d9c4f0;
+}
+
+.offTape {
+  height: 0.75rem;
+  border-top: 2px solid var(--acc-line);
+  background: repeating-linear-gradient(-45deg, var(--bg) 0 0.5rem, var(--acc-line) 0.5rem 1rem);
+}
+
+/* It drops into place from above, never wider than where it lands (the form clips nothing on phones). */
+@keyframes off-sign {
+  from {
+    opacity: 0;
+    transform: translateY(-1.5rem) rotate(-1.5deg);
+  }
+}
+
 /* ---------- Sent: the receipt printed inside the block ---------- */
 .sent {
   position: relative;
@@ -425,7 +516,8 @@ textarea.input {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .stamp {
+  .stamp,
+  .offSign {
     animation: none;
   }
 
@@ -460,6 +552,25 @@ textarea.input {
   .stamp {
     font-size: 1.375rem;
   }
+
+  /* The board needs a taller box than the phone's three-row message field. */
+  .form[data-state="unavailable"] textarea.input {
+    min-height: 10rem;
+  }
+
+  .offSign {
+    inset-inline: 0;
+    box-shadow: 4px 4px 0 var(--acc-line);
+  }
+
+  .offHead {
+    letter-spacing: 0.06em;
+  }
+
+  .offNote {
+    font-size: 0.625rem;
+    letter-spacing: 0.04em;
+  }
 }
 
 /* Desktop: name and email share a row, the message grows to fill the block, sizes follow --su. */
@@ -491,6 +602,30 @@ textarea.input {
 
   .input {
     font-size: calc(17 * var(--su));
+  }
+
+  .offSign {
+    inset: calc(24 * var(--su)) calc(-8 * var(--su)) calc(8 * var(--su));
+  }
+
+  .offHead,
+  .offWord,
+  .offNote {
+    padding-inline: calc(16 * var(--su));
+  }
+
+  .offHead {
+    padding-block: calc(8 * var(--su));
+    font-size: calc(11 * var(--su));
+  }
+
+  .offNote {
+    padding-block: calc(8 * var(--su)) calc(10 * var(--su));
+    font-size: calc(12 * var(--su));
+  }
+
+  .offTape {
+    height: calc(14 * var(--su));
   }
 
   .label,

@@ -72,6 +72,8 @@
     "error": "Algo salió mal. Inténtalo de nuevo.",
     "fallback": "El formulario no está disponible ahora mismo. Escríbeme directamente por correo.",
     "emailLink": "Enviar un correo",
+    "outOfService": "FUERA DE SERVICIO",
+    "outOfServiceNote": "Cerrado hasta que vuelva la API · escríbeme por correo ↓",
     "rateLimited": "Demasiados mensajes desde tu red. Espera unos minutos o escríbeme directamente por correo.",
     "errors": {
       "name": "Escribe un nombre de entre 2 y 100 caracteres.",
