@@ -1,10 +1,14 @@
 ---
+import * as jsx from "react/jsx-runtime";
+import { evaluate } from "@mdx-js/mdx";
+import { mdxComponents } from "@/components/case-study/Mdx";
 import { WorkPage } from "@/components/case-study/WorkPage";
-import { getWork } from "@/content/work";
+import { getWork, getWorkCase, getWorkFlows, getWorkScreens } from "@/content/work";
 import { locales } from "@/i18n/config";
 import { frameProps } from "@/layouts/frame-props";
 import SiteLayout from "@/layouts/SiteLayout.astro";
 import { siteName } from "@/lib/site";
+import { tocFromMdx } from "@/lib/toc";
 
 export function getStaticPaths() {
   return locales.flatMap((lang) =>
@@ -17,8 +21,20 @@ const { number } = Astro.props;
 const work = getWork(lang);
 const group = work.groups.find((g) => g.id === id)!;
 const frame = frameProps(lang, Astro.url.pathname);
+// The written case is trusted repository content and renders only during the build.
+const body = getWorkCase(lang, id);
+const Content = body ? (await evaluate(body, jsx)).default : null;
+const toc = body ? tocFromMdx(body) : [];
+const flows = getWorkFlows(lang, id);
+const screens = getWorkScreens(lang, id);
 ---
 <SiteLayout lang={lang} title={`${group.name} · ${siteName}`} description={group.description}
   canonical={`/${lang}/work/${id}`} alternates={{ es: `/es/work/${id}`, en: `/en/work/${id}` }} article>
-  <WorkPage {...frame} work={work} group={group} {number} client:load />
+  {Content ? (
+    <WorkPage {...frame} work={work} group={group} {number} {toc} {flows} {screens} client:load>
+      <Content components={mdxComponents} />
+    </WorkPage>
+  ) : (
+    <WorkPage {...frame} work={work} group={group} {number} {flows} {screens} client:load />
+  )}
 </SiteLayout>

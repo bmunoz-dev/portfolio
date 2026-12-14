@@ -46,6 +46,47 @@ describe("es/en content parity", () => {
     }
   });
 
+  it("work areas have the same written cases in es and en", () => {
+    const cases = (lang: string) => {
+      const dir = path.join(root, "work", lang);
+      return fs.existsSync(dir) ? fs.readdirSync(dir).filter((f) => f.endsWith(".mdx")).sort() : [];
+    };
+    expect(cases("es")).toEqual(cases("en"));
+  });
+
+  it("work walkthroughs have the same shape in es and en: tabs, steps, new steps and branches", () => {
+    const shapes = (lang: string) => {
+      const dir = path.join(root, "work", lang);
+      const files = fs.existsSync(dir) ? fs.readdirSync(dir).filter((f) => f.endsWith(".flows.json")).sort() : [];
+      return files.map((file) => {
+        const flows = JSON.parse(fs.readFileSync(path.join(dir, file), "utf8")) as {
+          steps: { new?: boolean }[];
+          branch?: unknown;
+        }[];
+        return [file, flows.map((f) => ({ steps: f.steps.map((s) => s.new === true), branch: f.branch !== undefined }))];
+      });
+    };
+    expect(shapes("es")).toEqual(shapes("en"));
+  });
+
+  it("work screens have the same shape in es and en: tabs, sections, fields, kinds, pins and notes", () => {
+    const shapes = (lang: string) => {
+      const dir = path.join(root, "work", lang);
+      const files = fs.existsSync(dir) ? fs.readdirSync(dir).filter((f) => f.endsWith(".screens.json")).sort() : [];
+      return files.map((file) => {
+        const screens = JSON.parse(fs.readFileSync(path.join(dir, file), "utf8")) as {
+          sections: { fields: { kind: string; pin?: number }[] }[];
+          notes: unknown[];
+        }[];
+        return [
+          file,
+          screens.map((s) => ({ fields: s.sections.map((x) => x.fields.map((f) => `${f.kind}:${f.pin ?? ""}`)), notes: s.notes.length })),
+        ];
+      });
+    };
+    expect(shapes("es")).toEqual(shapes("en"));
+  });
+
   it("drops have the same slugs in es and en", () => {
     expect(getDrops("es").map((d) => d.slug)).toEqual(getDrops("en").map((d) => d.slug));
   });

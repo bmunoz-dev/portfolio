@@ -1,0 +1,73 @@
+[
+  {
+    "title": "El negocio",
+    "heading": "Negocio de ejemplo",
+    "sections": [
+      {
+        "label": "Equipo de diseño",
+        "fields": [
+          { "label": "Dibujado por", "value": "Ana R.", "kind": "select", "pin": 1 },
+          { "label": "Revisado por", "value": "Sin asignar", "kind": "select", "pin": 1 },
+          { "label": "Plano discutido por", "value": "Luis M.", "kind": "select", "pin": 2 }
+        ]
+      },
+      {
+        "label": "Histórico del CRM anterior",
+        "fields": [
+          { "label": "Dibujado por", "value": "ana r", "kind": "readonly", "pin": 3 },
+          { "label": "Revisado por", "value": "Carlos / Marta", "kind": "readonly" },
+          { "label": "Discutido por", "value": "Luis Mtz", "kind": "readonly" }
+        ]
+      }
+    ],
+    "notes": [
+      { "title": "Desplegables del equipo", "text": "Un nombre migrado se asigna solo si coincide con un único miembro del equipo. Si no, el campo queda sin asignar y no se crea a nadie." },
+      { "title": "«Plano discutido por», ahora una selección", "text": "Antes era texto libre. Ahora se elige del equipo de diseño." },
+      { "title": "El histórico, visible y protegido", "text": "Con etiquetas propias y en solo lectura, en Odoo y en el portal. Ni una petición armada a mano lo cambia." }
+    ]
+  },
+  {
+    "title": "La orden de trabajo",
+    "heading": "Orden de trabajo de ejemplo",
+    "sections": [
+      {
+        "label": "Cliente",
+        "fields": [
+          { "label": "Cliente", "value": "María G.", "kind": "text", "pin": 1 },
+          { "label": "Dirección", "value": "Calle 10 # 4-21", "kind": "text", "pin": 2 },
+          { "label": "Correo", "value": "Sin registrar", "kind": "missing", "pin": 2 }
+        ]
+      },
+      {
+        "label": "Filtros de la lista",
+        "fields": [
+          { "label": "Región", "value": "Norte, Centro", "kind": "select", "pin": 3 },
+          { "label": "Pueblo", "value": "De esas regiones", "kind": "select", "pin": 3 }
+        ]
+      }
+    ],
+    "notes": [
+      { "title": "El cliente del negocio", "text": "La orden muestra al cliente del negocio, no a quien creó el ticket." },
+      { "title": "Dirección y correo a la vista", "text": "Si falta un dato, la orden lo dice: «Sin registrar»." },
+      { "title": "Filtros de varios valores", "text": "Los pueblos se limitan a las regiones elegidas, y cada filtro aplicado se quita por separado." }
+    ]
+  },
+  {
+    "title": "El plano del cliente",
+    "heading": "Formulario del cliente",
+    "sections": [
+      {
+        "label": "Plano",
+        "fields": [{ "label": "Plano", "value": "Ver PDF", "kind": "link", "pin": 1 }]
+      },
+      {
+        "label": "Con otro negocio o un token inválido",
+        "fields": [{ "label": "Respuesta", "value": "404 · No encontrado", "kind": "missing", "pin": 2 }]
+      }
+    ],
+    "notes": [
+      { "title": "Su plano, desde su formulario", "text": "Una ruta con token entrega los PDF del plano de ese negocio." },
+      { "title": "Nada más que eso", "text": "Con otro negocio o un token inválido, la respuesta es 404." }
+    ]
+  }
+]

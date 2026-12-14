@@ -2,7 +2,16 @@ import fs from "node:fs";
 import path from "node:path";
 import type { z } from "zod";
 import type { Locale } from "@/i18n/config";
-import { type Work, type WorkGroupStats, workSchema, workStatsSchema } from "./schemas";
+import {
+  type Work,
+  type WorkFlow,
+  type WorkGroupStats,
+  type WorkScreen,
+  workFlowsSchema,
+  workSchema,
+  workScreensSchema,
+  workStatsSchema,
+} from "./schemas";
 
 export type WorkView = Omit<Work, "groups"> & {
   generatedAt: string;
@@ -45,4 +54,36 @@ export function getWork(lang: Locale): WorkView {
     generatedAt: stats.generatedAt,
     groups: work.groups.map((g) => ({ ...g, stats: byId.get(g.id)! })),
   };
+}
+
+/** A work area's id as work.json writes it: a plain slug, so it can never name another path. */
+const PLAIN_ID = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+
+/**
+ * The file of a work area's own page in `content/work/<lang>/`, or null for an id that is not a plain slug or a file
+ * that does not exist. Ids are not checked against work.json here, which would parse it again for every reader: the
+ * page passes only work.json's ids, and a content test fails on a file no area owns.
+ */
+function caseFile(lang: Locale, id: string, ext: string): string | null {
+  if (!PLAIN_ID.test(id)) return null;
+  const file = path.join(contentDir(), "work", lang, `${id}${ext}`);
+  return fs.existsSync(file) ? file : null;
+}
+
+/** The written case of a work area, `content/work/<lang>/<id>.mdx`, or null while it has none. */
+export function getWorkCase(lang: Locale, id: string): string | null {
+  const file = caseFile(lang, id, ".mdx");
+  return file ? fs.readFileSync(file, "utf8") : null;
+}
+
+/** How a work area works now, `content/work/<lang>/<id>.flows.json`, or null while it has none. */
+export function getWorkFlows(lang: Locale, id: string): WorkFlow[] | null {
+  const file = caseFile(lang, id, ".flows.json");
+  return file ? readParsed(workFlowsSchema, file) : null;
+}
+
+/** How a work area looks now, `content/work/<lang>/<id>.screens.json`, or null while it has none. */
+export function getWorkScreens(lang: Locale, id: string): WorkScreen[] | null {
+  const file = caseFile(lang, id, ".screens.json");
+  return file ? readParsed(workScreensSchema, file) : null;
 }

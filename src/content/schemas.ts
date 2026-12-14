@@ -103,10 +103,90 @@ export const workSchema = z.object({
   end: month.nullable(),
   summary: z.string().min(1),
   groups: z
-    .array(z.object({ id: z.string().min(1), name: z.string().min(1), description: z.string().min(1) }))
+    .array(
+      z.object({
+        // A plain slug: it names the area's page and its files in content/work/<lang>/.
+        id: z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, "expected a plain slug"),
+        name: z.string().min(1),
+        description: z.string().min(1),
+      }),
+    )
     .min(1),
 });
 export type Work = z.infer<typeof workSchema>;
+
+/** Whether no two of these are equal: the titles and labels below name tabs and keys, so they must not repeat. */
+const unique = (values: string[]) => new Set(values).size === values.length;
+
+/**
+ * content/work/<lang>/<id>.flows.json: how a work area works now, as a few walkthroughs of steps. `new` marks a step
+ * that this work added; `branch` is what happens when the walkthrough does not go ahead.
+ */
+export const workFlowsSchema = z
+  .array(
+    z.strictObject({
+      title: z.string().min(1),
+      steps: z
+        .array(z.strictObject({ title: z.string().min(1), text: z.string().min(1), new: z.boolean().optional() }))
+        .min(2)
+        .max(5)
+        .refine((steps) => unique(steps.map((s) => s.title)), { message: "step titles repeat" }),
+      branch: z.strictObject({ when: z.string().min(1), text: z.string().min(1) }).optional(),
+    }),
+  )
+  .min(1)
+  .max(4)
+  .refine((flows) => unique(flows.map((f) => f.title)), { message: "walkthrough titles repeat" });
+export type WorkFlow = z.infer<typeof workFlowsSchema>[number];
+
+/**
+ * content/work/<lang>/<id>.screens.json: how a work area looks now, as a few screens drawn plainly (no product's
+ * look) with numbered pins on their fields, each pin explained by the note of that number. Names and values on a
+ * screen are made up; the notes say what changed.
+ */
+export const workScreensSchema = z
+  .array(
+    z
+      .strictObject({
+        title: z.string().min(1),
+        heading: z.string().min(1),
+        sections: z
+          .array(
+            z.strictObject({
+              label: z.string().min(1),
+              fields: z
+                .array(
+                  z.strictObject({
+                    label: z.string().min(1),
+                    value: z.string().min(1),
+                    kind: z.enum(["text", "select", "readonly", "missing", "link"]),
+                    pin: z.number().int().positive().optional(),
+                  }),
+                )
+                .min(1)
+                .refine((fields) => unique(fields.map((f) => f.label)), { message: "field labels repeat in a section" }),
+            }),
+          )
+          .min(1)
+          .refine((sections) => unique(sections.map((s) => s.label)), { message: "section labels repeat" }),
+        notes: z
+          .array(z.strictObject({ title: z.string().min(1), text: z.string().min(1) }))
+          .min(1)
+          .max(5)
+          .refine((notes) => unique(notes.map((n) => n.title)), { message: "note titles repeat" }),
+      })
+      .refine(
+        (s) => {
+          const pins = new Set(s.sections.flatMap((x) => x.fields.flatMap((f) => (f.pin ? [f.pin] : []))));
+          return s.notes.every((_, i) => pins.has(i + 1)) && [...pins].every((p) => p <= s.notes.length);
+        },
+        { message: "every note needs a pin on the screen, and every pin a note" },
+      ),
+  )
+  .min(1)
+  .max(4)
+  .refine((screens) => unique(screens.map((s) => s.title)), { message: "screen titles repeat" });
+export type WorkScreen = z.infer<typeof workScreensSchema>[number];
 
 /**
  * content/work-stats.json, written by `pnpm work-stats`. Strict on purpose: an unexpected key (a repo name, a sha)

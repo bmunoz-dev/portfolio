@@ -1,0 +1,31 @@
+[
+  {
+    "title": "Iniciar sesión",
+    "steps": [
+      { "title": "El usuario inicia sesión", "text": "O renueva su token." },
+      { "title": "Se revisan sus documentos", "text": "¿Hay una versión vigente de los términos o la privacidad que no ha aceptado?", "new": true },
+      { "title": "Acepta la versión", "text": "La aceptación queda ligada a esa versión, con su fecha.", "new": true },
+      { "title": "Entra a la app", "text": "Con su token, como siempre." }
+    ],
+    "branch": { "when": "Si no acepta", "text": "Cuando el documento es obligatorio, no puede seguir." }
+  },
+  {
+    "title": "Buscar por correo",
+    "steps": [
+      { "title": "Un servicio pregunta por un correo", "text": "Solo con credenciales de servicio.", "new": true },
+      { "title": "Pasa el límite de peticiones", "text": "Nadie puede probar correos en masa.", "new": true },
+      { "title": "Recibe la misma respuesta", "text": "Igual en forma y en tiempo, exista o no el usuario.", "new": true },
+      { "title": "Queda en auditoría", "text": "Con el correo cifrado.", "new": true }
+    ],
+    "branch": { "when": "Con un token de usuario", "text": "La petición se rechaza." }
+  },
+  {
+    "title": "Cambiar un rol",
+    "steps": [
+      { "title": "Alguien pide crear, editar o borrar un rol", "text": "Con su token." },
+      { "title": "Se comprueba que sea administrador", "text": "Antes bastaba con haber iniciado sesión.", "new": true },
+      { "title": "El cambio se aplica en su app", "text": "Cada app ve y toca solo sus propios roles.", "new": true }
+    ],
+    "branch": { "when": "Si no es administrador", "text": "La petición se rechaza." }
+  }
+]

@@ -1,0 +1,73 @@
+[
+  {
+    "title": "The deal",
+    "heading": "Sample deal",
+    "sections": [
+      {
+        "label": "Design team",
+        "fields": [
+          { "label": "Drawn by", "value": "Ana R.", "kind": "select", "pin": 1 },
+          { "label": "Reviewed by", "value": "Unassigned", "kind": "select", "pin": 1 },
+          { "label": "Plan discussed by", "value": "Luis M.", "kind": "select", "pin": 2 }
+        ]
+      },
+      {
+        "label": "History from the previous CRM",
+        "fields": [
+          { "label": "Drawn by", "value": "ana r", "kind": "readonly", "pin": 3 },
+          { "label": "Reviewed by", "value": "Carlos / Marta", "kind": "readonly" },
+          { "label": "Discussed by", "value": "Luis Mtz", "kind": "readonly" }
+        ]
+      }
+    ],
+    "notes": [
+      { "title": "The team's dropdowns", "text": "A migrated name is set only when it matches exactly one team member. Otherwise the field stays unassigned and no one is created." },
+      { "title": "\"Plan discussed by\", now a pick", "text": "It used to be free text. Now it is chosen from the design team." },
+      { "title": "The history, visible and protected", "text": "With labels of its own and read-only, in Odoo and in the portal. Not even a hand-crafted request can change it." }
+    ]
+  },
+  {
+    "title": "The work order",
+    "heading": "Sample work order",
+    "sections": [
+      {
+        "label": "Customer",
+        "fields": [
+          { "label": "Customer", "value": "María G.", "kind": "text", "pin": 1 },
+          { "label": "Address", "value": "10th St # 4-21", "kind": "text", "pin": 2 },
+          { "label": "Email", "value": "Not recorded", "kind": "missing", "pin": 2 }
+        ]
+      },
+      {
+        "label": "List filters",
+        "fields": [
+          { "label": "Region", "value": "North, Center", "kind": "select", "pin": 3 },
+          { "label": "Town", "value": "In those regions", "kind": "select", "pin": 3 }
+        ]
+      }
+    ],
+    "notes": [
+      { "title": "The deal's customer", "text": "The order shows the deal's customer, not whoever opened the ticket." },
+      { "title": "Address and email in sight", "text": "When a value is missing, the order says so: \"Not recorded\"." },
+      { "title": "Filters with several values", "text": "Towns are limited to the chosen regions, and each applied filter can be removed on its own." }
+    ]
+  },
+  {
+    "title": "The customer's plan",
+    "heading": "Customer form",
+    "sections": [
+      {
+        "label": "Plan",
+        "fields": [{ "label": "Plan", "value": "View PDF", "kind": "link", "pin": 1 }]
+      },
+      {
+        "label": "With another deal or a bad token",
+        "fields": [{ "label": "Response", "value": "404 · Not found", "kind": "missing", "pin": 2 }]
+      }
+    ],
+    "notes": [
+      { "title": "Their plan, from their form", "text": "A route with a token serves that deal's plan PDFs." },
+      { "title": "And nothing else", "text": "With another deal or a bad token, the answer is 404." }
+    ]
+  }
+]

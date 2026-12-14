@@ -1,0 +1,14 @@
+## Problema
+
+La operación pasó de un CRM anterior a Odoo, y la migración dejó cabos sueltos. Quién dibujó, revisó o discutió cada plano llegó como texto libre y nunca pasó a los desplegables del equipo de diseño. En más de 21.000 negocios parecía que esos datos se habían perdido. Además, en el servicio de campo no se veían la dirección ni el correo del cliente, y el cliente no podía ver su propio plano.
+
+## Qué hice
+
+- **Datos migrados, visibles y protegidos.** Separé los campos históricos de los desplegables con etiquetas propias y los dejé en solo lectura, en Odoo y en el portal. Ni una petición armada a mano puede modificarlos. "Plano discutido por" pasó a ser una selección del equipo de diseño, y el valor original quedó guardado en el histórico.
+- **Migraciones que no adivinan.** La conversión solo asigna a una persona cuando el nombre coincide con un único miembro del equipo, y nunca crea personas. Otra migración archiva a quienes ya no forman parte del equipo y crea a quien falta sin duplicarlo. También corre en los ambientes que ya estaban en la versión anterior.
+- **Órdenes de trabajo en campo.** Cada orden muestra al cliente del negocio, no a quien creó el ticket, junto con su dirección y su correo. Si falta un dato, aparece "Sin registrar". Los filtros aceptan varios valores, el filtro de pueblos solo muestra los de las regiones elegidas y cada filtro aplicado se quita por separado.
+- **El plano para el cliente.** Una ruta con token entrega solo los PDF de ese negocio. Con otro negocio o con un token inválido, responde 404.
+
+## Resultado
+
+El equipo ve los datos migrados donde los busca, y ya nadie puede editarlos por error. Quien despacha encuentra la orden y el cliente que necesita, y el cliente abre su plano desde su formulario. Cada cambio llegó por pull request, con tests y migraciones versionadas.

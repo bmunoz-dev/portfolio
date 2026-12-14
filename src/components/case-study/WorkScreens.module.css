@@ -1,0 +1,171 @@
+/* How a work area looks now: a plain, light drawing of a screen with numbered pins, and the notes of those numbers
+   beside it (under it on small screens). Every colour on the light sheet keeps AA. The selectors carry .screen so
+   the case study's `.body` rules do not reach in. */
+.screen {
+  display: grid;
+  gap: 1.5rem;
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+
+.screen .mock {
+  margin: 0;
+  border: 1px solid var(--line);
+  background: #f6f2f8;
+  color: #2a1a33;
+  box-shadow: 0 24px 60px -30px #000;
+}
+
+.screen .bar {
+  display: flex;
+  gap: 6px;
+  padding: 8px 10px;
+  border-bottom: 1px solid #d5c9dd;
+  background: #e7dfec;
+}
+
+.screen .bar i {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #c9b9d4;
+}
+
+.screen .sheet {
+  display: grid;
+  gap: 1rem;
+  padding: 1.125rem 1.25rem 1.375rem;
+}
+
+.screen .heading {
+  font-size: 1.0625rem;
+  font-weight: 500;
+}
+
+.screen .section {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.screen .section + .section {
+  padding-top: 0.875rem;
+  border-top: 1px solid #d5c9dd;
+}
+
+.screen .sub {
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #5e4d69;
+}
+
+.screen .fields {
+  display: grid;
+  gap: 0.5rem;
+  margin: 0;
+}
+
+.screen .field {
+  display: grid;
+  grid-template-columns: minmax(0, 9rem) minmax(0, 1fr);
+  gap: 0.625rem;
+  align-items: center;
+}
+
+.screen .field dt {
+  font-size: 0.8125rem;
+  color: #5e4d69;
+}
+
+.screen .field dd {
+  position: relative;
+  margin: 0;
+  padding-right: 1.75rem;
+}
+
+.screen .value {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.3125rem 0.5rem;
+  border-bottom: 1px solid #cdbfd6;
+}
+
+.screen .value[data-kind="select"] {
+  border: 1px solid #a98bbd;
+  background: #fff;
+}
+
+.screen .value[data-kind="readonly"] {
+  border-bottom-color: transparent;
+  background: #ece5f0;
+  color: #5e4d69;
+  font-style: italic;
+}
+
+.screen .value[data-kind="missing"] {
+  color: #9a3f5c;
+}
+
+.screen .value[data-kind="link"] {
+  color: #5a2a86;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.screen .pin,
+.screen .num {
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  background: var(--acc-line);
+  color: var(--bg);
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  font-weight: 500;
+  line-height: 1;
+}
+
+.screen .pin {
+  position: absolute;
+  top: 50%;
+  right: 0;
+  transform: translateY(-50%);
+}
+
+.screen ol.notes {
+  display: grid;
+  gap: 1.125rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.screen .notes li {
+  display: grid;
+  grid-template-columns: 22px minmax(0, 1fr);
+  gap: 0.75rem;
+}
+
+.screen .title {
+  display: block;
+  margin-bottom: 0.25rem;
+  color: var(--ink);
+  font-weight: 500;
+}
+
+.screen .text {
+  display: block;
+  color: var(--ink-2);
+}
+
+@media (min-width: 1024px) {
+  .screen {
+    grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+    gap: calc(28 * var(--su));
+    align-items: start;
+    font-size: calc(14 * var(--su));
+  }
+}

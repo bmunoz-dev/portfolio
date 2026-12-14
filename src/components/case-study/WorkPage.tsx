@@ -1,11 +1,17 @@
-import { StatsBody } from "@/components/live/StatsBody";
-import { fill, workGroupView } from "@/components/sections/workGroup";
+import type { ReactNode } from "react";
+import { workGroupView } from "@/components/sections/workGroup";
+import type { WorkFlow, WorkScreen } from "@/content/schemas";
 import type { WorkView } from "@/content/work";
 import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/get-dictionary";
 import { SiteFrame, type SiteFrameProps } from "@/layouts/SiteFrame";
+import { slugify } from "@/lib/slug";
+import type { TocItem } from "@/lib/toc";
 import { periodLabel } from "@/lib/work-period";
 import s from "./CaseStudy.module.css";
+import { Toc } from "./Toc";
+import { WorkFlows } from "./WorkFlows";
+import { WorkScreens } from "./WorkScreens";
 import w from "./WorkPage.module.css";
 
 type CaseProps = {
@@ -15,13 +21,23 @@ type CaseProps = {
   number: number;
   dict: Dictionary;
   lang: Locale;
+  /** The `##` sections of the area's written case, when it has one (`content/work/<lang>/<id>.mdx`). */
+  toc?: TocItem[];
+  /** The written case, rendered. */
+  children?: ReactNode;
+  /** How the area works now (`content/work/<lang>/<id>.flows.json`), when it has walkthroughs. */
+  flows?: WorkFlow[] | null;
+  /** How the area looks now (`content/work/<lang>/<id>.screens.json`), when it has annotated screens. */
+  screens?: WorkScreen[] | null;
 };
 
 /**
- * A work area's own page, without the site frame: the drop page's header (back link, company, name, line, spec card)
- * and the numbers of the last snapshot. Private work: nothing links out.
+ * A work area's own page, without the site frame: the drop page's header (back link, company, name, line, spec card),
+ * then the drop page's body: a table of contents, the written case, how the area works now (walkthroughs) and how it
+ * looks now (annotated screens) and, last, one line of figures from the last snapshot. Each part shows only when the
+ * area has it. Private work: nothing links out.
  */
-export function WorkCase({ work, group, number, dict, lang }: CaseProps) {
+export function WorkCase({ work, group, number, dict, lang, toc = [], children, flows, screens }: CaseProps) {
   const t = dict.work;
   const view = workGroupView(work, group, dict, lang);
   const rows = [
@@ -30,6 +46,22 @@ export function WorkCase({ work, group, number, dict, lang }: CaseProps) {
     { key: t.spec.repos, value: view.repos },
     { key: t.spec.prs, value: String(group.stats.prs) },
   ];
+  // The written case's headings come first; a section of the page whose slug they already use takes a suffix.
+  const taken = new Set(toc.map((i) => i.id));
+  const free = (text: string) => (taken.has(slugify(text)) ? `${slugify(text)}-2` : slugify(text));
+  const howId = free(t.how);
+  const looksId = free(t.looks);
+  const sections = [...(flows ? [{ id: howId, text: t.how }] : []), ...(screens ? [{ id: looksId, text: t.looks }] : [])];
+  const figures = (
+    <ul className={w.figures} aria-label={t.numbers} data-figures>
+      {view.figures.map((f) => (
+        <li key={f.label}>
+          <b>{f.value}</b> {f.label}
+        </li>
+      ))}
+      <li className={w.asOf}>{view.asOf}</li>
+    </ul>
+  );
   return (
     <>
       <header className={s.head}>
@@ -56,21 +88,46 @@ export function WorkCase({ work, group, number, dict, lang }: CaseProps) {
           </dl>
         </aside>
       </header>
-      <section className={w.stats} aria-label={fill(dict.experience.label, { company: work.company })}>
-        <p className="visually-hidden">{view.spoken}</p>
-        <StatsBody {...view.stats} />
-      </section>
+      <div className={s.layout}>
+        {children && <Toc items={[...toc, ...sections]} label={dict.caseStudy.toc} />}
+        <div className={children ? s.body : `${s.body} ${w.alone}`}>
+          {children}
+          {flows && (
+            <>
+              <h2 id={howId}>{t.how}</h2>
+              <WorkFlows flows={flows} t={t} />
+            </>
+          )}
+          {screens && (
+            <>
+              <h2 id={looksId}>{t.looks}</h2>
+              <WorkScreens screens={screens} t={t} />
+            </>
+          )}
+          {figures}
+        </div>
+      </div>
     </>
   );
 }
 
-type Props = SiteFrameProps & { work: WorkView; group: WorkView["groups"][number]; number: number };
+type Props = SiteFrameProps & {
+  work: WorkView;
+  group: WorkView["groups"][number];
+  number: number;
+  toc?: TocItem[];
+  children?: ReactNode;
+  flows?: WorkFlow[] | null;
+  screens?: WorkScreen[] | null;
+};
 
-export function WorkPage({ work, group, number, ...frame }: Props) {
+export function WorkPage({ work, group, number, toc, children, flows, screens, ...frame }: Props) {
   return (
     <SiteFrame {...frame}>
       <main id="main" className={s.main}>
-        <WorkCase work={work} group={group} number={number} dict={frame.dict} lang={frame.lang} />
+        <WorkCase work={work} group={group} number={number} dict={frame.dict} lang={frame.lang} toc={toc} flows={flows} screens={screens}>
+          {children}
+        </WorkCase>
       </main>
     </SiteFrame>
   );

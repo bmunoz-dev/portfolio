@@ -1,5 +1,3 @@
-import cards from "@/components/live/ProjectsPanel.module.css";
-import type { StatsBodyProps } from "@/components/live/StatsBody";
 import type { WorkView } from "@/content/work";
 import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/get-dictionary";
@@ -8,9 +6,16 @@ import { asOfLabel, periodRange, weekTotals, workCalendar } from "@/lib/work-per
 export const fill = (template: string, values: Record<string, string | number>) =>
   template.replace(/\{(\w+)\}/g, (_, k: string) => String(values[k] ?? `{${k}}`));
 
+type Forms = { one: string; other: string };
+
+/** The singular or plural form for `n` in the page's language. */
+const form = (forms: Forms, n: number, lang: Locale) => (new Intl.PluralRules(lang).select(n) === "one" ? forms.one : forms.other);
+
 /** The singular or plural form for `n` in the page's language, with `{n}` filled in. */
-export const count = (forms: { one: string; other: string }, n: number, lang: Locale) =>
-  fill(new Intl.PluralRules(lang).select(n) === "one" ? forms.one : forms.other, { n });
+export const count = (forms: Forms, n: number, lang: Locale) => fill(form(forms, n, lang), { n });
+
+/** One figure of an area's page: the number, then what it counts ("53", "commits"). */
+export type WorkFigure = { value: string; label: string };
 
 export type WorkGroupView = {
   /** Activity per week, oldest first: the bars of the About row. */
@@ -19,17 +24,25 @@ export type WorkGroupView = {
   spoken: string;
   /** "Private · 3 repos". */
   repos: string;
-  /** The numbers, as StatsBody draws them. */
-  stats: StatsBodyProps;
+  /** The line of figures under the area's page: commits, pull requests, repositories and the tests ratio. */
+  figures: WorkFigure[];
+  /** "Data as of Dec 8, 2026". */
+  asOf: string;
 };
 
 /** One work area's numbers in the page's language: the About row and the area's own page read them from here. */
 export function workGroupView(work: WorkView, group: WorkView["groups"][number], dict: Dictionary, lang: Locale): WorkGroupView {
   const e = dict.experience;
+  const f = dict.work.figures;
   const { stats } = group;
   const range = periodRange(work.start, work.end, work.generatedAt);
   const asOf = asOfLabel(work.generatedAt, lang);
   const calendar = workCalendar(stats.days, range.from, range.to);
+  // Test lines per line of code, with the page's decimal separator ("1.24", "1,24").
+  const ratio =
+    stats.areas.code > 0
+      ? new Intl.NumberFormat(lang, { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(stats.areas.tests / stats.areas.code)
+      : null;
   return {
     weeks: weekTotals(calendar),
     spoken: fill(e.summary, {
@@ -39,16 +52,12 @@ export function workGroupView(work: WorkView, group: WorkView["groups"][number],
       date: asOf,
     }),
     repos: count(e.private, stats.repos, lang),
-    stats: {
-      big: String(stats.commits),
-      label: `${count(e.commitWord, stats.commits, lang)} · ${count(e.prs, stats.prs, lang)}`,
-      status: <span className={cards.k}>{fill(e.asOf, { date: asOf })}</span>,
-      additions: stats.additions,
-      deletions: stats.deletions,
-      calendar,
-      areas: stats.areas,
-      languages: stats.languages,
-      p: dict.projects,
-    },
+    figures: [
+      { value: String(stats.commits), label: form(f.commits, stats.commits, lang) },
+      { value: String(stats.prs), label: form(f.prs, stats.prs, lang) },
+      { value: String(stats.repos), label: form(f.repos, stats.repos, lang) },
+      ...(ratio === null ? [] : [{ value: ratio, label: f.ratio }]),
+    ],
+    asOf: fill(e.asOf, { date: asOf }),
   };
 }

@@ -203,12 +203,35 @@
     "back": "About",
     "details": "Work details",
     "card": "WORK",
+    "numbers": "Numbers",
     "spec": {
       "company": "COMPANY",
       "period": "PERIOD",
       "repos": "REPOS",
       "prs": "PRS"
-    }
+    },
+    "how": "How it works now",
+    "flows": "Walkthroughs",
+    "step": "Step {n}",
+    "new": "new",
+    "figures": {
+      "commits": {
+        "one": "commit",
+        "other": "commits"
+      },
+      "prs": {
+        "one": "pull request",
+        "other": "pull requests"
+      },
+      "repos": {
+        "one": "repository",
+        "other": "repositories"
+      },
+      "ratio": "test lines per line of code"
+    },
+    "looks": "How it looks now",
+    "screens": "Screens",
+    "note": "Note"
   },
   "meta": {
     "title": "B. Muñoz · Backend Developer",

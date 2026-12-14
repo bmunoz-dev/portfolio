@@ -1,0 +1,14 @@
+## Problem
+
+The company's applications share one user and authentication service, and it was missing three things. The terms and the privacy policy were two fixed URLs, with no versions or effective dates, and nothing recorded which version each user had accepted. So there was no way to require anyone to accept a new version. Other services needed to find a user by email without letting anyone learn which emails are registered. And a security review had found open permissions and 500 errors that needed closing.
+
+## What I did
+
+- **Versioned legal documents.** Each document has versions with an effective window, and every acceptance is tied to one version. The migration keeps the acceptances that already existed. Login and token refresh report what is pending: if a document is required, the user has to accept it to go on. When an admin publishes a new version, the previous one is closed.
+- **An email lookup that gives nobody away.** The endpoint is for service credentials only. It answers the same way, in shape and in timing, whether or not the user exists. It is rate limited and logs to the audit trail with the email encrypted.
+- **Security findings.** Any signed-in user could create, edit and delete roles. Now that takes an admin, and the role list only shows the roles of the token's app. I also fixed 500 errors, an update that answered before it had finished saving, an audit log that recorded "system" as the author instead of the real user, and an exception filter that wiped business error codes.
+- **Sign-up through OIDC**, plus CI upkeep across the three repositories.
+
+## Result
+
+Every acceptance is tied to a dated version, and services resolve users by email without revealing who is registered. The critical role finding and the 500 errors each have their fix, with tests, in a pull request of their own.
