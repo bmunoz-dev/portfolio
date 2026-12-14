@@ -76,6 +76,11 @@
   color: var(--ink-label);
 }
 
+.split {
+  max-width: 62ch;
+  margin-top: 1rem;
+}
+
 .bars {
   align-items: flex-end;
   gap: 2px;

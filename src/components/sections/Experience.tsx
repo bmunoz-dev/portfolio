@@ -1,3 +1,4 @@
+import { AreaSplit } from "@/components/live/AreaSplit";
 import type { WorkView } from "@/content/work";
 import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/get-dictionary";
@@ -18,7 +19,7 @@ function BlockHead({ title, meta }: { title: string; meta: string }) {
 
 /**
  * The job block of About: the company and its period, one line on the work, and one row per area with the numbers
- * of the last snapshot. Each row links to the area's own page, where the full numbers are.
+ * of the last snapshot and where its lines went. Each row links to the area's own page, where the full numbers are.
  */
 export function Experience({ work, dict, lang }: { work: WorkView; dict: Dictionary; lang: Locale }) {
   const e = dict.experience;
@@ -43,6 +44,7 @@ export function Experience({ work, dict, lang }: { work: WorkView; dict: Diction
               weeks={view.weeks}
               spoken={view.spoken}
               href={`/${lang}/work/${id}`}
+              split={<AreaSplit areas={stats.areas} p={dict.projects} />}
             />
           );
         })}

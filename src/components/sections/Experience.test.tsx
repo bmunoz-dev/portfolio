@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { render, screen, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import type { WorkView } from "@/content/work";
 import en from "@/i18n/dictionaries/en.json";
@@ -67,10 +67,17 @@ describe("Experience", () => {
 
   it("sums each area up in its row and leaves the calendar to its page", () => {
     render(<Experience work={view()} dict={es} lang="es" />);
-    // The row says what it is: its number, name, line, weeks and count; the calendar is not drawn here.
+    // The row says what it is: its number, name, line, where its lines went, weeks and count; the calendar is not
+    // drawn here.
     const head = rows()[1].firstElementChild!;
-    expect(head.textContent).toMatch(/^02ERP sobre OdooWhat ERP sobre Odoo does\.53/);
-    expect(head.querySelectorAll("i")).toHaveLength(24);
+    expect(head.textContent).toMatch(/^02ERP sobre OdooWhat ERP sobre Odoo does\.Líneas escritas en: Código 60%, Tests 30%, Docs 5%, Config 5%\.Líneas escritas enCódigo60%Tests30%Docs5%Config5%53/);
+    expect(head.querySelectorAll("[data-split] i")).toHaveLength(4);
+    expect(head.querySelectorAll("i:not([data-split] i)")).toHaveLength(24);
+    // Screen readers hear the split as one sentence, not the bar and legend.
+    expect(head.querySelector("[data-split]")!.closest("[aria-hidden]")).not.toBeNull();
+    expect(within(head as HTMLElement).getByText("Líneas escritas en: Código 60%, Tests 30%, Docs 5%, Config 5%.")).toHaveClass(
+      "visually-hidden",
+    );
     expect(document.querySelector("[data-mode]")).toBeNull();
   });
 

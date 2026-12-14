@@ -39,4 +39,11 @@ describe("ProjectRow", () => {
     const { container } = render(row(null));
     expect(container.textContent).not.toContain("commits on");
   });
+
+  it("draws where the lines went under its line, when given", () => {
+    const { container } = render(
+      <ProjectRow id="a" index={1} name="Alpha" description="What Alpha is." count="7" weeks={[1]} spoken={null} href="/x" split={<p>split</p>} />,
+    );
+    expect(container.querySelector("h4")!.parentElement!.lastElementChild!.textContent).toBe("split");
+  });
 });
