@@ -1,6 +1,6 @@
 /*
  * The wrappers are always rendered (DropsStack keeps one tree, so hydration and the switch to full motion never
- * rebuild the cards), but they only make boxes in the stacked mode; elsewhere the section lays out its heading and grid.
+ * rebuild the cards), but they only make boxes in the stacked mode; elsewhere the section lays out its bar and grid.
  */
 .layout,
 .aside,
@@ -9,11 +9,12 @@
 }
 
 /*
- * Pinned (full motion) mode only. Two columns that fill the pinned viewport:
- * left, the section heading on top, the active drop's info panel and the "01 / 03" counter at the bottom;
- * right, the progress bars and the card stack, aligned with the heading's top.
+ * Pinned (full motion) mode only. Under the section's bar, two columns that fill the rest of the viewport:
+ * left, the active drop's info panel on top and the "01 / 03" counter at the bottom;
+ * right, the progress bars and the card stack.
  */
 [data-stack] .layout {
+  padding-top: calc(40 * var(--su));
   flex: 1;
   display: grid;
   grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
@@ -29,16 +30,12 @@
   min-height: 0;
 }
 
-/* The info panels share one cell between the heading and the counter, so they swap in place. */
+/* The info panels share one cell above the counter, so they swap in place. Their top lines up with the bars. */
 .info {
   display: grid;
   flex: 1;
   min-height: 0;
-}
-
-/* The heading's own bottom margin is for the flow layout; here the column handles spacing. */
-[data-stack] .aside > :first-child {
-  margin-bottom: 0;
+  padding-top: calc(20 * var(--su));
 }
 
 .counterBlock {
@@ -85,7 +82,6 @@
   /* Room for the covered cards that peek out above the top one (14px per level). */
   gap: calc(48 * var(--su));
   min-height: 0;
-  /* Line the bars up with the cap height of the heading on the left. */
   padding-top: calc(20 * var(--su));
 }
 

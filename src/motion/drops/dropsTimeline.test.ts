@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it } from "vitest";
 import { gsap } from "@/motion/gsap";
-import { activeCard, barProgress, buildDropsTimeline, clearDropsState, COVERED } from "./dropsTimeline";
+import { activeCard, barProgress, buildDropsEntrance, buildDropsTimeline, clearDropsState, COVERED } from "./dropsTimeline";
 
 // Mirrors the DOM DropsStack renders in full mode: info panels on the left, bars above the card stack on the right.
 function dropsFixture(n = 3): HTMLElement {
@@ -10,7 +10,8 @@ function dropsFixture(n = 3): HTMLElement {
   const infos = Array.from({ length: n }, (_, i) => `<div data-drop-info>SUMMARY 0${i + 1}</div>`).join("");
   const bars = Array.from({ length: n }, () => '<span data-progress="0"><span data-progress-fill></span></span>').join("");
   const cards = Array.from({ length: n }, (_, i) => `<article data-drop>DROP 0${i + 1}</article>`).join("");
-  root.innerHTML = `<h2>01 DROPS</h2><div>${infos}</div><div aria-hidden="true">${bars}</div><div>${cards}</div>`;
+  const index = Array.from({ length: n }, (_, i) => `<a data-drop-index>0${i + 1}</a>`).join("");
+  root.innerHTML = `<h2>01 DROPS</h2><nav>${index}</nav><div>${infos}</div><div aria-hidden="true">${bars}</div><div>${cards}</div>`;
   document.body.appendChild(root);
   return root;
 }
@@ -55,6 +56,44 @@ describe("activeCard", () => {
   });
 });
 
+describe("buildDropsEntrance", () => {
+  const barFixture = () => {
+    const root = dropsFixture();
+    root.insertAdjacentHTML("afterbegin", '<div data-drops-bar><h2>01 DROPS</h2><span data-drops-rise>A</span><span data-drops-rise>B</span></div>');
+    const bar = root.querySelector<HTMLElement>("[data-drops-bar]")!;
+    Object.defineProperty(bar, "offsetHeight", { value: 76 });
+    return { root, bar };
+  };
+
+  it("draws the bar, raises its text and slides the first card in with its name opening, and undoes it on the way back", () => {
+    const { root, bar } = barFixture();
+    const card = root.querySelector<HTMLElement>("[data-drop]")!;
+    let tl!: gsap.core.Timeline;
+    ctx = gsap.context(() => {
+      buildDropsTimeline(root);
+      tl = buildDropsEntrance(root);
+    }, root);
+    const state = () => [
+      Number(bar.style.getPropertyValue("--drawn")),
+      num(bar.querySelector("h2")!, "y"),
+      num(bar.querySelector("[data-drops-rise]")!, "y"),
+      Number(card.style.getPropertyValue("--open")),
+      num(card.parentElement!, "y") / window.innerHeight,
+    ];
+    // Before any scroll every name is already out of sight, not only the first.
+    expect([...bar.querySelectorAll("[data-drops-rise]")].map((el) => num(el, "y"))).toEqual([76, 76]);
+    tl.progress(0.001).progress(0);
+    expect(state()).toEqual([0, 76, 76, 0, expect.closeTo(0.4, 2)]);
+    tl.progress(1);
+    expect(state()).toEqual([1, 0, 0, 1, 0]);
+    tl.progress(0);
+    expect(state()).toEqual([0, 76, 76, 0, expect.closeTo(0.4, 2)]);
+    ctx.revert();
+    clearDropsState(root);
+    expect([bar.style.getPropertyValue("--drawn"), card.style.getPropertyValue("--open")]).toEqual(["", ""]);
+  });
+});
+
 describe("buildDropsTimeline", () => {
   it("reports the card on top as the playhead crosses each slide", () => {
     const seen: number[] = [];
@@ -66,6 +105,17 @@ describe("buildDropsTimeline", () => {
     tl.progress(1);
     tl.progress(0);
     expect(seen).toEqual([0, 1, 2, 0]);
+  });
+
+  it("marks the index entry of the card on top, until the state is cleared", () => {
+    const root = dropsFixture();
+    const marked = () => [...root.querySelectorAll("[data-drop-index]")].map((a) => a.hasAttribute("data-active"));
+    const tl = build(root);
+    expect(marked()).toEqual([true, false, false]);
+    tl.time(1.5);
+    expect(marked()).toEqual([false, true, false]);
+    clearDropsState(root);
+    expect(marked()).toEqual([false, false, false]);
   });
 
   it("lasts one unit per card", () => {

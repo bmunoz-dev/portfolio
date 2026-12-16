@@ -20,7 +20,7 @@ export function HomePage({ about, drops, material, work, ...frame }: Props) {
     <SiteFrame {...frame}>
       <main id="main">
         <Hero profile={profile} dict={dict} />
-        <Drops drops={drops} lang={lang} viewLabel={dict.cursor.viewDrop} />
+        <Drops drops={drops} lang={lang} viewLabel={dict.cursor.viewDrop} indexLabel={dict.drops.index} />
         {material}
         <About about={about} dict={dict} lang={lang} work={work} />
         <Contact profile={profile} dict={dict} />

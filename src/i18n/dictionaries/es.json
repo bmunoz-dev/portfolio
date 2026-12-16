@@ -24,6 +24,9 @@
       "place": "Medellín · CO"
     }
   },
+  "drops": {
+    "index": "Proyectos"
+  },
   "cursor": {
     "scroll": "DESLIZA",
     "viewDrop": "VER DROP",

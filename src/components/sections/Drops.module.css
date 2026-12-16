@@ -6,10 +6,10 @@
  */
 
 .drops {
-  padding: 2.5rem 1rem 3rem;
+  padding: 0 1rem 3rem;
   background: var(--strip);
-  border-top: 1px solid var(--rule);
-  scroll-margin-top: var(--nav-h);
+  /* Its bar (DropsBar) clears the fixed nav, so anchors land on the section's own top. */
+  scroll-margin-top: 0;
 }
 
 .grid {
@@ -22,6 +22,7 @@
 /* ---------- Card ---------- */
 .card {
   min-width: 0;
+  scroll-margin-top: calc(var(--nav-h) + 1rem);
   border: 2px solid var(--line);
   background: var(--paper);
   color: var(--ink);
@@ -176,7 +177,7 @@
 
 @media (min-width: 768px) {
   .drops {
-    padding: 2.5rem var(--gutter) 3.5rem;
+    padding: 0 var(--gutter) 3.5rem;
   }
 
   .grid {
@@ -199,15 +200,14 @@
 
 /*
  * Story stack (full motion mode, set by DropsStack): the section is pinned for a while, so it fills the
- * viewport, heading on top, and every card shares one grid cell (later cards paint over earlier ones).
+ * viewport, the bar on top, and every card shares one grid cell (later cards paint over earlier ones).
  */
 .drops[data-stack] {
   display: flex;
   flex-direction: column;
   height: 100vh;
-  /* The section's own top lands at 0 (the Work link and the pin start there); its padding clears the fixed nav. */
-  padding: calc(var(--nav-h) + 40 * var(--su)) var(--gutter) calc(56 * var(--su));
-  scroll-margin-top: 0;
+  /* The section's own top lands at 0 (the Work link and the pin start there), with the bar under the fixed nav. */
+  padding: 0 var(--gutter) calc(56 * var(--su));
   overflow: clip;
 }
 
@@ -245,7 +245,7 @@
 .info {
   grid-area: 1 / 1;
   display: grid;
-  align-content: end;
+  align-content: start;
   gap: calc(20 * var(--su));
   opacity: 0;
   transform: translateY(calc(12 * var(--su)));
@@ -261,8 +261,6 @@
 
 .summary {
   margin: 0;
-  padding-top: calc(20 * var(--su));
-  border-top: 1px solid var(--line);
   font-size: calc(19 * var(--su));
   line-height: 1.45;
   color: var(--ink-2);

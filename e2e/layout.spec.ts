@@ -163,7 +163,7 @@ test("section headings land below the menu controls", async ({ page }) => {
   await expect(page.getByRole("heading", { level: 2, name: "03 ABOUT" })).toBeInViewport({ ratio: 1 });
 });
 
-test("the pinned drops heading clears the menu controls", async ({ page }) => {
+test("the docked drops bar shares the menu controls' row without touching them, and the stack starts below", async ({ page }) => {
   await page.setViewportSize({ width: 1920, height: 1080 });
   await page.goto("/en");
   await expect(page.locator(".pin-spacer:has([data-drops])")).toHaveCount(1);
@@ -172,7 +172,12 @@ test("the pinned drops heading clears the menu controls", async ({ page }) => {
     .poll(async () => page.locator("#work").evaluate((el) => Math.abs(el.getBoundingClientRect().top)), { timeout: 5000 })
     .toBeLessThan(4);
   const heading = (await page.getByRole("heading", { level: 2, name: "01 DROPS" }).boundingBox())!;
-  expect(heading.y).toBeGreaterThan(await controlsBottom(page));
+  const index = (await page.locator("[data-drop-index]").last().boundingBox())!;
+  const lang = (await page.locator("header").getByRole("link", { name: "ES", exact: true }).first().boundingBox())!;
+  expect(heading.y).toBeGreaterThanOrEqual(0);
+  expect(heading.x + heading.width).toBeLessThan(index.x);
+  expect(index.x + index.width).toBeLessThan(lang.x);
+  expect((await page.locator("[data-drop]").first().boundingBox())!.y).toBeGreaterThan(await controlsBottom(page));
 });
 
 // ---------- Footer ----------

@@ -3,11 +3,11 @@ import type { Locale } from "@/i18n/config";
 import { DropsStack } from "@/motion/drops/DropsStack";
 import { DropCard, dropLabel } from "./DropCard";
 import s from "./Drops.module.css";
-import { SectionHeader } from "./SectionHeader";
+import { DropsBar } from "./DropsBar";
 
-type Props = { drops: DropMeta[]; lang: Locale; viewLabel: string };
+type Props = { drops: DropMeta[]; lang: Locale; viewLabel: string; indexLabel: string };
 
-export function Drops({ drops, lang, viewLabel }: Props) {
+export function Drops({ drops, lang, viewLabel, indexLabel }: Props) {
   return (
     <DropsStack
       id="work"
@@ -16,7 +16,7 @@ export function Drops({ drops, lang, viewLabel }: Props) {
       data-drops
       count={drops.length}
       labels={drops.map(dropLabel)}
-      heading={<SectionHeader id="work-title" num="01" title="DROPS" />}
+      bar={<DropsBar drops={drops} label={indexLabel} />}
       info={drops.map((d) => (
         // The summary also opens the drop's own page; here it only travels with its card, so it is not read twice.
         <div key={d.slug} className={s.info} data-drop-info aria-hidden="true">

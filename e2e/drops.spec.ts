@@ -284,3 +284,115 @@ test("the keyboard ring on a drop card stands clear of the card's accent border"
   const offset = await link.evaluate((a) => parseFloat(getComputedStyle(a).outlineOffset));
   expect(offset).toBeGreaterThanOrEqual(6);
 });
+
+const bar = (page: Page) => page.locator("[data-drops-bar]");
+const index = (page: Page) => bar(page).getByRole("link");
+
+test("the bar rides up with the page and stays docked on top for the whole stack, clear of the nav", async ({ page }) => {
+  for (const width of [1440, 1024]) {
+    await page.setViewportSize({ width, height: 800 });
+    await page.goto("/es");
+    await expect(dropsPin(page)).toHaveCount(1);
+    await expect(index(page)).toHaveText(["Portafolio + API", "andERP", "Nexus Soft"]);
+    for (const [f, current] of [[0.05, 0], [0.55, 1], [0.95, 2]] as const) {
+      await scrollIntoPin(page, f);
+      const b = (await bar(page).boundingBox())!;
+      expect(b.y).toBeGreaterThanOrEqual(0);
+      expect(b.y).toBeLessThan(2);
+      await expect(bar(page).locator("[data-drop-index][data-active]")).toHaveCount(1);
+      await expect(index(page).nth(current)).toHaveAttribute("data-active", "");
+    }
+    const last = (await index(page).last().boundingBox())!;
+    const lang = (await page.locator("header").getByRole("link", { name: /^(ES|Español)/i }).first().boundingBox())!;
+    expect(last.x + last.width).toBeLessThan(lang.x);
+    // The covered cards that peek out above the top one stay below the bar.
+    const b = (await bar(page).boundingBox())!;
+    expect((await page.locator("[data-drop]").first().boundingBox())!.y).toBeGreaterThan(b.y + b.height);
+  }
+});
+
+test("an index entry brings its card on top, from the hero and from below the stack", async ({ page }) => {
+  await page.goto("/es");
+  await expect(dropsPin(page)).toHaveCount(1);
+  await index(page).nth(1).click();
+  await expect(page.locator("[data-drops-current]")).toHaveText("02", { timeout: 5000 });
+  await expect(page.locator("[data-drop]").nth(1)).toBeInViewport({ ratio: 1 });
+  await index(page).nth(2).click();
+  await expect(page.locator("[data-drops-current]")).toHaveText("03", { timeout: 5000 });
+  await index(page).nth(0).click();
+  await expect(page.locator("[data-drops-current]")).toHaveText("01", { timeout: 5000 });
+  await expect.poll(async () => (await bar(page).boundingBox())!.y, { timeout: 5000 }).toBeLessThan(2);
+
+  // After the pin has played the section's own top sits at the end of its spacer: the link must not land there.
+  await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+  await page.waitForTimeout(800);
+  await index(page).nth(1).dispatchEvent("click", { detail: 1 });
+  await expect(page.locator("[data-drops-current]")).toHaveText("02", { timeout: 5000 });
+  await expect(page.locator("[data-drop]").nth(1)).toBeInViewport({ ratio: 1 });
+});
+
+test("Enter on an index entry moves the focus to its card", async ({ page }) => {
+  await page.goto("/es");
+  await expect(dropsPin(page)).toHaveCount(1);
+  await page.keyboard.press("Tab");
+  await index(page).nth(2).focus();
+  await page.keyboard.press("Enter");
+  await expect(page.locator("[data-drop]").nth(2).getByRole("link")).toBeFocused();
+  await expect(page.locator("[data-drops-current]")).toHaveText("03", { timeout: 5000 });
+  await expect(page.locator("[data-drop]").nth(2)).toBeInViewport({ ratio: 1 });
+});
+
+test("without the stack an index entry is a plain anchor to its card @reduced", async ({ page }) => {
+  await page.goto("/es");
+  await index(page).nth(2).click();
+  await expect(page).toHaveURL(/#drop-nexus-soft$/);
+  await expect(page.locator("[data-drop]").nth(2)).toBeInViewport({ ratio: 1 });
+});
+
+/** How far the bar has put itself together: its line's share of the width, and the heading's offset in pixels. */
+const assembly = (page: Page) =>
+  bar(page).evaluate((el) => {
+    const matrix = (t: string) => new DOMMatrix(t === "none" ? undefined : t);
+    return {
+      line: matrix(getComputedStyle(el, "::after").transform).a,
+      heading: Math.round(matrix(getComputedStyle(el.querySelector("h2")!).transform).f),
+      open: Number(document.querySelector<HTMLElement>("[data-drop]")!.style.getPropertyValue("--open") || 1),
+    };
+  });
+
+test("nothing of the drops shows on the first screen; the section puts itself together with the scroll", async ({ page }) => {
+  await page.goto("/es");
+  await expect(dropsPin(page)).toHaveCount(1);
+  await expect(page.locator("#work")).not.toBeInViewport();
+  const vh = page.viewportSize()!.height;
+  const at = async (f: number) => {
+    await page.evaluate((y) => window.scrollTo(0, y), Math.round(vh * f));
+    await page.waitForTimeout(500);
+    return assembly(page);
+  };
+  expect(await at(0)).toEqual({ line: 0, heading: 76, open: 0 });
+  const mid = await at(0.4);
+  expect(mid.line).toBeGreaterThan(0.4);
+  expect(mid.line).toBeLessThan(1);
+  expect(mid.open).toBeLessThan(0.5);
+  expect(await at(0.85)).toEqual({ line: 1, heading: 0, open: 1 });
+  expect(await at(0)).toEqual({ line: 0, heading: 76, open: 0 });
+});
+
+test("with reduced motion the bar is whole from the start @reduced", async ({ page }) => {
+  await page.goto("/es");
+  expect(await assembly(page)).toEqual({ line: 1, heading: 0, open: 1 });
+});
+
+test("on a phone the bar is the heading alone, drawn by the scroll, and goes away with the page @mobile", async ({ page }) => {
+  await page.goto("/es");
+  await expect(bar(page)).not.toBeInViewport();
+  expect((await assembly(page)).line).toBe(0);
+  await page.evaluate(() => window.scrollTo(0, window.innerHeight * 0.8));
+  await expect.poll(() => assembly(page)).toEqual({ line: 1, heading: 0, open: 1 });
+  await expect(bar(page)).toBeInViewport({ ratio: 1 });
+  await expect(page.getByRole("heading", { level: 2, name: "01 DROPS" })).toBeVisible();
+  await expect(bar(page).getByRole("navigation")).toBeHidden();
+  await page.evaluate(() => window.scrollTo(0, window.innerHeight * 2));
+  await expect(bar(page)).not.toBeInViewport();
+});

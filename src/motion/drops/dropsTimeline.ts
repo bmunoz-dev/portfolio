@@ -13,7 +13,8 @@ import { gsap } from "@/motion/gsap";
  * Only transform and opacity are animated, so the compositor moves the cards without repainting them: a covered card
  * is dimmed by a black shade laid over it ([data-drop-shade], added here) at 40% opacity, which looks the same as
  * brightness(0.6). The bars are painted from the playhead (data-progress + scaleX). The info panel of the card on top
- * is marked data-active, and Drops.module.css crossfades the panels in a fixed time.
+ * is marked data-active, and Drops.module.css crossfades the panels in a fixed time. So is its entry in the bar's
+ * index ([data-drop-index]).
  */
 
 /** How a card looks once it's covered (depth 1); deeper cards repeat the step. */
@@ -42,19 +43,48 @@ const shadeState = (d: number) => ({ opacity: d > 0 ? 1 - COVERED.brightness : 0
 
 const SHADE = "data-drop-shade";
 
-/** Undo what the timeline writes outside GSAP's own records: call it after reverting the timeline's context. */
+/** Undo what the timelines write outside GSAP's own records: call it after reverting their context. */
 export function clearDropsState(root: HTMLElement): void {
+  root.querySelector<HTMLElement>("[data-drops-bar]")?.style.removeProperty("--drawn");
   for (const c of root.querySelectorAll<HTMLElement>("[data-drop]")) {
     c.removeAttribute("data-covered");
     c.style.removeProperty("--open");
     c.querySelector(`:scope > [${SHADE}]`)?.remove();
   }
-  for (const el of root.querySelectorAll<HTMLElement>("[data-drop-info]")) el.removeAttribute("data-active");
+  for (const el of root.querySelectorAll<HTMLElement>("[data-drop-info], [data-drop-index]")) el.removeAttribute("data-active");
+}
+
+/**
+ * The section putting itself together as it comes in under the hero, scrubbed until just before the pin: the bar's
+ * lines draw from the left, the heading and then each name rise out of the bottom one, and the first card slides up
+ * into its place while its name opens, the way the other cards do. One unit long. Build it after
+ * buildDropsTimeline, which leaves the first card open.
+ */
+export function buildDropsEntrance(root: HTMLElement): gsap.core.Timeline {
+  const bar = root.querySelector<HTMLElement>("[data-drops-bar]");
+  const card = root.querySelector<HTMLElement>("[data-drop]");
+  const tl = gsap.timeline({ defaults: { ease: "none" } });
+  if (bar) {
+    // The bar clips its content, so one bar's height down is out of sight.
+    const y = () => bar.offsetHeight;
+    // A staggered fromTo only places its first target ahead of time: put every one out of sight now.
+    gsap.set(bar.querySelectorAll("h2, [data-drops-rise]"), { y });
+    tl.fromTo(bar, { "--drawn": 0 }, { "--drawn": 1, duration: 0.6 }, 0);
+    tl.fromTo(bar.querySelectorAll("h2"), { y }, { y: 0, duration: 0.35, ease: "power2.out" }, 0.12);
+    tl.fromTo(bar.querySelectorAll("[data-drops-rise]"), { y }, { y: 0, duration: 0.3, stagger: 0.08, ease: "power2.out" }, 0.28);
+  }
+  // The cards' box, not the card: the stack's own timeline moves the card, and the two must not fight over it.
+  if (card?.parentElement) {
+    tl.fromTo(card.parentElement, { y: () => window.innerHeight * 0.4 }, { y: 0, duration: 0.85, ease: "power1.out" }, 0.15);
+  }
+  if (card) tl.fromTo(card, { "--open": 0 }, { "--open": 1, duration: 0.5, ease: "power2.inOut" }, 0.5);
+  return tl;
 }
 
 export function buildDropsTimeline(root: HTMLElement, onActive?: (index: number) => void): gsap.core.Timeline {
   const cards = [...root.querySelectorAll<HTMLElement>("[data-drop]")];
   const infos = [...root.querySelectorAll<HTMLElement>("[data-drop-info]")];
+  const index = [...root.querySelectorAll<HTMLElement>("[data-drop-index]")];
   const bars = [...root.querySelectorAll<HTMLElement>("[data-progress]")].map((bar) => ({
     bar,
     fill: bar.querySelector<HTMLElement>("[data-progress-fill]"),
@@ -84,6 +114,7 @@ export function buildDropsTimeline(root: HTMLElement, onActive?: (index: number)
       cards.forEach((c, i) => c.toggleAttribute("data-covered", i < a));
       // The left column shows the info of the card on top.
       infos.forEach((el, i) => el.toggleAttribute("data-active", i === a));
+      index.forEach((el, i) => el.toggleAttribute("data-active", i === a));
       onActive?.(a);
     }
   };

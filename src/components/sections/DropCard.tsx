@@ -47,13 +47,13 @@ export function DropCard({ drop, index, lang, viewLabel }: Props) {
 
   if (soon) {
     return (
-      <article className={s.card} data-drop data-status="coming-soon" data-cursor="comingSoon">
+      <article id={`drop-${drop.slug}`} className={s.card} data-drop data-status="coming-soon" data-cursor="comingSoon">
         <div className={s.box}>{body}</div>
       </article>
     );
   }
   return (
-    <article className={s.card} data-drop data-status="published">
+    <article id={`drop-${drop.slug}`} className={s.card} data-drop data-status="published">
       <a className={`${s.box} ${s.link}`} href={`/${lang}/drops/${drop.slug}`} data-cursor="viewDrop">
         {body}
       </a>
