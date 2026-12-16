@@ -7,11 +7,12 @@ import { createName } from "./name.js";
 const $ = (id) => document.getElementById(id);
 const q = new URLSearchParams(location.search);
 const V = q.get("v") || "hoy";
-const el = Object.fromEntries(["track", "stage", "hero", "stars", "inner", "mark", "heroShade", "drops", "tag", "cta", "t", "frame", "cut", "ground", "layout", "cur", "kind", "bars"].map((k) => [k, $(k)]));
+const el = Object.fromEntries(["track", "stage", "hero", "stars", "inner", "mark", "heroShade", "drops", "tag", "cta", "t", "frame", "cut", "ground", "layout", "sill", "pause", "cur", "kind", "bars"].map((k) => [k, $(k)]));
 const cards = [...document.querySelectorAll(".card")];
 const shades = cards.map((c) => c.querySelector(".shade"));
 const infos = [...document.querySelectorAll(".info")];
 const fills = [...el.bars.querySelectorAll("i")];
+const sillLinks = [...el.sill.querySelectorAll("a")];
 const KINDS = ["CASE STUDY", "SIDE PROJECT", "CASE STUDY"];
 
 const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
@@ -23,7 +24,7 @@ const ty = (node, y) => (node.style.transform = `translate3d(0,${y}px,0)`);
 const name = createName(el.mark);
 const field = createField(el.stars);
 let W = 0, H = 0;
-let dolly = 0, starsOn = true;
+let dolly = 0, trail = 0, starsOn = true;
 const siteDolly = (s) => smooth(clamp(s / (H * 0.45)));
 
 /* ---------- the site's card stack, from the moment Drops pins ---------- */
@@ -45,6 +46,7 @@ function stack(u) {
   });
   fills.forEach((f, i) => (f.style.transform = `scaleX(${clamp(u - i)})`));
   infos.forEach((x, i) => x.classList.toggle("on", i === a));
+  sillLinks.forEach((x, i) => x.classList.toggle("on", i === a));
   el.cur.textContent = `0${a + 1}`;
   el.kind.textContent = KINDS[a];
 }
@@ -130,8 +132,43 @@ const variants = {
     dolly = siteDolly(s);
   },
 };
+
+/* ---------- third round: the principle behind each reference, not its shape ---------- */
+let flip = null;
+Object.assign(variants, {
+  /* Drops' own heading is the bottom edge of the first screen; it rides up with the page and docks as the top bar. */
+  umbral(p, s) {
+    ty(el.hero, -s);
+    ty(el.stars, Math.min(s, H));
+    ty(el.drops, L - s);
+    dolly = siteDolly(s);
+    el.sill.style.setProperty("--go", 1 - span(p, 0, 0.3));
+  },
+
+  /* The hero holds still while the name's purple rises over it; what it covers swaps its colours. */
+  relevo(p, s) {
+    const lead = Math.max(0, H - 1.7 * s), tail = Math.min(H, L - s);
+    flip.style.clipPath = `inset(${lead}px 0 ${H - tail}px 0)`;
+    ty(el.drops, tail);
+  },
+
+  /* The page moves as today; the cloud answers the scroll: its particles draw out into vertical lines. */
+  estela(p, s) {
+    flow(s);
+    trail = smooth(span(p, 0, 0.55));
+  },
+
+  /* The page moves as today over a still cloud, with one sentence alone on screen before Drops. */
+  pausa(p, s) {
+    ty(el.inner, -s);
+    ty(el.pause, 1.22 * H - s);
+    ty(el.drops, Math.min(H, L - s));
+    dolly = siteDolly(s);
+  },
+});
 const variant = variants[V] || variants.hoy;
-const LENGTH = { corte: 0.7 }; // screens from the hero to the pinned Drops
+const LENGTH = { corte: 0.7, relevo: 1.25, pausa: 1.6 }; // screens from the hero to the pinned Drops
+if (V === "umbral") el.sill.querySelector(".sill-title").append($("w"));
 const aside = document.querySelector(".aside");
 const box = {}; // where things rest, measured in layout()
 el.stage.classList.add(`v-${V}`);
@@ -159,17 +196,29 @@ let L = 1;
 function layout() {
   const still = plain();
   document.documentElement.classList.toggle("plain", still);
-  for (const n of [el.hero, el.drops, el.stars, el.inner, ...cards]) n.style.transform = "";
+  for (const n of [el.hero, el.drops, el.stars, el.inner, el.pause, ...cards]) n.style.transform = "";
   for (const n of [el.cta, el.t, cards[0]]) n.style.clipPath = "";
   for (const n of [el.drops, el.hero]) n.style.visibility = "";
   for (const n of [el.ground, aside, el.bars]) n.style.opacity = "";
   W = el.stage.clientWidth;
   H = still ? innerHeight : el.stage.clientHeight;
-  name.layout(W, H);
+  const sill = V === "umbral" ? el.sill.offsetHeight : 0;
+  name.layout(W, H - sill);
   fitCards();
   const s = Math.min(devicePixelRatio || 1, 1.25);
   field.resize(Math.round(W * s), Math.round((still ? el.hero.clientHeight : H) * s));
-  L = H * (LENGTH[V] || 1);
+  L = H * (LENGTH[V] || 1) - sill;
+  if (V === "relevo") {
+    flip?.remove();
+    flip = document.createElement("div");
+    flip.className = "flip";
+    flip.inert = true;
+    flip.setAttribute("aria-hidden", "true");
+    const copy = el.inner.cloneNode(true);
+    for (const n of [copy, ...copy.querySelectorAll("[id]")]) n.removeAttribute("id");
+    flip.append(copy);
+    el.inner.after(flip);
+  }
   const at = (n) => { const r = n.getBoundingClientRect(), o = el.stage.getBoundingClientRect(); return { x: r.left - o.left, y: r.top - o.top, w: r.width, h: r.height }; };
   box.card = at(cards[0]);
   box.cta = at(el.cta).y;
@@ -198,11 +247,11 @@ function frame(now) {
       lit = 0;
       parent?.postMessage?.({ p, s: s / H }, location.origin);
     }
-  } else { starsOn = scrollY < H; dolly = 0; }
+  } else { starsOn = scrollY < H; dolly = trail = 0; }
   if (starsOn && now - lit > 33 && (!matchMedia("(prefers-reduced-motion: reduce)").matches || !was)) {
     lit = now;
     was = "drawn";
-    field.render(clock, innerWidth < 768, dolly);
+    field.render(clock, innerWidth < 768, dolly, trail);
   }
   requestAnimationFrame(frame);
 }
@@ -217,6 +266,11 @@ window.play = () => {
 };
 window.seek = (p) => { lenis ? lenis.scrollTo(p * L, { immediate: true, force: true }) : scrollTo(0, p * H); };
 document.querySelector("[data-go]").addEventListener("click", (e) => { e.preventDefault(); window.play(); });
+sillLinks.forEach((a, i) => a.addEventListener("click", (e) => {
+  e.preventDefault();
+  if (!lenis) return cards[i].scrollIntoView({ block: "center" });
+  lenis.scrollTo(L + (i ? i + 0.5 : 0) * 0.8 * H, { duration: 1.4 });
+}));
 document.querySelector("[data-stay]").addEventListener("click", (e) => e.preventDefault());
 
 await Promise.all(["400 40px Anton", "900 40px Anybody", "400 16px 'JetBrains Mono'", "500 16px 'JetBrains Mono'", "400 16px Inter"].map((f) => document.fonts.load(f, "BAYROLMUÑZ+").catch(() => {})));

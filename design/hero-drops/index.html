@@ -14,8 +14,7 @@
   button { min-height: 36px; padding: 0 12px; border: 1px solid #4d3a5c; background: none; color: #f1ebf5; font: 500 13px "JetBrains Mono", monospace; cursor: pointer; }
   button:hover { border-color: #f1ebf5; }
   button[aria-pressed="true"] { background: #f1ebf5; border-color: #f1ebf5; color: #11010c; }
-  .old:not([aria-pressed="true"]) { color: #ab92ba; }
-  .old-first { margin-left: 18px; }
+  select { min-height: 36px; margin-left: 12px; padding: 0 10px; border: 1px solid #4d3a5c; background: #11010c; color: #ab92ba; font: 500 13px "JetBrains Mono", monospace; }
   #play { background: #8c06db; border-color: #8c06db; }
   #play:hover { background: #f1ebf5; border-color: #f1ebf5; color: #11010c; }
   :focus-visible { outline: 2px solid #a074b9; outline-offset: 2px; }
@@ -34,37 +33,47 @@
 </header>
 <iframe id="view" title="Prototipo"></iframe>
 <script>
-  const LIST = [
-    ["hoy", "Hoy", "Lo que hay ahora: la cámara entra en la nube, el nombre sube con la página y Drops llega ya terminado."],
-    ["marco", "1 Marco", "De north.cloud. El texto se va, la nube se queda y un marco se abre hasta ser la tarjeta del primer proyecto."],
-    ["panel", "2 Panel", "De vault.hyperiux.com. La nube se queda quieta y Drops sube encima como un panel angosto que se ensancha hasta los bordes."],
-    ["corte", "3 Corte", "De santalarch.com. El nombre se borra al cruzar una línea fija; cuando ya no queda nada, corte seco a Drops."],
-    ["tarjeta", "4 Tarjeta", "De genomines.com. El hero se recoge desde los bordes, queda como una tarjeta más y sale entero hacia arriba."],
-    ["cubrir", "Cubrir", "Ronda anterior. El hero se queda quieto y Drops sube por encima, igual que cada carta tapa a la anterior."],
-    ["apertura", "Apertura", "Ronda anterior. La página se mueve como hoy y el nombre del primer proyecto se abre a lo ancho mientras entra."],
-    ["fundido", "Fundido", "Ronda anterior. El nombre y los botones se desvanecen al subir; la nube queda sola un momento antes de Drops."],
+  const NOW = [
+    ["hoy", "Hoy", "Lo que hay ahora: la cámara entra en la nube, el nombre sube con la página y Drops llega ya terminado. 1 pantalla."],
+    ["umbral", "1 Umbral", "El título de Drops ya se ve en el borde inferior del hero. Sube con la página y se acopla arriba como barra e índice. Menos de 1 pantalla."],
+    ["relevo", "2 Relevo", "El hero se queda quieto y el morado del nombre sube y lo cubre: lo que toca invierte sus colores. Detrás llega Drops. 1,25 pantallas."],
+    ["estela", "3 Estela", "La página se mueve como hoy. La nube responde al scroll: sus partículas se estiran en líneas verticales. 1 pantalla."],
+    ["pausa", "4 Pausa", "La nube se queda sola con una frase tuya antes de Drops. 1,6 pantallas: la más larga."],
+  ];
+  const OLD = [
+    ["marco", "Marco", "Ronda 2. El texto se va, la nube se queda y un marco se abre hasta ser la tarjeta del primer proyecto."],
+    ["panel", "Panel", "Ronda 2. La nube se queda quieta y Drops sube encima como un panel angosto que se ensancha hasta los bordes."],
+    ["corte", "Corte", "Ronda 2. El nombre se borra al cruzar una línea fija; cuando ya no queda nada, corte seco a Drops."],
+    ["tarjeta", "Tarjeta", "Ronda 2. El hero se recoge desde los bordes, queda como una tarjeta más y sale entero hacia arriba."],
+    ["cubrir", "Cubrir", "Ronda 1. El hero se queda quieto y Drops sube por encima, igual que cada carta tapa a la anterior."],
+    ["apertura", "Apertura", "Ronda 1. La página se mueve como hoy y el nombre del primer proyecto se abre a lo ancho mientras entra."],
+    ["fundido", "Fundido", "Ronda 1. El nombre y los botones se desvanecen al subir; la nube queda sola un momento antes de Drops."],
   ];
   const nav = document.querySelector("nav"), view = document.getElementById("view"), seek = document.getElementById("seek");
+  const old = document.createElement("select");
+  old.setAttribute("aria-label", "Rondas anteriores");
+  old.append(new Option("Rondas anteriores", ""), ...OLD.map(([id, label]) => new Option(label, id)));
+  old.onchange = () => old.value && pick(old.value);
   const pick = (id) => {
-    const v = LIST.find((x) => x[0] === id) || LIST[0];
+    const v = [...NOW, ...OLD].find((x) => x[0] === id) || NOW[1];
     nav.querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", b.dataset.v === v[0]));
+    old.value = OLD.includes(v) ? v[0] : "";
     document.getElementById("note").textContent = v[2];
     seek.value = 0;
     view.src = `stage.html?v=${v[0]}`;
     history.replaceState(null, "", `#${v[0]}`);
   };
-  for (const [id, label] of LIST) {
+  for (const [id, label] of NOW) {
     const b = document.createElement("button");
     b.type = "button"; b.dataset.v = id; b.textContent = label;
     b.onclick = () => pick(id);
-    if (id === "cubrir") b.classList.add("old-first");
-    if (["cubrir", "apertura", "fundido"].includes(id)) b.classList.add("old");
     nav.append(b);
   }
+  nav.append(old);
   document.getElementById("play").onclick = () => view.contentWindow.play?.();
   seek.oninput = () => view.contentWindow.seek?.(+seek.value);
   addEventListener("message", (e) => { if (e.origin === location.origin && document.activeElement !== seek) seek.value = e.data.p; });
-  pick(location.hash.slice(1) || "marco");
+  pick(location.hash.slice(1) || "umbral");
 </script>
 </body>
 </html>

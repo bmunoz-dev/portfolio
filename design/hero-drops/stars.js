@@ -44,7 +44,7 @@ export function createField(canvas) {
   const P = makeStars();
   const count = P.length / STRIDE;
   let CW = 1, CH = 1, img, buf, acc;
-  const touched = new Int32Array(count * 4);
+  let touched = new Int32Array(1);
 
   return {
     resize(w, h) {
@@ -53,8 +53,9 @@ export function createField(canvas) {
       img = ctx.createImageData(CW, CH);
       buf = new Uint32Array(img.data.buffer);
       acc = new Float32Array(CW * CH);
+      touched = new Int32Array(CW * CH);
     },
-    render(T, small, dolly = 0) {
+    render(T, small, dolly = 0, trail = 0) {
       const ang = 0.42 * Math.sin(T * 0.085), ca = Math.cos(ang), sa = Math.sin(ang);
       const tilt = 0.22 + 0.08 * Math.sin(T * 0.11), ct = Math.cos(tilt), st = Math.sin(tilt);
       const f = Math.min(CW, CH) * (small ? 0.72 : 1.15);
@@ -85,6 +86,14 @@ export function createField(canvas) {
         const px = sx | 0, py = sy | 0;
         if (px < 1 || py < 1 || px >= CW - 1 || py >= CH - 1) continue;
         const o = py * CW + px;
+        // Estela: every fifth particle draws out into a vertical line, the others go out.
+        if (trail > 0) {
+          if (k % 5) { if (trail < 1) add(o, v * (1 - trail)); continue; }
+          const len = Math.min(CH - 1 - py, 1 + trail * CH * 0.22 * Math.min(2.4, 3.8 / zz) * (0.4 + P[i + 3]));
+          const w = v * (1 - 0.2 * trail);
+          for (let j = 0; j < len; j++) add(o + j * CW, w * (1 - j / len));
+          continue;
+        }
         add(o, v);
         if (big) { add(o + 1, v); add(o + CW, v); add(o + CW + 1, v); }
       }
