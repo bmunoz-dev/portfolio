@@ -1,10 +1,4 @@
-/*
- * The contact form as the "Sello": a flat orchid block (--acc) stamped over the CONTACT word (see Contact.module.css).
- * A mono head names the endpoint and the live API state; each field is a mono label over a 2px line; the send
- * button is a block of --on. When the message lands, the receipt prints inside the same block. With the API down,
- * the block loses its colour. --on is the text on the block (white, 12.5:1), --off the colour opposite it (the
- * send button's text); the lavender labels hold AA on the block too (7.8:1).
- */
+/* The orchid contact panel occupies the form slot as a form, receipt, or closure plate. */
 .form {
   --on: var(--on-acc);
   --off: var(--bg);
@@ -205,8 +199,7 @@ textarea.input {
 
 /* The site's accent ring vanishes on the accent block: --on here. */
 .send:focus-visible,
-.again:focus-visible,
-.mail:focus-visible {
+.again:focus-visible {
   outline: 2px solid var(--on);
   outline-offset: 3px;
 }
@@ -235,150 +228,95 @@ textarea.input {
   line-height: 1.5;
 }
 
-.outcome:empty {
-  display: none;
+/* ---------- API down: a fixed plate with a full-width route to email ---------- */
+.closure {
+  --plate-pad: clamp(1rem, 5cqi, 2.25rem);
+  container-type: inline-size;
+  min-width: 0;
 }
 
-.mail {
-  justify-self: start;
-  color: var(--on);
-  font-size: 0.8125rem;
-  text-decoration: underline;
-  text-underline-offset: 4px;
+.closure .head {
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.375rem 0.875rem;
+  padding: 0.75rem var(--plate-pad);
+  border-bottom: 1px solid var(--acc-line);
+  font-size: clamp(0.6875rem, 2cqi, 0.8125rem);
+  letter-spacing: 0.08em;
+  text-transform: none;
 }
 
-/* ---------- API down: the block loses its colour and points to email ---------- */
-.form[data-state="unavailable"] {
-  --on: var(--ink);
-  --on-2: var(--ink-label);
-  --line-on: var(--line);
-  --err-on: var(--err);
-  background: var(--paper);
-  border-color: var(--line);
-  color: var(--ink-2);
-}
-
-.form[data-state="unavailable"] .head {
-  border-bottom-color: var(--line);
-}
-
-.form[data-state="unavailable"] .input {
-  color: var(--ink-2);
-}
-
-.form[data-state="unavailable"] .mail {
-  color: var(--acc-2);
-}
-
-/* Off the purple block the site's own accent ring shows again, like every other link on the page. */
-.form[data-state="unavailable"] .mail:focus-visible {
-  outline: var(--focus-ring);
-}
-
-.form[data-state="unavailable"] .input::placeholder {
-  color: var(--ink-3);
-}
-
-.form[data-state="unavailable"] .send {
-  background: transparent;
-  border-color: var(--line);
-  color: var(--ink-3);
-  cursor: not-allowed;
-}
-
-.form[data-state="unavailable"] .keys kbd {
-  color: var(--ink-2);
-}
-
-/* ---------- Out of service: a board nailed over the message box ----------
-   The block's own colour comes back only as the notice: an --acc board with white text (12.5:1), the hollow word
-   outlined like CONTACT, the hard offset shadow of the first drop card, and a tape of --bg and --acc-line stripes.
-   The board takes its size from the field (inset), so its type scales with the box through container units. */
-.field[data-field="message"] {
-  position: relative;
-}
-
-.offSign {
-  position: absolute;
-  inset: 1.375rem -0.375rem 0.375rem;
-  container-type: size;
-  display: grid;
-  grid-template-rows: auto 1fr auto auto;
-  border: 3px solid var(--acc-line);
-  background: var(--acc);
-  box-shadow: 6px 6px 0 var(--acc-line);
-  color: var(--on-acc);
+.byline {
+  font-weight: 650;
   text-transform: uppercase;
-  transform: rotate(-1.5deg);
-  pointer-events: none;
-  overflow: hidden;
-  animation: off-sign 0.4s cubic-bezier(0.3, 1.6, 0.5, 1) both;
 }
 
-.offHead {
+.plateBody {
   display: flex;
-  justify-content: space-between;
-  gap: 0.75rem;
-  padding: 0.375rem 0.75rem;
-  border-bottom: 2px solid #ffffff73;
-  font-size: 0.625rem;
-  letter-spacing: 0.14em;
-  white-space: nowrap;
-}
-
-.offState {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-}
-
-.offState::before {
-  content: "";
-  width: 0.5rem;
-  height: 0.5rem;
-  background: var(--err);
-  box-shadow: 0 0 0 2px #11010c55;
-}
-
-.offWord {
-  display: flex;
+  flex: 1;
   flex-direction: column;
   justify-content: center;
-  min-height: 0;
-  padding: 0 0.75rem;
+  gap: clamp(1rem, 3cqi, 1.5rem);
+  padding: clamp(1.5rem, 5cqi, 2.5rem) var(--plate-pad);
+}
+
+.plateTitle {
+  margin: 0;
   font-family: var(--font-anybody), "Anybody", "Arial Black", sans-serif;
+  font-size: clamp(2rem, 15.5cqi, 7rem);
   font-weight: 900;
-  font-size: min(36cqh, 16cqi);
-  font-variation-settings: "wdth" 62;
-  line-height: 0.8;
-  letter-spacing: -0.01em;
-  white-space: nowrap;
+  font-variation-settings: "wdth" 83;
+  line-height: 0.92;
+  letter-spacing: -0.032em;
+  overflow-wrap: anywhere;
 }
 
-.offHollow {
-  color: transparent;
-  -webkit-text-stroke: max(1.5px, 0.02em) var(--on-acc);
+.plateTitle span {
+  display: block;
 }
 
-.offNote {
-  padding: 0.375rem 0.75rem 0.5rem;
-  font-size: 0.6875rem;
-  letter-spacing: 0.1em;
-  color: #d9c4f0;
+.plateNote {
+  max-width: 40ch;
+  margin: 0;
+  font-family: var(--font-text);
+  font-size: 1rem;
+  line-height: 1.5;
 }
 
-.offTape {
-  height: 0.75rem;
-  border-top: 2px solid var(--acc-line);
-  background: repeating-linear-gradient(-45deg, var(--bg) 0 0.5rem, var(--acc-line) 0.5rem 1rem);
+.plateAction {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  min-height: 2.75rem;
+  padding: 0.875rem var(--plate-pad);
+  border-top: 1px solid var(--acc-line);
+  background: var(--ink);
+  color: var(--bg);
+  font-size: clamp(0.8125rem, 2.3cqi, 0.9375rem);
+  font-weight: 650;
+  line-height: 1.4;
+  text-decoration: none;
+  transition: background 0.2s;
 }
 
-/* It drops into place from above, never wider than where it lands (the form clips nothing on phones). */
-@keyframes off-sign {
-  from {
-    opacity: 0;
-    transform: translateY(-1.5rem) rotate(-1.5deg);
-  }
+.plateAction .arrow {
+  font-size: 1.25rem;
+  line-height: 1;
+}
+
+.plateAction:hover {
+  background: var(--acc-2);
+  color: var(--bg);
+}
+
+.plateAction:hover .arrow {
+  transform: translate(2px, -2px);
+}
+
+.plateAction:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: -5px;
 }
 
 /* ---------- Sent: the receipt printed inside the block ---------- */
@@ -516,15 +454,15 @@ textarea.input {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .stamp,
-  .offSign {
+  .stamp {
     animation: none;
   }
 
   .send,
   .arrow,
   .input,
-  .label {
+  .label,
+  .plateAction {
     transition: none;
   }
 }
@@ -552,25 +490,6 @@ textarea.input {
   .stamp {
     font-size: 1.375rem;
   }
-
-  /* The board needs a taller box than the phone's three-row message field. */
-  .form[data-state="unavailable"] textarea.input {
-    min-height: 10rem;
-  }
-
-  .offSign {
-    inset-inline: 0;
-    box-shadow: 4px 4px 0 var(--acc-line);
-  }
-
-  .offHead {
-    letter-spacing: 0.06em;
-  }
-
-  .offNote {
-    font-size: 0.625rem;
-    letter-spacing: 0.04em;
-  }
 }
 
 /* Desktop: name and email share a row, the message grows to fill the block, sizes follow --su. */
@@ -591,7 +510,6 @@ textarea.input {
   .field[data-field="message"],
   .actions,
   .outcome,
-  .mail,
   .sent {
     grid-column: 1 / -1;
   }
@@ -604,39 +522,14 @@ textarea.input {
     font-size: calc(17 * var(--su));
   }
 
-  .offSign {
-    inset: calc(24 * var(--su)) calc(-8 * var(--su)) calc(8 * var(--su));
-  }
-
-  .offHead,
-  .offWord,
-  .offNote {
-    padding-inline: calc(16 * var(--su));
-  }
-
-  .offHead {
-    padding-block: calc(8 * var(--su));
-    font-size: calc(11 * var(--su));
-  }
-
-  .offNote {
-    padding-block: calc(8 * var(--su)) calc(10 * var(--su));
-    font-size: calc(12 * var(--su));
-  }
-
-  .offTape {
-    height: calc(14 * var(--su));
-  }
-
   .label,
   .keys,
-  .mail,
   .outcome {
     font-size: calc(12 * var(--su));
   }
 }
 
-/* Short desktops: tighter rows and a lower message box, so the contact section still fits one screen. */
+/* Keep the form and closure plate within one screen on short desktops. */
 @media (min-width: 1024px) and (max-height: 760px) {
   .body {
     row-gap: calc(10 * var(--su));
@@ -644,5 +537,13 @@ textarea.input {
 
   textarea.input {
     min-height: 3.5rem;
+  }
+
+  .plateBody {
+    padding-block: clamp(1rem, 3svh, 1.75rem);
+  }
+
+  .plateTitle {
+    font-size: clamp(2rem, min(15.5cqi, 16svh), 7rem);
   }
 }

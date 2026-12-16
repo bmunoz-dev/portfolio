@@ -71,9 +71,12 @@
     "success": "Message sent. Thanks, I'll be in touch.",
     "error": "Something went wrong. Please try again.",
     "fallback": "The form is unavailable right now. Write to me directly by email.",
-    "emailLink": "Send an email",
-    "outOfService": "OUT OF SERVICE",
-    "outOfServiceNote": "Closed until the API is back · write to me by email ↓",
+    "outOfService": {
+      "lead": "OUT OF",
+      "emphasis": "SERVICE",
+      "note": "While the form is down, you can write to me directly.",
+      "action": "Write to me by email"
+    },
     "rateLimited": "Too many messages from your network. Please wait a few minutes or email me directly.",
     "errors": {
       "name": "Enter a name between 2 and 100 characters.",

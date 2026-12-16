@@ -2,6 +2,7 @@ import { expect, test } from "@playwright/test";
 import en from "@/i18n/dictionaries/en.json";
 import es from "@/i18n/dictionaries/es.json";
 import { menuLinks, openMenu } from "./menu";
+import { mockStatus } from "./mock-status";
 
 test("shows VIEW DROP over a published drop", async ({ page }) => {
   await page.goto("/en");
@@ -124,8 +125,9 @@ test("the label re-resolves on wheel scroll without moving the mouse", async ({ 
 });
 
 test("native cursor stays over form fields", async ({ page }) => {
+  await mockStatus(page, "online");
   await page.goto("/en");
-  const field = page.locator("input, textarea").first();
+  const field = page.locator("#contact-form-slot").getByRole("textbox", { name: "Name" });
   await field.scrollIntoViewIfNeeded();
   await field.hover();
   await expect(page.getByTestId("cursor")).toHaveCSS("opacity", "0");

@@ -62,12 +62,20 @@ test("submits and shows the sent state", async ({ page }) => {
   expect(posted).toMatchObject({ name: "Ada Lovelace", email: "ada@example.com", website: "" });
 });
 
-test("falls back to email when backend is offline", async ({ page }) => {
-  await page.route("**/status", (r) => r.abort());
-  await page.goto("/en");
-  await expect(page.locator('#contact-form-slot input[name="email"]')).toBeDisabled();
-  await expect(page.locator('#contact-form-slot a[href^="mailto:"]')).toBeVisible();
-});
+for (const [locale, title, action] of [
+  ["en", "OUT OF SERVICE", "Write to me by email"],
+  ["es", "FUERA DE SERVICIO", "Escríbeme por correo"],
+] as const) {
+  test(`shows the closure plate with a direct email link in ${locale}`, async ({ page }) => {
+    await page.route("**/status", (r) => r.abort());
+    await page.goto(`/${locale}`);
+    const slot = page.locator("#contact-form-slot");
+    await expect(slot.getByRole("heading", { name: title })).toBeVisible();
+    await expect(slot.getByRole("link", { name: action })).toHaveAttribute("href", "mailto:bayrol.dev@gmail.com");
+    await expect(slot.getByRole("textbox")).toHaveCount(0);
+    await expect(slot.getByRole("button")).toHaveCount(0);
+  });
+}
 
 test("a drop links to its case and only the matching repositories have activity", async ({ page }) => {
   let calls = 0;
@@ -231,7 +239,7 @@ test("the word empties again when the send fails", async ({ page }) => {
 test("the word stays outlined while the API is down", async ({ page }) => {
   await page.route("**/status", (r) => r.abort());
   await page.goto("/en");
-  await expect(page.locator('#contact-form-slot input[name="email"]')).toBeDisabled();
+  await expect(page.locator("#contact-form-slot").getByRole("heading", { name: "OUT OF SERVICE" })).toBeVisible();
   await expect(letters(page).first()).toHaveCSS("color", EMPTY);
 });
 

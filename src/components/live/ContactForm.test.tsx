@@ -12,7 +12,8 @@ import { ApiError } from "@/lib/api";
 import { ContactForm } from "./ContactForm";
 
 const dict = en;
-const renderForm = () => render(<ContactForm dict={dict} email="me@example.com" />);
+const formProps = { dict, email: "me@example.com", fullName: "Bayrol Muñoz" };
+const renderForm = () => render(<ContactForm {...formProps} />);
 
 const type = (label: string, value: string) => fireEvent.change(screen.getByLabelText(label), { target: { value } });
 function fillValid() {
@@ -75,28 +76,32 @@ describe("ContactForm", () => {
     await waitFor(() => expect(screen.getByLabelText(dict.contact.email)).toHaveAttribute("aria-invalid", "true"));
   });
 
-  it("falls back to mailto and disables inputs on network failure", async () => {
+  it("focuses the direct email action after a failed submission", async () => {
     postContact.mockRejectedValue(new ApiError("network"));
     renderForm();
     fillValid();
     submit();
-    expect(await screen.findByRole("link", { name: dict.contact.emailLink })).toHaveAttribute("href", "mailto:me@example.com");
-    expect(screen.getByLabelText(dict.contact.email)).toBeDisabled();
+    const email = await screen.findByRole("link", { name: dict.contact.outOfService.action });
+    expect(email).toHaveAttribute("href", "mailto:me@example.com");
+    expect(email).toHaveFocus();
+    expect(screen.queryByRole("textbox")).not.toBeInTheDocument();
   });
 
-  it("is unavailable from the start when the backend is offline", () => {
+  it("replaces the form fields with an announced closure plate when the backend is offline", () => {
     status = "offline";
     renderForm();
-    expect(screen.getByLabelText(dict.contact.name)).toBeDisabled();
-    expect(screen.getByRole("link", { name: dict.contact.emailLink })).toBeInTheDocument();
-    // The sign splits its last word onto a line of its own.
-    expect(document.querySelector("[data-off-sign]")).toHaveTextContent(dict.contact.outOfService.replace(/ (\S+)$/, "$1"));
-    expect(screen.getByText(dict.contact.outOfServiceNote)).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "OUT OF SERVICE" })).toBeVisible();
+    expect(screen.getByText(dict.contact.outOfService.note)).toBeVisible();
+    expect(screen.getByRole("status")).toHaveTextContent(dict.contact.fallback);
+    expect(screen.getByRole("link", { name: dict.contact.outOfService.action })).not.toHaveFocus();
+    expect(screen.queryByRole("textbox")).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: dict.contact.send })).not.toBeInTheDocument();
   });
 
-  it("shows no out-of-service sign while the backend is up", () => {
+  it("shows the form when the backend is up", () => {
     renderForm();
-    expect(document.querySelector("[data-off-sign]")).toBeNull();
+    expect(screen.getByLabelText(dict.contact.name)).toBeEnabled();
+    expect(screen.queryByRole("heading", { name: "OUT OF SERVICE" })).not.toBeInTheDocument();
   });
 
   it("clears a latched unavailable state when the backend recovers, keeping the typed text", async () => {
@@ -104,15 +109,17 @@ describe("ContactForm", () => {
     const { rerender } = renderForm();
     fillValid();
     submit();
-    expect(await screen.findByRole("link", { name: dict.contact.emailLink })).toBeInTheDocument();
-    expect(screen.getByLabelText(dict.contact.name)).toBeDisabled();
+    expect(await screen.findByRole("link", { name: dict.contact.outOfService.action })).toBeInTheDocument();
+    expect(screen.queryByLabelText(dict.contact.name)).not.toBeInTheDocument();
     status = "offline";
-    rerender(<ContactForm dict={dict} email="me@example.com" />);
+    rerender(<ContactForm {...formProps} />);
     status = "degraded";
-    rerender(<ContactForm dict={dict} email="me@example.com" />);
+    rerender(<ContactForm {...formProps} />);
     expect(screen.getByLabelText(dict.contact.name)).toBeEnabled();
     expect(screen.getByLabelText(dict.contact.name)).toHaveValue("Ada Lovelace");
-    expect(screen.queryByRole("link", { name: dict.contact.emailLink })).toBeNull();
+    expect(screen.getByLabelText(dict.contact.email)).toHaveValue("ada@example.com");
+    expect(screen.getByLabelText(dict.contact.message)).toHaveValue("Hola, me interesa tu perfil");
+    expect(screen.queryByRole("link", { name: dict.contact.outOfService.action })).toBeNull();
     submit();
     expect(await screen.findByText(dict.contact.success)).toBeInTheDocument();
   });
@@ -122,7 +129,7 @@ describe("ContactForm", () => {
     renderForm();
     fillValid();
     submit();
-    expect(await screen.findByRole("link", { name: dict.contact.emailLink })).toBeInTheDocument();
+    expect(await screen.findByRole("link", { name: dict.contact.outOfService.action })).toBeInTheDocument();
   });
 
   it("allows retry after a generic error", async () => {
@@ -164,9 +171,9 @@ describe("ContactForm", () => {
   });
 
   it("shows the live API state in the block head", () => {
-    status = "offline";
+    status = "degraded";
     const { container } = renderForm();
-    expect(container.querySelector("[data-api-state]")).toHaveTextContent(`API · ${dict.status.offline}`);
+    expect(container.querySelector("[data-api-state]")).toHaveTextContent(`API · ${dict.status.degraded}`);
   });
 
   it.each(["checking", "degraded", "online", "offline"])(

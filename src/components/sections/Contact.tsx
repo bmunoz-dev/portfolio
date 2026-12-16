@@ -57,7 +57,7 @@ export function Contact({ profile, dict }: Props) {
           </ul>
         </div>
         <div id="contact-form-slot" className={s.slot}>
-          <ContactForm dict={dict} email={profile.email} />
+          <ContactForm dict={dict} email={profile.email} fullName={profile.fullName} />
         </div>
       </div>
     </section>

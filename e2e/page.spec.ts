@@ -3,6 +3,7 @@ import { type Page, expect, test } from "@playwright/test";
 import { openMenu } from "./menu";
 import { getProfile } from "@/content/read";
 import { linkLabel } from "@/lib/link-label";
+import { mockStatus } from "./mock-status";
 
 const SECTIONS = ["work", "material", "about", "contact"] as const;
 const HEADERS = ["01 DROPS", "02 MATERIAL", "03 ABOUT", "04 CONTACT"];
@@ -319,43 +320,25 @@ test("contact card shows readable links and copies the email", async ({ page, co
   expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(profile.email);
 });
 
-test("the contact section fits a phone without horizontal scroll", async ({ page }) => {
-  await page.setViewportSize({ width: 320, height: 800 });
-  await page.goto("/es");
-  const form = page.locator("#contact-form-slot form");
-  await form.scrollIntoViewIfNeeded();
-  expect((await form.boundingBox())!.width).toBeLessThanOrEqual(320);
-  const word = (await page.locator("[data-contact-word] [data-letters]").boundingBox())!;
-  expect(word.x + word.width).toBeLessThanOrEqual(320);
-  // The section clips what spills, so check the block's own children stay inside it.
-  const spills = await form.evaluate((f) => {
-    const right = f.getBoundingClientRect().right;
-    return [...f.querySelectorAll("*")].filter((el) => el.getBoundingClientRect().right > right + 1).length;
+for (const api of ["online", "offline"] as const) {
+  test(`the contact section fits a phone with the API ${api}`, async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 800 });
+    await mockStatus(page, api);
+    await page.goto("/es");
+    const form = page.locator("#contact-form-slot form");
+    await expect(form).toHaveAttribute("data-state", api === "online" ? "idle" : "unavailable");
+    await form.scrollIntoViewIfNeeded();
+    expect((await form.boundingBox())!.width).toBeLessThanOrEqual(320);
+    const word = (await page.locator("[data-contact-word] [data-letters]").boundingBox())!;
+    expect(word.x + word.width).toBeLessThanOrEqual(320);
+    // The section clips what spills, so check the block's own children stay inside it.
+    const spills = await form.evaluate((f) => {
+      const right = f.getBoundingClientRect().right;
+      return [...f.querySelectorAll("*")].filter((el) => el.getBoundingClientRect().right > right + 1).length;
+    });
+    expect(spills).toBe(0);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
   });
-  expect(spills).toBe(0);
-  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
-});
-
-const statusCors = { "access-control-allow-origin": "*", "access-control-allow-headers": "*", "access-control-allow-methods": "*" };
-
-/** The API up (an open form) or down (the grey block with its fallback text and mail link, which is taller). */
-async function mockStatus(page: Page, api: "online" | "offline") {
-  await page.route("**/status", (route) =>
-    api === "offline"
-      ? route.abort()
-      : route.fulfill({
-          status: 200,
-          contentType: "application/json",
-          headers: statusCors,
-          body: JSON.stringify({
-            status: "ONLINE",
-            version: "t",
-            uptimeSeconds: 1,
-            timestamp: new Date().toISOString(),
-            dependencies: { database: { status: "up", latencyMs: 1 }, github: { status: "up", lastSyncAt: null } },
-          }),
-        }),
-  );
 }
 
 // 1366×640 and 1280×720: the viewports a 1366×768 laptop and a 1280×800 one leave under the browser's bars.
