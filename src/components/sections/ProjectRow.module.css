@@ -2,6 +2,8 @@
    arrow. The whole row is the link. */
 .row {
   border-bottom: 1px solid var(--rule);
+  /* The area's page links back here: land the row below the fixed nav. */
+  scroll-margin-top: calc(var(--nav-h) + 1rem);
 }
 
 .head {

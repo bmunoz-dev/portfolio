@@ -7,7 +7,26 @@ test("a work row in About opens the area's own page @fixtures", async ({ page })
   await expect(page).toHaveURL(/\/en\/work\/identity$/);
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Identity and access");
   await expect(page.getByRole("complementary", { name: "Work details" })).toContainText("WORK 01");
-  await expect(page.getByRole("link", { name: /About/ }).first()).toHaveAttribute("href", "/en#experience");
+  await expect(page.getByRole("link", { name: /About/ }).first()).toHaveAttribute("href", "/en#work-identity");
+});
+
+test("the back link of a work area lands on its row, past the pinned drops @fixtures", async ({ page }) => {
+  // The real path: home, the area's page, back. Back is a client-side navigation, where the pin-spacer only gets its
+  // height after the browser has already scrolled to the anchor.
+  await page.goto("/en");
+  await expect(page.locator("#work[data-stack]")).toBeAttached();
+  await page.locator('#experience a[href="/en/work/identity"]').click();
+  await expect(page).toHaveURL(/\/en\/work\/identity$/);
+  await page.getByRole("link", { name: /About/ }).first().click();
+  await expect(page).toHaveURL(/\/en#work-identity$/);
+  const row = page.locator("#work-identity");
+  // The drops' pin-spacer appears after the first scroll to the anchor; the page must land on the row again.
+  await expect(async () => {
+    const box = (await row.boundingBox())!;
+    const height = page.viewportSize()!.height;
+    expect(box.y).toBeGreaterThanOrEqual(0);
+    expect(box.y).toBeLessThan(height / 2);
+  }).toPass();
 });
 
 test("the language switch keeps the work area @fixtures", async ({ page }) => {

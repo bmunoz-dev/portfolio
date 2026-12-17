@@ -1,6 +1,8 @@
 /* The work record uses the same straight edges and mono metadata as the About grid. */
 .block {
   border-top: 2px solid var(--acc-line);
+  /* An anchor to the block (the language switch keeps it) lands below the fixed nav. */
+  scroll-margin-top: calc(var(--nav-h) + 1rem);
 }
 
 .head {

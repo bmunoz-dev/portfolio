@@ -47,9 +47,9 @@ describe("WorkCase", () => {
     expect(screen.getByText("What identity does.")).toBeInTheDocument();
   });
 
-  it("leads back to the job block of About", () => {
+  it("leads back to its own row in About", () => {
     page();
-    expect(screen.getByRole("link", { name: /About/ })).toHaveAttribute("href", "/en#experience");
+    expect(screen.getByRole("link", { name: /About/ })).toHaveAttribute("href", "/en#work-identity");
   });
 
   it("sums the area up in a spec card", () => {
@@ -86,7 +86,7 @@ describe("WorkCase", () => {
 
   it("speaks Spanish on the Spanish page", () => {
     page(view(), 0, "es");
-    expect(screen.getByRole("link", { name: /Sobre mí/ })).toHaveAttribute("href", "/es#experience");
+    expect(screen.getByRole("link", { name: /Sobre mí/ })).toHaveAttribute("href", "/es#work-identity");
     expect(screen.getByRole("complementary", { name: "Detalles del trabajo" })).toHaveTextContent("TRABAJO 01");
     expect(screen.getByRole("list", { name: "Números" })).toHaveTextContent("3 repositorios");
   });

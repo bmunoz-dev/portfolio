@@ -17,6 +17,21 @@ type Props = ComponentProps<"section"> & {
 
 const pad = (n: number) => String(n).padStart(2, "0");
 
+/** Sections that already landed on the anchor they opened on: the pin is set up again on a resize or a motion change,
+ * and that must not take the reader back to it. */
+const arrived = new WeakSet<HTMLElement>();
+
+/** The element the URL's hash names, or null (none, or a hash that is not valid percent-encoding). */
+function hashTarget(): HTMLElement | null {
+  const hash = window.location.hash.slice(1);
+  if (!hash) return null;
+  try {
+    return document.getElementById(decodeURIComponent(hash));
+  } catch {
+    return document.getElementById(hash);
+  }
+}
+
 /**
  * The drops <section>, turned into a pinned story stack on the client in `full` motion mode: the cards share one
  * grid cell on the right under a row of progress bars, and the scroll drives the timeline (each new card slides up
@@ -145,12 +160,47 @@ export function DropsStack({ bar, count, labels, info, children, ...props }: Pro
       };
       document.addEventListener("click", onStackLink, true);
 
+      // A page opened on an anchor (a drop's "all drops" link, "#drop-…", or a work area's "back" link,
+      // "#work-identity") was scrolled there before the pin had its spacer. After a client-side navigation the
+      // spacer only gets its height on the next refresh, and then the drops' own anchors no longer match their
+      // stretch of the pin, and everything below the stack is pushed down by the pin's length. When that refresh is
+      // done, land again at once: a drop on its own story, an anchor below the stack on itself.
+      // Once per arrival, and not after the reader has started to scroll on their own.
+      const landed = arrived.has(root) ? null : hashTarget();
+      arrived.add(root);
+      const landedCard = cards.findIndex((c) => c === landed);
+      const below = !!landed && !root.contains(landed) && !!(root.compareDocumentPosition(landed) & Node.DOCUMENT_POSITION_FOLLOWING);
+      const moved = () => {
+        ScrollTrigger.removeEventListener("refresh", land);
+        stopWatching();
+      };
+      const inputs = ["wheel", "touchstart", "keydown", "pointerdown"] as const;
+      const stopWatching = () => inputs.forEach((t) => window.removeEventListener(t, moved));
+      const land = () => {
+        ScrollTrigger.removeEventListener("refresh", land);
+        stopWatching();
+        if (!trigger || !landed?.isConnected) return;
+        if (landedCard >= 0) {
+          scrollToY(landedCard > 0 ? storyY(trigger, landedCard) : trigger.start, true);
+          return;
+        }
+        const margin = parseFloat(getComputedStyle(landed).scrollMarginTop) || 0;
+        scrollToY(landed.getBoundingClientRect().top + window.scrollY - margin, true);
+      };
+      if (landedCard >= 0 || below) {
+        inputs.forEach((t) => window.addEventListener(t, moved, { passive: true }));
+        ScrollTrigger.addEventListener("refresh", land);
+        ScrollTrigger.refresh();
+      }
+
       dispose = () => {
         cancelAnimationFrame(raf);
         root.removeEventListener("focusin", onFocus);
         ScrollTrigger.removeEventListener("refreshInit", holdFocus);
         ScrollTrigger.removeEventListener("refresh", restoreFocus);
         document.removeEventListener("click", onStackLink, true);
+        ScrollTrigger.removeEventListener("refresh", land);
+        stopWatching();
         holdFocus();
         ctx.revert();
         clearDropsState(root);

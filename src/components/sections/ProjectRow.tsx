@@ -4,7 +4,7 @@ import s from "./ProjectRow.module.css";
 type DataAttributes = { [key: `data-${string}`]: string };
 
 type Props = DataAttributes & {
-  /** Unique in the page: the base of the heading id. */
+  /** Unique in the page: the row's own id (the area's page links back to it) and the base of the heading id. */
   id: string;
   /** Position in the whole list of About, from 1. */
   index: number;
@@ -30,7 +30,7 @@ export function ProjectRow(props: Props) {
   const { id, index, name, description, count, weeks, spoken, href, split, ...data } = props;
   const max = Math.max(1, ...weeks);
   return (
-    <div className={s.row} {...data}>
+    <div id={id} className={s.row} {...data}>
       <div className={s.head}>
         <span className={s.n} aria-hidden="true">
           {String(index).padStart(2, "0")}

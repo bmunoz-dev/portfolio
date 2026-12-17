@@ -6,10 +6,11 @@ import { useMotion } from "./MotionProvider";
 
 let active: Lenis | null = null;
 
-/** Scrolls the page to `y` through Lenis when it runs (smooth), natively otherwise. */
-export function scrollToY(y: number) {
-  if (active) active.scrollTo(y);
-  else window.scrollTo(0, y);
+/** Scrolls the page to `y` through Lenis when it runs (smooth unless `immediate`), natively otherwise. */
+export function scrollToY(y: number, immediate = false) {
+  // `force`: an immediate jump also lands while Lenis is stopped (the menu reopened over a page after a language switch).
+  if (active) active.scrollTo(y, { immediate, force: immediate });
+  else window.scrollTo({ top: y, behavior: immediate ? "instant" : "auto" });
 }
 
 /** Holds the page still while an overlay (the site menu) is open, with or without Lenis. */

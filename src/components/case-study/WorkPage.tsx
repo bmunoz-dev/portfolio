@@ -66,7 +66,7 @@ export function WorkCase({ work, group, number, dict, lang, toc = [], children, 
     <>
       <header className={s.head}>
         <div className={s.intro}>
-          <a className={s.back} href={`/${lang}#experience`} data-cursor="back">
+          <a className={s.back} href={`/${lang}#work-${group.id}`} data-cursor="back">
             ← {t.back}
           </a>
           <p className={s.kind}>{work.company}</p>

@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { goViaMenu } from "./menu";
+import { goViaMenu, openMenu } from "./menu";
 
 const dropsPin = (page: Page) => page.locator(".pin-spacer:has([data-drops])");
 
@@ -395,4 +395,64 @@ test("on a phone the bar is the heading alone, drawn by the scroll, and goes awa
   await expect(bar(page).getByRole("navigation")).toBeHidden();
   await page.evaluate(() => window.scrollTo(0, window.innerHeight * 2));
   await expect(bar(page)).not.toBeInViewport();
+});
+
+test("a drop's back link lands on that drop's story in the stack", async ({ page }) => {
+  await page.goto("/en");
+  await expect(dropsPin(page)).toHaveCount(1);
+  await index(page).nth(1).click();
+  await expect(page.locator("[data-drops-current]")).toHaveText("02", { timeout: 5000 });
+  const card = page.locator("[data-drop]").nth(1);
+  const slug = (await card.getAttribute("id"))!.replace(/^drop-/, "");
+  await card.locator("a").first().click();
+  await expect(page).toHaveURL(new RegExp(`/en/drops/${slug}$`));
+  // Back is a client-side navigation: the pin-spacer only gets its height after the browser scrolled to the anchor.
+  await page.getByRole("link", { name: /All drops/ }).click();
+  await expect(page).toHaveURL(new RegExp(`/en#drop-${slug}$`));
+  await expect(page.locator("[data-drops-current]")).toHaveText("02", { timeout: 5000 });
+  await expect(page.locator("[data-drop]").nth(1)).toBeInViewport({ ratio: 1 });
+});
+
+test("the language switch opens the other locale on the drop on top", async ({ page }) => {
+  await page.goto("/en");
+  await expect(dropsPin(page)).toHaveCount(1);
+  await index(page).nth(1).click();
+  await expect(page.locator("[data-drops-current]")).toHaveText("02", { timeout: 5000 });
+  const slug = (await page.locator("[data-drop]").nth(1).getAttribute("id"))!;
+  await page.getByRole("list", { name: "Language" }).first().getByRole("link", { name: "ES" }).click();
+  await expect(page).toHaveURL(new RegExp(`/es#${slug}$`));
+  await expect(page.locator("html")).toHaveAttribute("lang", "es");
+  await expect(page.locator("[data-drops-current]")).toHaveText("02", { timeout: 5000 });
+  await expect(page.locator("[data-drop]").nth(1)).toBeInViewport({ ratio: 1 });
+});
+
+test("the language switch keeps the menu open and the drop on top under it", async ({ page }) => {
+  await page.goto("/en");
+  await expect(dropsPin(page)).toHaveCount(1);
+  // Scrolled there by hand, not through the index.
+  await scrollIntoPin(page, 0.92);
+  await expect(page.locator("[data-drops-current]")).toHaveText("03", { timeout: 5000 });
+  const slug = (await page.locator("[data-drop]").nth(2).getAttribute("id"))!;
+  await openMenu(page);
+  await page.getByRole("list", { name: "Language" }).first().getByRole("link", { name: "ES" }).click();
+  await expect(page).toHaveURL(new RegExp(`/es#${slug}$`));
+  // The menu stays open on the Spanish page; the drop is on top under it.
+  await expect(page.locator("[data-menu-button]")).toHaveAttribute("aria-expanded", "true");
+  await page.locator("[data-menu-button]").click();
+  await expect(page.locator("[data-drops-current]")).toHaveText("03", { timeout: 5000 });
+  await expect(page.locator("[data-drop]").nth(2)).toBeInViewport({ ratio: 1 });
+});
+
+test("the anchor a page opened on is not landed on again after a resize", async ({ page }) => {
+  await page.goto("/en#contact");
+  await expect(dropsPin(page)).toHaveCount(1);
+  await scrollIntoPin(page, 0.5);
+  // Narrow (the pin is taken down) and wide again (it is set up anew).
+  await page.setViewportSize({ width: 700, height: 720 });
+  await expect(dropsPin(page)).toHaveCount(0);
+  await page.setViewportSize({ width: 1280, height: 720 });
+  await expect(dropsPin(page)).toHaveCount(1);
+  await page.waitForTimeout(800);
+  const contact = await page.locator("#contact").evaluate((el) => el.getBoundingClientRect().top);
+  expect(contact).toBeGreaterThan(720);
 });
