@@ -1,3 +1,4 @@
+import { Fragment } from "react";
 import { StatusFoot } from "@/components/live/StatusFoot";
 import { StatusDot } from "@/components/live/StatusDot";
 import type { Locale } from "@/i18n/config";
@@ -12,15 +13,11 @@ import { SiteMenu } from "./SiteMenu";
 
 type Props = { lang: Locale; pathname: string; dict: Dictionary; facts: MenuFacts };
 
-/** Medellín, for the poster's vertical strip. */
-const COORDS = "06°15′N 75°34′W";
-/** The year of the profile's collection ("EDICIÓN 2026"), as the poster signs it. */
-const YEAR = "MMXXVI";
-
 /**
  * The site header, rendered once by the locale layout for every page: fixed top-right controls (ES/EN and MENÚ).
  * The menu opens as a poster (design/brutalismo/menu-direcciones.html, option B): the section words stacked over the
- * hero's live point cloud, a note beside each word, loose mono blocks, a vertical strip and a status foot.
+ * hero's live point cloud, a note beside each word, one mono block, a vertical strip and a status foot. Each fact is
+ * said once: the name and the slogans are the hero's and About's, so the poster leaves them out.
  */
 export function Nav({ lang, pathname, dict, facts }: Props) {
   const nav = dict.nav;
@@ -42,42 +39,49 @@ export function Nav({ lang, pathname, dict, facts }: Props) {
             pathname={pathname}
             labels={nav}
             notes={{
-              work: (
-                <>
-                  {facts.drops}
-                  {/* A line break on desktop, " · " in the one-line note on phones. */}
-                  <span className={s.br}> · </span>
-                  {facts.dropTitles.join(" · ")}
-                </>
+              // Each published drop is a link of its own; pointing at one also lights up TRABAJO (Nav.module.css).
+              work: facts.drops.map((d, i) => (
+                <Fragment key={d.title}>
+                  {i > 0 && " · "}
+                  {d.href ? (
+                    <a className={s.noteLink} href={d.href} data-cursor="viewDrop">
+                      {d.title}
+                    </a>
+                  ) : (
+                    d.title
+                  )}
+                </Fragment>
+              )),
+              // The same destination as SOBRE MÍ, so only for the pointer: the keyboard and screen readers have the word.
+              about: (target) => (
+                <a className={s.noteLink} {...target} tabIndex={-1} aria-hidden="true" data-cursor="meet">
+                  {nav.poster.aboutNote}
+                </a>
               ),
-              about: nav.poster.aboutNote,
-              contact: facts.email,
+              contact: (
+                <a className={s.noteLink} href={`mailto:${facts.email}`} data-cursor="write">
+                  {facts.email}
+                </a>
+              ),
             }}
           />
         </nav>
-        <p className={`${s.block} ${s.blockName}`}>
-          {facts.displayName}
+        <p className={`${s.block} ${s.blockNow}`}>
+          {nav.meta.currently}
           <br />
           {nav.meta.currentlyValue}
         </p>
-        <p className={`${s.block} ${s.blockData}`}>{nav.poster.dataFirst}</p>
-        <p className={`${s.block} ${s.blockUnseen}`}>{nav.poster.unseen}</p>
         <p className={s.strip}>
           <span>{nav.poster.place}</span>
-          <i aria-hidden="true" />
-          <span>{COORDS}</span>
           <i aria-hidden="true" />
           <span>{facts.collection}</span>
         </p>
         <div className={s.foot}>
-          <span>{facts.displayName}</span>
           <span className={s.statusRow}>
             <StatusDot />
             <StatusFoot labels={dict.statusFoot} />
-            <span aria-hidden="true">·</span>
-            <MedellinClock />
           </span>
-          <span>{YEAR}</span>
+          <MedellinClock />
         </div>
         <div className={s.panelLang}>{langSwitch}</div>
       </SiteMenu>

@@ -196,33 +196,48 @@
   animation-delay: calc(0.2s + var(--i, 0) * 0.05s);
 }
 
-.links a {
+/* The word is painted by a two-colour gradient clipped to its letters: the accent half waits off to the left and
+   slides in under the pointer, a wipe from left to right. `color` still carries the word's state (and its outline),
+   the gradient only paints it. The padding gives the gradient room for the accents and the caps above the tight line
+   box; the negative margin gives that room back to the layout. */
+.word {
+  --word: var(--ink);
   display: inline-block;
-  color: var(--ink);
+  padding-block: 0.16em;
+  margin-block: -0.16em;
+  color: var(--word);
+  -webkit-text-fill-color: transparent;
+  background-image: linear-gradient(90deg, var(--acc-2) 50%, var(--word) 50%);
+  background-size: 200% 100%;
+  background-position: 100% 0;
+  -webkit-background-clip: text;
+  background-clip: text;
   font-variation-settings:
     "wdth" var(--links-wdth, 88),
     "wght" 900;
-  transform-origin: left center;
   transition:
-    color 0.15s ease,
-    -webkit-text-stroke-color 0.15s ease,
-    transform 0.35s cubic-bezier(0.2, 0.7, 0, 1);
+    background-position 0.5s cubic-bezier(0.7, 0, 0.15, 1),
+    transform 0.12s ease;
 }
 
-.links a[aria-current="location"] {
-  color: var(--acc-2);
+.word[aria-current="location"] {
+  --word: var(--acc-2);
 }
 
-/* One word at a time: hovering or focusing a word leaves the others as outlines, and that word widens a little.
-   The widening is a transform, not the wdth axis, so the column of notes never moves. */
-.links:has(a:hover, a:focus-visible) a:not(:hover, :focus-visible) {
-  color: transparent;
-  -webkit-text-stroke: 1.5px var(--line);
+/* One section at a time. Pointing at or focusing a word, or one of the drop links in its note, gives that word the
+   accent; the other words step back to outlines in --ink-3 (5.3:1), so they still read as links. Nothing is scaled,
+   so the letters keep their drawing and the notes hold still. */
+.links li:has(a:hover, a:focus-visible) .word {
+  background-position: 0 0;
 }
 
-.links a:hover,
-.links a:focus-visible {
-  transform: scaleX(1.08);
+.links:has(a:hover, a:focus-visible) li:not(:has(a:hover, a:focus-visible)) .word {
+  --word: transparent;
+  -webkit-text-stroke: 1.5px var(--ink-3);
+}
+
+.word:active {
+  transform: translateY(0.03em);
 }
 
 /* A solid ground of its own: where a note lands on the cloud it still reads at AA. */
@@ -247,13 +262,48 @@
   transition: color 0.15s ease;
 }
 
-.note .br {
-  display: inline;
+/* The drops in TRABAJO's note: each one a link, underlined by a rule that draws under the pointer. The padding grows
+   the target past the 11px line without moving the text. */
+.noteLink {
+  display: inline-block;
+  padding-block: 4px;
+  margin-block: -4px;
+  color: inherit;
+  text-decoration: none;
+  background: linear-gradient(currentColor, currentColor) no-repeat 0 calc(100% - 3px) / 0 1px;
+  transition:
+    color 0.15s ease,
+    background-size 0.3s cubic-bezier(0.7, 0, 0.15, 1);
+}
+
+.noteLink:hover,
+.noteLink:focus-visible {
+  color: var(--ink);
+  background-size: 100% 1px;
+}
+
+/* A rule that draws out of the number while its word is chosen, tying the note to the word. */
+.note b::after {
+  content: "";
+  display: inline-block;
+  width: 0;
+  height: 1px;
+  margin-left: 0;
+  vertical-align: middle;
+  background: currentColor;
+  transition:
+    width 0.35s cubic-bezier(0.7, 0, 0.15, 1),
+    margin-left 0.35s cubic-bezier(0.7, 0, 0.15, 1);
 }
 
 .links li:has(a:hover, a:focus-visible) .note,
 .links li:has(a:hover, a:focus-visible) .note b {
   color: var(--acc-2);
+}
+
+.links li:has(a:hover, a:focus-visible) .note b::after {
+  width: 24px;
+  margin-left: 8px;
 }
 
 .block,
@@ -264,7 +314,8 @@
 .foot {
   position: relative;
   z-index: 1;
-  display: grid;
+  display: flex;
+  justify-content: space-between;
   gap: 8px;
   margin-top: auto;
   padding-top: 16px;
@@ -330,11 +381,11 @@
     line-height: 0.79;
   }
 
-  /* The notes line up in one column right of the longest word, clear of it even while it is widened (8%). */
+  /* The notes line up in one column right of the longest word. */
   .note {
     position: absolute;
     top: 0.09em;
-    left: calc(109% + 1.2vw);
+    left: calc(100% + 3vw);
     margin: 0;
     white-space: nowrap;
     font-size: clamp(11px, 0.74vw, 15px);
@@ -346,13 +397,7 @@
     margin: 0;
   }
 
-  .note .br {
-    display: block;
-    height: 0;
-    overflow: hidden;
-  }
-
-  /* Loose mono blocks over the faint rim of the cloud, never on its bright core. */
+  /* One loose mono block over the faint rim of the cloud, never on its bright core. */
   .block {
     position: absolute;
     display: block;
@@ -373,21 +418,10 @@
   }
 
   /* A narrow column right of the cloud, clear of the long first note at every width from 1200px. */
-  .blockName {
+  .blockNow {
     top: 18vh;
     left: 86vw;
     max-width: 15ch;
-  }
-
-  .blockData {
-    top: 48vh;
-    left: 86vw;
-    max-width: 9ch;
-  }
-
-  .blockUnseen {
-    top: 80vh;
-    left: 58vw;
   }
 
   .strip {
@@ -437,9 +471,11 @@
 
   .chip,
   .burger i,
-  .links a,
+  .word,
+  .noteLink,
   .note,
-  .note b {
+  .note b,
+  .note b::after {
     transition: none;
   }
 }

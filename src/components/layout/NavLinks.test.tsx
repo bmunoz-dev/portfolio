@@ -39,4 +39,17 @@ describe("NavLinks", () => {
     expect(screen.getByRole("link", { name: "Contact" }).closest("li")).toHaveTextContent("03 a@b.co");
     expect(screen.getByRole("link", { name: "About" }).closest("li")!.querySelector("span")).toBeNull();
   });
+
+  it("hands a note given as a function the word's own link", () => {
+    pathname = "/es/drops/fixture-drop";
+    render(
+      <NavLinks
+        pathname={pathname}
+        lang="es"
+        labels={labels}
+        notes={{ about: (target) => <a {...target}>who</a> }}
+      />,
+    );
+    expect(screen.getByRole("link", { name: "who" })).toHaveAttribute("href", "/es#about");
+  });
 });

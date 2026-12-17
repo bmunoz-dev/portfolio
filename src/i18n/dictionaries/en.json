@@ -8,19 +8,13 @@
     "close": "Close",
     "meta": {
       "currently": "Currently",
-      "currentlyValue": "Backend developer, Home Power",
+      "currentlyValue": "Backend developer",
       "basedIn": "Based in",
       "basedInValue": "Medellín, CO",
       "status": "Status"
     },
     "poster": {
-      "drops": {
-        "one": "1 drop",
-        "other": "{n} drops"
-      },
       "aboutNote": "who is behind the API",
-      "dataFirst": "I start with the data",
-      "unseen": "What nobody sees and everyone uses",
       "place": "Medellín · CO"
     }
   },

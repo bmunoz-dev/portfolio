@@ -37,7 +37,7 @@ const NAV = {
 for (const lang of ["es", "en"] as const) {
   test(`${lang}: menu links map to the right sections`, async ({ page }) => {
     await page.goto(`/${lang}`);
-    const links = page.locator('[data-menu-panel] nav a[href^="#"]');
+    const links = page.locator('[data-menu-panel] nav li > a[href^="#"]');
     const got = await links.evaluateAll((els) =>
       els.map((a) => [a.textContent?.trim(), a.getAttribute("href")]),
     );

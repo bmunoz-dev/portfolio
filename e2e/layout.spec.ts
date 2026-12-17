@@ -75,7 +75,7 @@ test("the menu poster shows a note per section and the live cloud", async ({ pag
   await page.goto("/es");
   await openMenu(page);
   await expect(menuPanel(page).locator("canvas[data-stars]")).toBeVisible();
-  await expect(menuPanel(page)).toContainText("3 drops");
+  await expect(menuPanel(page)).toContainText("Portafolio + API · andERP · Nexus Soft");
   await expect(menuPanel(page)).toContainText("bayrol.dev@gmail.com");
   await expect(page.locator("html")).toHaveAttribute("data-menu-open", "");
   await page.keyboard.press("Escape");
@@ -93,10 +93,47 @@ test("keyboard focus on a menu word outlines the others", async ({ page }) => {
   await page.mouse.move(0, page.viewportSize()!.height - 1);
   await page.waitForTimeout(300);
   expect(await color(1)).toBe("rgb(241, 235, 245)");
+  // The next stop is the first drop in TRABAJO's note: TRABAJO stays chosen and the other words step back.
   await page.keyboard.press("Tab");
+  await expect(menuPanel(page).locator("nav li > span a").first()).toBeFocused();
+  await expect.poll(() => color(1)).toBe("rgba(0, 0, 0, 0)");
+  expect(await color(0)).not.toBe("rgba(0, 0, 0, 0)");
+  // Past the three drops, SOBRE MÍ.
+  for (let i = 0; i < 3; i++) await page.keyboard.press("Tab");
   await expect(menuLinks(page).nth(1)).toBeFocused();
   await expect.poll(() => color(0)).toBe("rgba(0, 0, 0, 0)");
   expect(await color(1)).not.toBe("rgba(0, 0, 0, 0)");
+});
+
+test("pointing at a drop in the menu lights up TRABAJO and the drop link opens its page", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/es");
+  await openMenu(page);
+  const drop = menuPanel(page).getByRole("link", { name: "andERP" });
+  await expect(drop).toHaveAttribute("href", "/es/drops/anderp");
+  const color = (n: number) => menuLinks(page).nth(n).evaluate((el) => getComputedStyle(el).color);
+  await drop.hover();
+  await expect.poll(() => color(1)).toBe("rgba(0, 0, 0, 0)");
+  expect(await color(0)).toBe("rgb(241, 235, 245)");
+  await drop.click();
+  await expect(page).toHaveURL(/\/es\/drops\/anderp$/);
+});
+
+test("the about and contact notes light up their words too", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/es");
+  await openMenu(page);
+  const color = (n: number) => menuLinks(page).nth(n).evaluate((el) => getComputedStyle(el).color);
+  const about = menuPanel(page).locator('nav li > span a[href="#about"]');
+  await expect(about).toHaveAttribute("tabindex", "-1");
+  await about.hover();
+  await expect.poll(() => color(0)).toBe("rgba(0, 0, 0, 0)");
+  expect(await color(1)).toBe("rgb(241, 235, 245)");
+  const email = menuPanel(page).getByRole("link", { name: "bayrol.dev@gmail.com" });
+  await expect(email).toHaveAttribute("href", "mailto:bayrol.dev@gmail.com");
+  await email.hover();
+  await expect.poll(() => color(1)).toBe("rgba(0, 0, 0, 0)");
+  expect(await color(2)).toBe("rgb(241, 235, 245)");
 });
 
 test("the menu poster speaks English on /en", async ({ page }) => {
@@ -146,7 +183,7 @@ test("the menu words fit the screen on phones @mobile", async ({ page }) => {
     expect(box.x + box.width).toBeLessThanOrEqual(width);
   }
   // The vertical strip is in the markup but hidden on phones.
-  const strip = menuPanel(page).getByText("06°15′N", { exact: false });
+  const strip = menuPanel(page).getByText("EDICIÓN 2026", { exact: true });
   await expect(strip).toHaveCount(1);
   await expect(strip).toBeHidden();
 });

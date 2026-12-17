@@ -8,19 +8,13 @@
     "close": "Cerrar",
     "meta": {
       "currently": "Ahora",
-      "currentlyValue": "Desarrollador backend, Home Power",
+      "currentlyValue": "Desarrollador backend",
       "basedIn": "Desde",
       "basedInValue": "Medellín, CO",
       "status": "Estado"
     },
     "poster": {
-      "drops": {
-        "one": "1 drop",
-        "other": "{n} drops"
-      },
       "aboutNote": "quién está detrás de la API",
-      "dataFirst": "Empiezo por los datos",
-      "unseen": "Lo que nadie ve y todos usan",
       "place": "Medellín · CO"
     }
   },

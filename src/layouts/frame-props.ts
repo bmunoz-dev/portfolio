@@ -7,6 +7,6 @@ import type { SiteFrameProps } from "./SiteFrame";
 export function frameProps(lang: Locale, pathname: string, drops = getDrops(lang)): SiteFrameProps {
   const dict = getDictionary(lang);
   const profile = getProfile(lang);
-  const facts = menuFacts({ drops, profile, dropForms: dict.nav.poster.drops, lang });
+  const facts = menuFacts({ drops, profile, lang });
   return { lang, pathname, dict, profile, facts };
 }
