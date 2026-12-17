@@ -29,21 +29,30 @@ test("shows SCROLL over the hero and a verb over its buttons", async ({ page }) 
   await cv.hover();
   await expect(cursor).toHaveText(en.cursor.cv);
   await expect(cursor).toHaveCSS("opacity", "1");
-  // Over the name the hero invites a scroll.
+  // Resting over the name, the hero hints at a scroll; moving on, the hint goes.
   await page.locator("h1").hover();
+  await expect(cursor).toHaveText("");
   await expect(cursor).toHaveText(en.cursor.scroll);
+  await page.mouse.move(310, 310);
+  await expect(cursor).toHaveText("");
   await expect(cursor).toHaveCSS("opacity", "1");
   await page.getByRole("link", { name: en.hero.projects }).hover();
   await expect(cursor).toHaveText(en.cursor.open);
 });
 
-test("keeps SCROLL over the pinned drops stack, outside the cards", async ({ page }) => {
+test("the scroll hint is spent once the page has scrolled, even back over the hero", async ({ page }) => {
   await page.goto("/en");
   await expect(page.locator("[data-drops][data-stack]")).toHaveCount(1);
   const heading = page.getByRole("heading", { level: 2, name: "01 DROPS" });
   await heading.scrollIntoViewIfNeeded();
   await heading.hover();
-  await expect(page.getByTestId("cursor")).toHaveText(en.cursor.scroll);
+  await page.waitForTimeout(2000);
+  await expect(page.getByTestId("cursor")).toHaveText("");
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
+  await page.locator("h1").hover();
+  await page.waitForTimeout(2000);
+  await expect(page.getByTestId("cursor")).toHaveText("");
 });
 
 const SECTION_VERBS = [
@@ -53,11 +62,13 @@ const SECTION_VERBS = [
 ] as const;
 
 for (const [id, heading, key] of SECTION_VERBS) {
-  test(`shows a verb instead of the idle square over #${id}`, async ({ page }) => {
+  test(`shows a verb over #${id} once the pointer rests`, async ({ page }) => {
     await page.goto("/en");
     const h = page.locator(`#${id}`).getByRole("heading", { level: 2, name: heading });
     await h.scrollIntoViewIfNeeded();
     await h.hover();
+    // A zone's word is quiet: nothing at first, the word once the pointer rests.
+    await expect(page.getByTestId("cursor")).toHaveText("");
     await expect(page.getByTestId("cursor")).toHaveText(en.cursor[key]);
   });
 }
@@ -120,7 +131,7 @@ test("the label re-resolves on wheel scroll without moving the mouse", async ({ 
   await expect.poll(outOfHero, { timeout: 5000 }).toBe(true);
   await expect
     .poll(() => cursor.textContent(), { timeout: 1000 })
-    .toMatch(new RegExp(`^(${en.cursor.comingSoon}|${en.cursor.viewDrop}|${en.cursor.scroll})$`));
+    .toMatch(new RegExp(`^(${en.cursor.comingSoon}|${en.cursor.viewDrop})?$`));
   await expect(cursor).toHaveCSS("opacity", "1");
 });
 

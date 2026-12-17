@@ -4,7 +4,7 @@ import en from "@/i18n/dictionaries/en.json";
 
 vi.mock("../MotionProvider", () => ({ useMotion: () => ({ finePointer: true, reduced: false }) }));
 
-import { Cursor } from "./Cursor";
+import { Cursor, resetScrollHint } from "./Cursor";
 
 const frames: FrameRequestCallback[] = [];
 const flushFrames = () =>
@@ -14,12 +14,24 @@ const flushFrames = () =>
 
 let under: Element | null = null;
 beforeEach(() => {
+  resetScrollHint();
+  vi.useFakeTimers();
+  window.scrollY = 0;
   frames.length = 0;
   vi.stubGlobal("requestAnimationFrame", (cb: FrameRequestCallback) => frames.push(cb));
   vi.stubGlobal("cancelAnimationFrame", () => {});
   document.elementFromPoint = () => under;
 });
-afterEach(() => vi.unstubAllGlobals());
+afterEach(() => {
+  vi.useRealTimers();
+  vi.unstubAllGlobals();
+});
+
+/** The pointer rests long enough for the scroll hint. */
+const rest = () =>
+  act(() => {
+    vi.advanceTimersByTime(1500);
+  });
 
 const Page = () => (
   <>
@@ -45,8 +57,31 @@ function setup() {
 describe("Cursor", () => {
   it("never hides the native pointer", () => {
     setup();
-    expect(screen.getByTestId("cursor")).toHaveTextContent(en.cursor.scroll);
+    expect(screen.getByTestId("cursor").className).toMatch(/visible/);
     expect(document.documentElement).not.toHaveAttribute("data-cursor-on");
+  });
+
+  it("hints at scrolling only once the pointer rests in the hero, and drops the hint as it moves", () => {
+    setup();
+    under = screen.getByText("hero");
+    expect(screen.getByTestId("cursor").textContent).toBe("");
+    rest();
+    expect(screen.getByTestId("cursor")).toHaveTextContent(en.cursor.scroll);
+    fireEvent.mouseMove(screen.getByText("hero"), { clientX: 60, clientY: 50 });
+    expect(screen.getByTestId("cursor").textContent).toBe("");
+  });
+
+  it("never hints again once the page has scrolled", () => {
+    setup();
+    under = screen.getByText("hero");
+    window.scrollY = 200;
+    fireEvent.scroll(window);
+    window.scrollY = 0;
+    fireEvent.scroll(window);
+    flushFrames();
+    fireEvent.mouseMove(screen.getByText("hero"), { clientX: 60, clientY: 50 });
+    rest();
+    expect(screen.getByTestId("cursor").textContent).toBe("");
   });
 
   it("re-resolves the label on scroll without a mouse move", () => {
@@ -59,10 +94,12 @@ describe("Cursor", () => {
     expect(screen.getByTestId("cursor")).toHaveTextContent(en.cursor.viewDrop);
   });
 
-  it("says SCROLL over the pinned drops stack, outside its cards", () => {
+  it("says nothing over the pinned drops stack, outside its cards", () => {
     setup();
+    under = screen.getByText("drops heading");
     fireEvent.mouseMove(screen.getByText("drops heading"), { clientX: 40, clientY: 400 });
-    expect(screen.getByTestId("cursor")).toHaveTextContent(en.cursor.scroll);
+    rest();
+    expect(screen.getByTestId("cursor").textContent).toBe("");
     fireEvent.mouseMove(screen.getByText("drop"), { clientX: 400, clientY: 400 });
     expect(screen.getByTestId("cursor")).toHaveTextContent(en.cursor.viewDrop);
   });
@@ -71,9 +108,35 @@ describe("Cursor", () => {
     setup();
     under = document.body;
     fireEvent(document, new Event("astro:page-load"));
-    expect(screen.getByTestId("cursor").textContent).toBe(en.cursor.scroll);
     flushFrames();
     expect(screen.getByTestId("cursor").textContent).toBe("");
+  });
+
+  it("shows a zone's word only once the pointer rests there, and only once a visit", () => {
+    render(
+      <>
+        <section data-cursor="meet">
+          <p>about</p>
+          <a href="#x" data-cursor="open">
+            link
+          </a>
+        </section>
+        <Cursor dict={en.cursor} />
+      </>,
+    );
+    const cursor = screen.getByTestId("cursor");
+    under = screen.getByText("about");
+    fireEvent.mouseMove(screen.getByText("about"), { clientX: 40, clientY: 50 });
+    expect(cursor.textContent).toBe("");
+    rest();
+    expect(cursor).toHaveTextContent(en.cursor.meet);
+    fireEvent.mouseMove(screen.getByText("about"), { clientX: 60, clientY: 50 });
+    expect(cursor.textContent).toBe("");
+    rest();
+    expect(cursor.textContent).toBe("");
+    // A link inside the zone keeps its own label, at once.
+    fireEvent.mouseMove(screen.getByText("link"), { clientX: 80, clientY: 50 });
+    expect(cursor).toHaveTextContent(en.cursor.open);
   });
 
   it("shows its label over a button in the hero", () => {
