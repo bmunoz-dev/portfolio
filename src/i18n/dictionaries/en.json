@@ -33,7 +33,11 @@
     "write": "SAY HELLO",
     "connect": "CONNECT",
     "thanks": "THANKS",
-    "send": "SEND"
+    "send": "SEND",
+    "back": "GO BACK",
+    "jump": "JUMP",
+    "switch": "SWITCH",
+    "read": "READ"
   },
   "status": {
     "online": "ONLINE",

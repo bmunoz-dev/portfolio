@@ -62,6 +62,16 @@ describe("WorkCase", () => {
     expect(card).toHaveTextContent("19");
   });
 
+  it("ends an open period on its planned year when the work names one", () => {
+    page({ ...view(), until: "2027" });
+    expect(screen.getByRole("complementary", { name: "Work details" })).toHaveTextContent("JUL 2026–2027");
+  });
+
+  it("gives the back link the go-back cursor", () => {
+    page();
+    expect(screen.getByRole("link", { name: /About/ })).toHaveAttribute("data-cursor", "back");
+  });
+
   it("speaks of one repo in the singular", () => {
     page(view(), 1);
     expect(screen.getByRole("complementary", { name: "Work details" })).toHaveTextContent("Private · 1 repo");

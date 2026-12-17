@@ -101,6 +101,8 @@ export const workSchema = z.object({
   company: z.string().min(1),
   start: month,
   end: month.nullable(),
+  /** While the job is open (`end: null`), the year it is planned to run to: the period reads "JUL 2026–2027". */
+  until: z.string().regex(/^\d{4}$/, "expected YYYY").optional(),
   summary: z.string().min(1),
   groups: z
     .array(

@@ -33,7 +33,11 @@
     "write": "ESCRÍBEME",
     "connect": "CONECTA",
     "thanks": "GRACIAS",
-    "send": "ENVIAR"
+    "send": "ENVIAR",
+    "back": "VOLVER",
+    "jump": "IR AHÍ",
+    "switch": "CAMBIAR",
+    "read": "LEE"
   },
   "status": {
     "online": "EN LÍNEA",

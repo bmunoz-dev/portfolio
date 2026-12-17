@@ -24,7 +24,8 @@ export function DropPage({ drop, number, toc, children, ...frame }: Props) {
 
   return (
     <SiteFrame {...frame}>
-      <main id="main" className={s.main}>
+      {/* The whole page reads; its links and tabs say their own action (the closest data-cursor wins). */}
+      <main id="main" className={s.main} data-cursor="read">
         <CaseStudyHeader drop={drop} number={number} lang={lang} dict={dict.caseStudy} />
         <div className={s.layout}>
           {headings.length > 0 && <Toc items={headings} label={dict.caseStudy.toc} />}

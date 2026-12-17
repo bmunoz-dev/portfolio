@@ -11,11 +11,11 @@ export const mdxComponents = {
   ),
   a: ({ href, children, ...props }: ComponentProps<"a">) =>
     isExternal(href) ? (
-      <a {...props} href={href} target="_blank" rel="noopener noreferrer">
+      <a {...props} href={href} target="_blank" rel="noopener noreferrer" data-cursor="open">
         {children}
       </a>
     ) : (
-      <a {...props} href={href}>
+      <a {...props} href={href} data-cursor="open">
         {children}
       </a>
     ),

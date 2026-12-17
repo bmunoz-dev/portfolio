@@ -70,6 +70,7 @@ export function CaseTabs({ label, items, panelClassName, name }: Props) {
               tabIndex={i === active ? 0 : -1}
               className={c.tab}
               onClick={() => setActive(i)}
+              data-cursor="switch"
             >
               {item.title}
             </button>

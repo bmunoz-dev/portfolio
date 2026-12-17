@@ -42,7 +42,7 @@ export function WorkCase({ work, group, number, dict, lang, toc = [], children, 
   const view = workGroupView(work, group, dict, lang);
   const rows = [
     { key: t.spec.company, value: work.company },
-    { key: t.spec.period, value: periodLabel(work.start, work.end, lang, dict.experience.present) },
+    { key: t.spec.period, value: periodLabel(work.start, work.end, lang, work.until ?? dict.experience.present) },
     { key: t.spec.repos, value: view.repos },
     { key: t.spec.prs, value: String(group.stats.prs) },
   ];
@@ -66,7 +66,7 @@ export function WorkCase({ work, group, number, dict, lang, toc = [], children, 
     <>
       <header className={s.head}>
         <div className={s.intro}>
-          <a className={s.back} href={`/${lang}#experience`} data-cursor="open">
+          <a className={s.back} href={`/${lang}#experience`} data-cursor="back">
             ← {t.back}
           </a>
           <p className={s.kind}>{work.company}</p>
@@ -124,7 +124,8 @@ type Props = SiteFrameProps & {
 export function WorkPage({ work, group, number, toc, children, flows, screens, ...frame }: Props) {
   return (
     <SiteFrame {...frame}>
-      <main id="main" className={s.main}>
+      {/* The whole page reads; its links and tabs say their own action (the closest data-cursor wins). */}
+      <main id="main" className={s.main} data-cursor="read">
         <WorkCase work={work} group={group} number={number} dict={frame.dict} lang={frame.lang} toc={toc} flows={flows} screens={screens}>
           {children}
         </WorkCase>
