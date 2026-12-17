@@ -23,7 +23,9 @@ function BlockHead({ title, meta }: { title: string; meta: string }) {
  */
 export function Experience({ work, dict, lang }: { work: WorkView; dict: Dictionary; lang: Locale }) {
   const e = dict.experience;
-  const period = periodLabel(work.start, work.end, lang, e.present);
+  const period = work.end === null && work.until
+    ? `${work.start.slice(0, 4)}-${work.until}`
+    : periodLabel(work.start, work.end, lang, e.present);
   return (
     <div id="experience" className={s.block} role="group" aria-label={fill(e.label, { company: work.company })}>
       <BlockHead title={work.company} meta={period} />

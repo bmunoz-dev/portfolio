@@ -50,6 +50,14 @@ describe("Experience", () => {
     expect(screen.getByRole("heading", { level: 3, name: /home power colombia · jul 2026–hoy/i })).toBeInTheDocument();
   });
 
+  it.each([{ lang: "es", dict: es }, { lang: "en", dict: en }] as const)(
+    "shows the planned year range in $lang",
+    ({ lang, dict }) => {
+      render(<Experience work={{ ...view(), until: "2027" }} dict={dict} lang={lang} />);
+      expect(screen.getByRole("heading", { level: 3, name: "Home Power Colombia · 2026-2027" })).toBeInTheDocument();
+    },
+  );
+
   it("closes the period when end is set", () => {
     render(<Experience work={view({ end: "2028-03" })} dict={en} lang="en" />);
     expect(screen.getByRole("heading", { level: 3, name: /JUL 2026–MAR 2028/ })).toBeInTheDocument();
