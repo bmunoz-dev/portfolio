@@ -1,7 +1,7 @@
 /* One-page A4 CV. Print-first: white paper, near-black ink, one purple accent (the portfolio's). */
 @page {
   size: A4;
-  margin: 12mm 14mm;
+  margin: 9mm 14mm;
 }
 
 :root {
@@ -88,7 +88,7 @@ section {
   display: grid;
   grid-template-columns: 27mm 1fr;
   gap: 5mm;
-  padding: 3.2mm 0;
+  padding: 2.6mm 0;
   border-bottom: 1px solid var(--rule);
 }
 

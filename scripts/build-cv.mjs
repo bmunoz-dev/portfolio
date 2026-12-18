@@ -69,7 +69,7 @@ for (const lang of ["es", "en"]) {
   const page = await browser.newPage({ viewport: { width: Math.round(((210 - 2 * 14) * 96) / 25.4), height: 1123 } });
   await page.setContent(html, { waitUntil: "networkidle" });
   await page.evaluate(() => document.fonts.ready);
-  const pages = await page.evaluate(() => Math.ceil(document.body.scrollHeight / ((297 - 2 * 12) * 96 / 25.4)));
+  const pages = await page.evaluate(() => Math.ceil(document.body.scrollHeight / ((297 - 2 * 9) * 96 / 25.4)));
   await page.pdf({ path: join(root, `public/cv/BM_CV_${lang.toUpperCase()}.pdf`), format: "A4", printBackground: true, preferCSSPageSize: true });
   console.log(`public/cv/BM_CV_${lang.toUpperCase()}.pdf${pages > 1 ? `  (warning: content runs to ~${pages} pages)` : ""}`);
   await page.close();

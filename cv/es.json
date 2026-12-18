@@ -18,18 +18,18 @@
     "education": "Formación",
     "languages": "Idiomas"
   },
-  "profile": "Desarrollador backend enfocado en APIs y datos. Construyo con Node.js, NestJS y TypeScript sobre PostgreSQL, con pruebas automatizadas y documentación OpenAPI desde el primer endpoint. Mantengo backends NestJS en producción y construí el ERP de una agencia de viajes. Aprendo rápido por mi cuenta, trabajo bien en equipo y he liderado proyectos de principio a fin.",
+  "profile": "Desarrollador backend enfocado en APIs y datos. Construyo con Node.js, NestJS y TypeScript sobre PostgreSQL, con pruebas automatizadas y documentación OpenAPI desde el primer endpoint. He mantenido backends NestJS en producción y participé en el desarrollo del ERP de una agencia de viajes. Aprendo rápido por mi cuenta, trabajo bien en equipo y he liderado proyectos de principio a fin.",
   "experience": [
     {
       "role": "Desarrollador de Software",
       "org": "Home Power Colombia SAS",
       "meta": "Medellín · presencial",
-      "period": "Jul 2026 – actual",
+      "period": "Jul 2026 – ene 2027",
       "bullets": [
-        "Mantengo y amplío un backend en NestJS y TypeScript.",
-        "Rastreo cada bug hasta su causa antes de corregirlo.",
-        "Diseño e implemento endpoints nuevos y ajusto los existentes.",
-        "Pruebo cada cambio antes de entregarlo por pull request, en el flujo de Git del equipo."
+        "Mantuve y amplié un backend en NestJS y TypeScript.",
+        "Rastreé cada bug hasta su causa antes de corregirlo.",
+        "Diseñé, implementé y ajusté endpoints nuevos y existentes.",
+        "Probé cada cambio antes de entregarlo por pull request, en el flujo de Git del equipo."
       ]
     },
     {
@@ -37,7 +37,9 @@
       "org": "Samtur Travel Agency SAS",
       "period": "Medellín · híbrido · Ene–jun 2026",
       "bullets": [
-        "Como freelance, desarrollé la mayor parte de iTea, el ERP de la agencia (413 de 437 commits)."
+        "Como freelance, participé en el desarrollo de iTea, el ERP de la agencia.",
+        "Construí parte del backend y de la lógica de facturación integrada con Siigo.",
+        "Hice QA funcional y visual de cada módulo, y corregí los bugs que encontré."
       ]
     }
   ],
@@ -57,7 +59,7 @@
       "summary": "Sitio personal con API propia: estado en vivo, contacto y actividad de GitHub.",
       "bullets": [
         "API NestJS 11 + PostgreSQL (TypeORM): health checks, contacto con rate limit y caché.",
-        "OpenAPI, pruebas E2E contra PostgreSQL real, Docker y CI; frontend bilingüe en Next.js 16."
+        "OpenAPI, pruebas E2E contra PostgreSQL real, Docker y CI; frontend bilingüe en Astro y React."
       ]
     },
     {
@@ -89,6 +91,6 @@
   ],
   "languages": [
     { "name": "Español", "level": "Nativo" },
-    { "name": "Inglés", "level": "Básico (A2, en progreso)" }
+    { "name": "Inglés", "level": "Básico – A2" }
   ]
 }

@@ -17,7 +17,7 @@
       "kind": "Freelance",
       "start": "2026-01",
       "end": null,
-      "summary": "I wrote most of iTea, the ERP the agency sells and invoices with, in a small team at a startup pace: an Express and Prisma backend on PostgreSQL, a React frontend.",
+      "summary": "I helped build iTea, the ERP the agency sells and invoices with, in a small team at a startup pace: an Express and Prisma backend on PostgreSQL, a React frontend.",
       "groups": [
         { "id": "itea", "name": "iTea", "description": "The agency's ERP: it records sales of seventeen kinds of service, issues PDF vouchers and invoices through Siigo." }
       ]
