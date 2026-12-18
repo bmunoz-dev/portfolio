@@ -2,9 +2,10 @@
   "lang": "en",
   "title": "Bayrol Muñoz · Résumé",
   "name": "Bayrol Andres Muñoz Garcia",
-  "role": "Backend Developer · Node.js · NestJS · TypeScript",
+  "role": "Backend Developer | Node.js · NestJS · TypeScript · PostgreSQL",
   "contact": [
-    { "label": "Medellín, Colombia · on-site or hybrid" },
+    { "label": "Medellín, Colombia" },
+    { "label": "On-site, hybrid or remote" },
     { "label": "+57 301 130 1713", "href": "tel:+573011301713" },
     { "label": "bayrol.dev@gmail.com", "href": "mailto:bayrol.dev@gmail.com" },
     { "label": "github.com/bmunoz-dev", "href": "https://github.com/bmunoz-dev" },
@@ -14,11 +15,11 @@
     "profile": "Profile",
     "experience": "Experience",
     "projects": "Projects",
-    "skills": "Skills",
+    "skills": "Technical skills",
     "education": "Education",
     "languages": "Languages"
   },
-  "profile": "Backend developer focused on APIs and data. I build with Node.js, NestJS and TypeScript on PostgreSQL, with automated tests and OpenAPI docs from the first endpoint. I have maintained NestJS backends in production and helped build a travel agency's ERP. I learn fast on my own, work well in teams and have led projects end to end.",
+  "profile": "Backend developer specialized in Node.js, NestJS and TypeScript, with experience building REST APIs and maintaining production applications. Helped build an ERP with invoicing integrated with Siigo. Knowledge of PostgreSQL, multi-tenant architecture, automated testing, OpenAPI and Git.",
   "experience": [
     {
       "role": "Software Developer",
@@ -26,68 +27,77 @@
       "meta": "Medellín · on-site",
       "period": "Jul 2026 – Jan 2027",
       "bullets": [
-        "Maintained and extended a NestJS and TypeScript backend.",
-        "Traced each bug to its root cause before fixing it.",
-        "Designed and built new endpoints and adjusted existing ones.",
-        "Tested every change before shipping it through a pull request, in the team's Git flow."
+        "Maintained and evolved production backend services built with NestJS and TypeScript.",
+        "Designed and built REST endpoints and the business rules they apply.",
+        "Added input validation and exception handling, so invalid records are not processed.",
+        "Changed data models and wrote migrations to support new features.",
+        "Resolved issues from their root cause; tested each change and shipped it by pull request."
       ]
     },
     {
-      "role": "Software Developer",
+      "role": "Freelance Software Developer",
       "org": "Samtur Travel Agency SAS",
-      "period": "Medellín · hybrid · Jan–Jun 2026",
+      "meta": "Medellín · hybrid",
+      "period": "Jan – Jun 2026",
       "bullets": [
-        "As a freelancer, helped build iTea, the agency's ERP.",
-        "Built part of the backend and of the invoicing logic integrated with Siigo.",
-        "Ran functional and visual QA on each module, and fixed the bugs I found."
-      ]
+        "Built backend features for iTea, the agency's ERP.",
+        "Implemented the business logic of the invoicing integrated with Siigo.",
+        "Ran functional and visual tests, and fixed defects in the modules I worked on."
+      ],
+      "stack": "Express · Prisma · PostgreSQL · React · Siigo API"
     }
   ],
   "projects": [
     {
       "name": "Nexus Soft",
-      "summary": "Multi-tenant SaaS for travel agencies, in production.",
+      "summary": "Multi-tenant SaaS for running travel agencies' operations, in production.",
       "link": { "label": "github.com/dbnexus69/nexus_soft", "href": "https://github.com/dbnexus69/nexus_soft" },
       "bullets": [
-        "Express 5 and Prisma API on PostgreSQL (Supabase); React 19 and TypeScript web app.",
-        "Per-agency isolation with RLS, composite foreign keys and role permissions in the database.",
-        "Branded PDF vouchers in private storage behind signed URLs."
-      ]
-    },
-    {
-      "name": "Portfolio + API",
-      "summary": "Personal site with its own API: live status, contact form and GitHub activity.",
-      "bullets": [
-        "NestJS 11 + PostgreSQL API: health checks, rate-limited contact and cached GitHub data.",
-        "OpenAPI, E2E tests against a real PostgreSQL, Docker and CI; bilingual Astro and React frontend."
-      ]
+        "Per-agency data isolation with RLS, composite foreign keys and RBAC.",
+        "PDF vouchers in private storage, served through short-lived signed URLs."
+      ],
+      "stack": "Express 5 · TypeScript · Prisma · PostgreSQL · Supabase · React 19"
     },
     {
       "name": "andERP",
-      "summary": "Management system for expenses, fees, service providers and credentials.",
+      "summary": "Back-office system for tracking expenses, fees, service providers and credentials.",
       "link": { "label": "github.com/bmunoz-dev/andERP", "href": "https://github.com/bmunoz-dev/andERP" },
       "bullets": [
-        "Monorepo: NestJS 11 API (JWT, Drizzle ORM, zod) and React 19 web app with TanStack Query.",
-        "Encrypted credentials with key rotation; spec-driven TDD with integration and E2E tests."
-      ]
+        "JWT authentication, validation with Zod and data access with Drizzle ORM.",
+        "Encrypted credentials with key rotation.",
+        "Spec-driven development and TDD, with integration and E2E tests."
+      ],
+      "stack": "Monorepo · NestJS 11 · TypeScript · Drizzle ORM · Zod · React 19 · TanStack Query"
     },
     {
-      "name": "Moon Travel Co.",
-      "summary": "Responsive landing page with WhatsApp contact, built with React, Vite, TypeScript and Tailwind CSS.",
-      "link": { "label": "projectmoon-zeta.vercel.app", "href": "https://projectmoon-zeta.vercel.app/" }
+      "name": "Portfolio + REST API",
+      "summary": "Personal site with its own backend for contact, service status and GitHub activity.",
+      "link": { "label": "github.com/bmunoz-dev/portfolio-api", "href": "https://github.com/bmunoz-dev/portfolio-api" },
+      "bullets": [
+        "REST API with NestJS 11, TypeORM and PostgreSQL: health checks, rate limiting, caching.",
+        "OpenAPI documentation and E2E tests against a real PostgreSQL instance.",
+        "Docker and continuous integration with GitHub Actions; bilingual React interface."
+      ]
     }
   ],
   "skills": [
-    { "group": "Backend", "items": "Node.js, NestJS, Express, REST APIs, JWT, OpenAPI / Swagger" },
     { "group": "Languages", "items": "TypeScript, JavaScript, SQL" },
-    { "group": "Data", "items": "PostgreSQL, SQL Server, MongoDB, TypeORM, Drizzle ORM, Prisma" },
-    { "group": "Quality & DevOps", "items": "Vitest, Playwright, functional QA, Docker, Git, GitHub Actions" },
+    { "group": "Backend", "items": "Node.js, NestJS, Express, REST APIs, OpenAPI / Swagger" },
+    { "group": "Databases", "items": "PostgreSQL, SQL Server, MongoDB" },
+    { "group": "ORM", "items": "TypeORM, Prisma, Drizzle ORM" },
+    { "group": "Security", "items": "JWT, RBAC, RLS" },
+    { "group": "Testing", "items": "Vitest, Playwright, integration tests, E2E, functional QA" },
+    { "group": "Tools and CI/CD", "items": "Git, GitHub, Docker, GitHub Actions" },
     { "group": "Frontend", "items": "React, Next.js, Tailwind CSS" }
   ],
   "education": [
-    { "title": "Software Analysis and Development Technologist (ADSO)", "org": "SENA", "period": "2024 – Jan 2027", "note": "Internship at Home Power Colombia, Jul 2026 – Jan 2027" },
-    { "title": "Software Programming Technician", "org": "SENA" },
-    { "title": "High school diploma" }
+    {
+      "title": "Software Analysis and Development Technologist (ADSO)",
+      "org": "SENA, Colombia's National Learning Service",
+      "period": "2024 – present",
+      "note": "In the internship stage. Expected completion: January 2027."
+    },
+    { "title": "Software Programming Technician", "org": "SENA, Colombia's National Learning Service" }
   ],
   "languages": [
     { "name": "Spanish", "level": "Native" },

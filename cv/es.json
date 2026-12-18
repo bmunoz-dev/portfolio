@@ -2,9 +2,10 @@
   "lang": "es",
   "title": "Bayrol Muñoz · Hoja de vida",
   "name": "Bayrol Andres Muñoz Garcia",
-  "role": "Desarrollador Backend · Node.js · NestJS · TypeScript",
+  "role": "Desarrollador Backend | Node.js · NestJS · TypeScript · PostgreSQL",
   "contact": [
-    { "label": "Medellín, Colombia · presencial o híbrido" },
+    { "label": "Medellín, Colombia" },
+    { "label": "Presencial, híbrido o remoto" },
     { "label": "301 130 1713", "href": "tel:+573011301713" },
     { "label": "bayrol.dev@gmail.com", "href": "mailto:bayrol.dev@gmail.com" },
     { "label": "github.com/bmunoz-dev", "href": "https://github.com/bmunoz-dev" },
@@ -14,11 +15,11 @@
     "profile": "Perfil",
     "experience": "Experiencia",
     "projects": "Proyectos",
-    "skills": "Habilidades",
+    "skills": "Competencias técnicas",
     "education": "Formación",
     "languages": "Idiomas"
   },
-  "profile": "Desarrollador backend enfocado en APIs y datos. Construyo con Node.js, NestJS y TypeScript sobre PostgreSQL, con pruebas automatizadas y documentación OpenAPI desde el primer endpoint. He mantenido backends NestJS en producción y participé en el desarrollo del ERP de una agencia de viajes. Aprendo rápido por mi cuenta, trabajo bien en equipo y he liderado proyectos de principio a fin.",
+  "profile": "Desarrollador Backend especializado en Node.js, NestJS y TypeScript, con experiencia en APIs REST y aplicaciones en producción. Participé en un ERP con facturación integrada con Siigo. Conocimientos en PostgreSQL, arquitectura multiempresa, pruebas automatizadas, OpenAPI y Git.",
   "experience": [
     {
       "role": "Desarrollador de Software",
@@ -26,68 +27,77 @@
       "meta": "Medellín · presencial",
       "period": "Jul 2026 – ene 2027",
       "bullets": [
-        "Mantuve y amplié un backend en NestJS y TypeScript.",
-        "Rastreé cada bug hasta su causa antes de corregirlo.",
-        "Diseñé, implementé y ajusté endpoints nuevos y existentes.",
-        "Probé cada cambio antes de entregarlo por pull request, en el flujo de Git del equipo."
+        "Mantenimiento y evolución de servicios backend en producción con NestJS y TypeScript.",
+        "Diseño e implementación de endpoints REST y de las reglas de negocio que aplican.",
+        "Validación de datos y manejo de excepciones para no procesar registros inválidos.",
+        "Modificación de modelos de datos y migraciones para soportar nuevas funcionalidades.",
+        "Resolución de incidencias desde su causa raíz; cambios probados y entregados por pull request."
       ]
     },
     {
-      "role": "Desarrollador de Software",
+      "role": "Desarrollador de Software Freelance",
       "org": "Samtur Travel Agency SAS",
-      "period": "Medellín · híbrido · Ene–jun 2026",
+      "meta": "Medellín · híbrido",
+      "period": "Ene – jun 2026",
       "bullets": [
-        "Como freelance, participé en el desarrollo de iTea, el ERP de la agencia.",
-        "Construí parte del backend y de la lógica de facturación integrada con Siigo.",
-        "Hice QA funcional y visual de cada módulo, y corregí los bugs que encontré."
-      ]
+        "Desarrollo de funcionalidades backend para iTea, el ERP de la agencia.",
+        "Implementación de la lógica de negocio de la facturación integrada con Siigo.",
+        "Pruebas funcionales y visuales, y corrección de defectos en los módulos intervenidos."
+      ],
+      "stack": "Express · Prisma · PostgreSQL · React · Siigo API"
     }
   ],
   "projects": [
     {
       "name": "Nexus Soft",
-      "summary": "SaaS multiempresa para agencias de viajes, en producción.",
+      "summary": "SaaS multiempresa para la gestión operativa de agencias de viajes, en producción.",
       "link": { "label": "github.com/dbnexus69/nexus_soft", "href": "https://github.com/dbnexus69/nexus_soft" },
       "bullets": [
-        "API en Express 5 y Prisma sobre PostgreSQL (Supabase); web en React 19 y TypeScript.",
-        "Aislamiento por agencia con RLS, claves foráneas compuestas y permisos por rol en la base.",
-        "Vouchers PDF por agencia en Storage privado con URLs firmadas."
-      ]
-    },
-    {
-      "name": "Portafolio + API",
-      "summary": "Sitio personal con API propia: estado en vivo, contacto y actividad de GitHub.",
-      "bullets": [
-        "API NestJS 11 + PostgreSQL (TypeORM): health checks, contacto con rate limit y caché.",
-        "OpenAPI, pruebas E2E contra PostgreSQL real, Docker y CI; frontend bilingüe en Astro y React."
-      ]
+        "Aislamiento de datos entre agencias con RLS, claves foráneas compuestas y RBAC.",
+        "Vouchers PDF en almacenamiento privado, con acceso temporal por URLs firmadas."
+      ],
+      "stack": "Express 5 · TypeScript · Prisma · PostgreSQL · Supabase · React 19"
     },
     {
       "name": "andERP",
-      "summary": "Sistema de gestión de egresos, honorarios, prestadores y credenciales.",
+      "summary": "Gestión administrativa de egresos, honorarios, prestadores y credenciales.",
       "link": { "label": "github.com/bmunoz-dev/andERP", "href": "https://github.com/bmunoz-dev/andERP" },
       "bullets": [
-        "Monorepo: API en NestJS 11 (JWT, Drizzle ORM, zod) y web en React 19 con TanStack Query.",
-        "Credenciales cifradas con rotación de llaves; specs y TDD con pruebas de integración y E2E."
-      ]
+        "Autenticación JWT, validación con Zod y acceso a datos con Drizzle ORM.",
+        "Cifrado de credenciales con rotación de llaves.",
+        "Desarrollo guiado por especificaciones y TDD, con pruebas de integración y E2E."
+      ],
+      "stack": "Monorepo · NestJS 11 · TypeScript · Drizzle ORM · Zod · React 19 · TanStack Query"
     },
     {
-      "name": "Moon Travel Co.",
-      "summary": "Landing page responsive con contacto vía WhatsApp, en React, Vite, TypeScript y Tailwind CSS.",
-      "link": { "label": "projectmoon-zeta.vercel.app", "href": "https://projectmoon-zeta.vercel.app/" }
+      "name": "Portafolio + API REST",
+      "summary": "Sitio personal con backend propio: contacto, estado de servicios y actividad de GitHub.",
+      "link": { "label": "github.com/bmunoz-dev/portfolio-api", "href": "https://github.com/bmunoz-dev/portfolio-api" },
+      "bullets": [
+        "API REST con NestJS 11, TypeORM y PostgreSQL: health checks, rate limiting y caché.",
+        "Documentación OpenAPI y pruebas E2E contra una instancia real de PostgreSQL.",
+        "Docker e integración continua con GitHub Actions; interfaz bilingüe en React."
+      ]
     }
   ],
   "skills": [
-    { "group": "Backend", "items": "Node.js, NestJS, Express, APIs REST, JWT, OpenAPI / Swagger" },
     { "group": "Lenguajes", "items": "TypeScript, JavaScript, SQL" },
-    { "group": "Datos", "items": "PostgreSQL, SQL Server, MongoDB, TypeORM, Drizzle ORM, Prisma" },
-    { "group": "Calidad y DevOps", "items": "Vitest, Playwright, QA funcional, Docker, Git, GitHub Actions" },
+    { "group": "Backend", "items": "Node.js, NestJS, Express, APIs REST, OpenAPI / Swagger" },
+    { "group": "Bases de datos", "items": "PostgreSQL, SQL Server, MongoDB" },
+    { "group": "ORM", "items": "TypeORM, Prisma, Drizzle ORM" },
+    { "group": "Seguridad", "items": "JWT, RBAC, RLS" },
+    { "group": "Testing", "items": "Vitest, Playwright, pruebas de integración, E2E, QA funcional" },
+    { "group": "Herramientas y CI/CD", "items": "Git, GitHub, Docker, GitHub Actions" },
     { "group": "Frontend", "items": "React, Next.js, Tailwind CSS" }
   ],
   "education": [
-    { "title": "Tecnología en Análisis y Desarrollo de Software (ADSO)", "org": "SENA", "period": "2024 – ene 2027", "note": "Etapa productiva en Home Power Colombia, jul 2026 – ene 2027" },
-    { "title": "Técnico en Programación de Software", "org": "SENA" },
-    { "title": "Bachiller Académico" }
+    {
+      "title": "Tecnólogo en Análisis y Desarrollo de Software (ADSO)",
+      "org": "Servicio Nacional de Aprendizaje (SENA)",
+      "period": "2024 – actualidad",
+      "note": "En etapa productiva. Finalización prevista: enero de 2027."
+    },
+    { "title": "Técnico en Programación de Software", "org": "Servicio Nacional de Aprendizaje (SENA)" }
   ],
   "languages": [
     { "name": "Español", "level": "Nativo" },

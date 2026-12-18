@@ -11,6 +11,7 @@ const keepHtml = process.argv.includes("--html");
 const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 const link = (l) => (l.href ? `<a href="${esc(l.href)}">${esc(l.label)}</a>` : `<span>${esc(l.label)}</span>`);
 const list = (items) => (items?.length ? `<ul>${items.map((b) => `<li>${esc(b)}</li>`).join("")}</ul>` : "");
+const stack = (s) => (s ? `<p class="stack">${esc(s)}</p>` : "");
 const section = (label, body) => `<section><h2>${esc(label)}</h2><div class="body">${body}</div></section>`;
 
 function render(cv) {
@@ -18,14 +19,14 @@ function render(cv) {
     .map(
       (e) => `<article>
         <header><h3>${esc(e.role)} <span class="at">· ${esc(e.org)}</span></h3><p class="period">${esc(e.period)}</p></header>
-        ${e.meta ? `<p class="meta">${esc(e.meta)}</p>` : ""}${list(e.bullets)}</article>`,
+        ${e.meta ? `<p class="meta">${esc(e.meta)}</p>` : ""}${list(e.bullets)}${stack(e.stack)}</article>`,
     )
     .join("");
   const projects = cv.projects
     .map(
       (p) => `<article>
         <header><h3>${esc(p.name)}</h3>${p.link ? `<p class="period">${link(p.link)}</p>` : ""}</header>
-        <p class="summary">${esc(p.summary)}</p>${list(p.bullets)}</article>`,
+        <p class="summary">${esc(p.summary)}</p>${list(p.bullets)}${stack(p.stack)}</article>`,
     )
     .join("");
   const skills = `<dl class="skills">${cv.skills.map((s) => `<dt>${esc(s.group)}</dt><dd>${esc(s.items)}</dd>`).join("")}</dl>`;
@@ -53,8 +54,8 @@ function render(cv) {
 </header>
 ${section(cv.labels.profile, `<p class="profile">${esc(cv.profile)}</p>`)}
 ${section(cv.labels.experience, experience)}
-${section(cv.labels.projects, projects)}
 ${section(cv.labels.skills, skills)}
+${section(cv.labels.projects, projects)}
 ${section(cv.labels.education, education)}
 ${section(cv.labels.languages, languages)}
 </body></html>`;

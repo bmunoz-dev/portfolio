@@ -17,7 +17,7 @@
 }
 
 html {
-  font-size: 9.2pt;
+  font-size: 9pt;
 }
 
 body {
@@ -25,7 +25,7 @@ body {
   color: var(--ink);
   background: #fff;
   font-family: "Inter", system-ui, sans-serif;
-  line-height: 1.45;
+  line-height: 1.4;
   -webkit-print-color-adjust: exact;
   print-color-adjust: exact;
 }
@@ -47,10 +47,8 @@ dl {
 /* ---------- Header ---------- */
 .top {
   display: grid;
-  grid-template-columns: 1fr auto;
-  gap: 6mm;
-  align-items: end;
-  padding-bottom: 4mm;
+  gap: 2.2mm;
+  padding-bottom: 3.4mm;
   border-bottom: 2px solid var(--ink);
 }
 
@@ -74,9 +72,11 @@ h1 {
 }
 
 .contact {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 5mm;
   list-style: none;
   padding: 0;
-  text-align: right;
   font-family: "JetBrains Mono", ui-monospace, monospace;
   font-size: 7.6pt;
   line-height: 1.6;
@@ -88,7 +88,7 @@ section {
   display: grid;
   grid-template-columns: 27mm 1fr;
   gap: 5mm;
-  padding: 2.6mm 0;
+  padding: 2mm 0;
   border-bottom: 1px solid var(--rule);
 }
 
@@ -121,7 +121,7 @@ h2::before {
 }
 
 article + article {
-  margin-top: 2.6mm;
+  margin-top: 2.2mm;
 }
 
 article header {
@@ -183,8 +183,8 @@ li + li {
 /* ---------- Skills ---------- */
 .skills {
   display: grid;
-  grid-template-columns: 30mm 1fr;
-  gap: 0.9mm 4mm;
+  grid-template-columns: 34mm 1fr;
+  gap: 0.5mm 4mm;
 }
 
 .skills dt {
@@ -213,3 +213,13 @@ li + li {
   font-weight: 600;
   margin-right: 1.2mm;
 }
+
+.stack {
+  margin-top: 0.8mm;
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-size: 7.4pt;
+  letter-spacing: 0.02em;
+  color: var(--acc);
+}
+
+
