@@ -5,7 +5,8 @@
 // An area is counted one of two ways, as its entry in the config says:
 //   - a list of repos: the commits of my pull requests there, through the GitHub API (needs GH_TOKEN);
 //   - { "git": "<local clone>", "emails": ["<email>", ...] }: the commits written with those emails in a clone, for
-//     work pushed straight to its branch. Its pull requests are the "Merge pull request" merges made with them.
+//     work pushed straight to its branch. Its pull requests are the "Merge pull request" merges that bring in commits
+//     written with them, whoever merged them.
 // Each area counts the period of its job in content/es/work.json.
 import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
@@ -17,6 +18,7 @@ import {
   findDenied,
   gitLogCommits,
   nextLink,
+  ownPullRequests,
   parseConfig,
   periodBounds,
   snapshotProblem,
@@ -70,17 +72,20 @@ if (remote.length > 0 && (!config.author || !config.owner)) fail("work-stats.loc
 const token = process.env.GH_TOKEN;
 if (remote.length > 0 && !token) fail("GH_TOKEN is missing. Run: GH_TOKEN=$(gh auth token -u <company account>) pnpm work-stats");
 
-/** An area counted in a local clone: its commits with my emails, and the pull requests merged with them. */
+/** An area counted in a local clone: its commits with my emails, and the pull requests that bring them in. */
 function collectLocal({ git, emails }) {
   const run = (args) => execFileSync("git", ["-C", git, ...args], { encoding: "utf8", maxBuffer: 256 * 1024 * 1024 });
   const commits = gitLogCommits(run(["log", "--no-merges", "--format=%x1e%H%x09%aI%x09%ae", "--numstat"]), emails);
-  const mine = new Set(emails.map((e) => e.toLowerCase()));
-  const prs = run(["log", "--merges", "--format=%ae%x09%s"])
+  const merges = run(["log", "--merges", "--format=%H%x09%s"])
     .split("\n")
-    .filter((line) => {
-      const [email, subject = ""] = line.split("\t");
-      return mine.has(email.toLowerCase()) && subject.startsWith("Merge pull request #");
-    }).length;
+    .filter(Boolean)
+    .map((line) => {
+      const [sha, subject = ""] = line.split("\t");
+      // The emails of the commits the merge brings in: on its second parent and not yet on its first.
+      const authors = subject.startsWith("Merge pull request #") ? run(["log", "--format=%ae", `${sha}^1..${sha}^2`]).split("\n").filter(Boolean) : [];
+      return { subject, authors };
+    });
+  const prs = ownPullRequests(merges, emails);
   return { repos: 1, prs, commits, warnings: [] };
 }
 

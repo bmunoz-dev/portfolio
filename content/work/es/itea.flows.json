@@ -1,0 +1,30 @@
+[
+  {
+    "title": "Registrar una venta",
+    "steps": [
+      { "title": "El asesor abre el asistente", "text": "Elige el tipo de servicio: tiquete, hotel, paquete, viaje por tierra y otros." },
+      { "title": "Agrega los servicios", "text": "Cada uno con su proveedor, su costo, su tarifa de agencia y su forma de pago." },
+      { "title": "Registra a los pasajeros", "text": "Con su documento, y el asiento, el booking y el tiquete de cada uno." },
+      { "title": "El servidor calcula los totales", "text": "A partir de los servicios y los pagos registrados." },
+      { "title": "Sale el voucher", "text": "En PDF, listo para entregar al cliente." }
+    ],
+    "branch": { "when": "Si el navegador manda un total", "text": "Se ignora: una venta no queda pagada sin un pago." }
+  },
+  {
+    "title": "Facturar en Siigo",
+    "steps": [
+      { "title": "Desde la venta se pide la factura", "text": "Los datos salen de la venta, sin volver a escribirlos." },
+      { "title": "La factura llega a Siigo", "text": "Con el IVA de la tarifa de agencia incluido en el monto." },
+      { "title": "La pantalla muestra su estado", "text": "Prueba, borrador en Siigo o emitida." }
+    ],
+    "branch": { "when": "Desde un entorno de pruebas", "text": "No se emite una factura real." }
+  },
+  {
+    "title": "Desactivar a un usuario",
+    "steps": [
+      { "title": "Un administrador lo desactiva", "text": "Con permiso para esa acción." },
+      { "title": "Sus sesiones se cierran", "text": "Al instante, sin esperar a que venzan." },
+      { "title": "Sus ventas se conservan", "text": "Ninguna se pierde al desactivarlo." }
+    ]
+  }
+]

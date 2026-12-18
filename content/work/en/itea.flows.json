@@ -1,0 +1,30 @@
+[
+  {
+    "title": "Record a sale",
+    "steps": [
+      { "title": "The agent opens the wizard", "text": "They pick the kind of service: flight, hotel, package, overland trip and more." },
+      { "title": "They add the services", "text": "Each with its supplier, cost, agency fee and payment method." },
+      { "title": "They record the passengers", "text": "With their ID document, and each one's seat, booking and ticket." },
+      { "title": "The server computes the totals", "text": "From the services and payments recorded." },
+      { "title": "The voucher comes out", "text": "As a PDF, ready to hand to the client." }
+    ],
+    "branch": { "when": "If the browser sends a total", "text": "It is ignored: a sale is never paid without a payment." }
+  },
+  {
+    "title": "Invoice through Siigo",
+    "steps": [
+      { "title": "The invoice is requested from the sale", "text": "Its data comes from the sale, with nothing typed again." },
+      { "title": "The invoice reaches Siigo", "text": "With the VAT on the agency fee included in the amount." },
+      { "title": "The screen shows its state", "text": "Test, draft in Siigo or issued." }
+    ],
+    "branch": { "when": "From a test environment", "text": "No real invoice is issued." }
+  },
+  {
+    "title": "Deactivate a user",
+    "steps": [
+      { "title": "An admin deactivates them", "text": "With permission for that action." },
+      { "title": "Their sessions close", "text": "At once, without waiting for them to expire." },
+      { "title": "Their sales are kept", "text": "None is lost when they are deactivated." }
+    ]
+  }
+]

@@ -71,11 +71,15 @@ regla, conviene cambiar las dos.
 - **Caso escrito de iTea.** `content/work/{es,en}/itea.mdx` describe qué es iTea y qué resuelve para la agencia.
 - **Config local.** `scripts/work-stats.local.json` (en la máquina de bmunoz) ya tiene la entrada `itea`, que apunta al clon local y reproduce los 389 commits del snapshot.
 
-## Pendientes
+## Pendientes resueltos el 18 dic 2026
 
-1. **Fecha de snapshot.** Sigue diciendo "Datos al 8 dic 2026". La próxima corrida completa de `pnpm work-stats` (con `GH_TOKEN` de la cuenta de la empresa) deja una sola fecha. Antes, hacer `git pull` en el clon de iTea.
-2. **Logros con cifras.** El caso de iTea describe lo que hace el sistema, pero no trae números de la agencia (ventas registradas, facturas emitidas, tiempos). Si aparecen, se suman al resultado.
-3. **Redacción.** Confirmar "la mayor parte de iTea" (413 de 437 commits; otra persona hizo 24).
-4. **Experiencia anterior.** Si hay trabajos anteriores a 2026 sin números, van en `previous`.
-5. **Pruebas en iTea.** La página muestra 0,02 líneas de test por línea de código. Es un dato real del repo y se actualiza solo en el próximo snapshot.
-6. **Capturas o flujos de iTea (opcional).** `itea.flows.json` o `itea.screens.json`, como en identidad y ERP.
+- **Fecha de snapshot.** `pnpm work-stats` corrió completo: los datos quedan al 18 dic 2026 en las tres áreas. Para eso se corrigió cómo se cuentan los PRs en un clon local: antes contaba los merges hechos con mis correos y ahora cuenta los PRs que traen commits míos, sin importar quién los fusionó. El PR #1 de iTea salió de mi rama y lo fusionó otra persona, así que con la regla anterior quedaba en 0.
+- **Logros con cifras.** No se publican. Ventas registradas, facturas emitidas o tiempos de la agencia son datos internos del cliente. El caso de iTea describe lo que hace el sistema, no los números de la agencia.
+- **Sin información sensible de iTea.** Ni el sitio ni el CV nombran el repo, su organización, los correos de los commits, clientes, montos ni incidentes. El nombre del repo, su organización y la cuenta de los commits están en la denylist local, y `no-company-names.test.ts` los busca en el código, el contenido y el build.
+- **Redacción.** "La mayor parte de iTea" se sostiene: 413 de 437 commits del repo, contando merges, y 389 sin merges.
+- **Flujos de iTea.** `itea.flows.json` (es/en) explica tres recorridos a nivel de uso: registrar una venta, facturar en Siigo y desactivar a un usuario. No se agregaron pantallas, porque dibujarlas sin datos reales no suma a lo que ya dicen los flujos.
+- **Pruebas en iTea.** El dato de líneas de test por línea de código se recalcula en cada snapshot. No necesita nada aparte.
+
+## Pendiente
+
+- **Experiencia anterior.** Si hay trabajos anteriores a 2026 sin números, van en `previous` de `work.json`. Hace falta que el dueño diga cuáles.

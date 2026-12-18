@@ -113,6 +113,17 @@ export function gitLogCommits(text, emails) {
   return commits;
 }
 
+/**
+ * How many of a clone's merges are my pull requests: a "Merge pull request #" merge that brings in at least one commit
+ * written with my emails, whoever merged it. Each merge comes with its subject and the emails of the commits it brings.
+ */
+export function ownPullRequests(merges, emails) {
+  const mine = new Set(emails.map((e) => e.toLowerCase()));
+  return merges.filter(
+    ({ subject, authors }) => subject.startsWith("Merge pull request #") && authors.some((a) => mine.has(a.trim().toLowerCase())),
+  ).length;
+}
+
 /** The terms that appear in `text`, ignoring case; empty terms are skipped. */
 export function findDenied(text, terms) {
   const hay = text.toLowerCase();

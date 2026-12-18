@@ -8,6 +8,7 @@ import {
   findDenied,
   gitLogCommits,
   nextLink,
+  ownPullRequests,
   parseConfig,
   periodBounds,
   snapshotProblem,
@@ -328,6 +329,24 @@ describe("periodBounds", () => {
   it("turns work.json's months into the days the snapshot counts", () => {
     expect(periodBounds({ start: "2026-07", end: null })).toEqual({ from: "2026-07-01", to: null });
     expect(periodBounds({ start: "2026-07", end: "2028-02" })).toEqual({ from: "2026-07-01", to: "2028-02-29" });
+  });
+});
+
+describe("ownPullRequests", () => {
+  const emails = ["Me@Example.com"];
+
+  it("counts a pull request that brings in my commits, whoever merged it", () => {
+    const merges = [{ subject: "Merge pull request #1 from org/my-branch", authors: ["me@example.com", "me@example.com"] }];
+    expect(ownPullRequests(merges, emails)).toBe(1);
+  });
+
+  it("skips pull requests with none of my commits, and merges that are not pull requests", () => {
+    const merges = [
+      { subject: "Merge pull request #2 from org/their-branch", authors: ["someone@else.com"] },
+      { subject: "Merge branch 'my-branch'", authors: ["me@example.com"] },
+      { subject: "Merge pull request #3 from org/empty", authors: [] },
+    ];
+    expect(ownPullRequests(merges, emails)).toBe(0);
   });
 });
 
