@@ -5,6 +5,9 @@ import { lockScroll } from "@/motion/SmoothScroll";
 import { MENU_OPEN_ATTR } from "@/motion/stars/stars";
 import s from "./Nav.module.css";
 
+/** Set while a language link is followed with the menu open, so the other locale's page opens with it open too. */
+const KEEP_OPEN = "menu-open-across-locale";
+
 type Props = {
   openLabel: string;
   closeLabel: string;
@@ -26,6 +29,13 @@ export function SiteMenu({ openLabel, closeLabel, langSwitch, children, whileOpe
   const button = useRef<HTMLButtonElement>(null);
   const panel = useRef<HTMLDivElement>(null);
 
+  // A language switch made from the open menu changes the page under it, not the menu: open it again here.
+  useEffect(() => {
+    if (sessionStorage.getItem(KEEP_OPEN) === null) return;
+    sessionStorage.removeItem(KEEP_OPEN);
+    setOpen(true);
+  }, []);
+
   useEffect(() => {
     if (!open) return;
     const others = document.querySelectorAll("main, footer");
@@ -44,6 +54,14 @@ export function SiteMenu({ openLabel, closeLabel, langSwitch, children, whileOpe
     // or that handler can follow the anchor.
     const onLink = (e: MouseEvent) => {
       const link = (e.target as Element | null)?.closest("a[href]");
+      // A language link (beside the button, or in the panel on phones) keeps the menu open on the other locale.
+      // Only a plain click to the other locale navigates this tab: a modified click opens another one, and the
+      // current locale's link goes nowhere new, so neither may leave the flag behind for a later page.
+      if (link?.matches("a[hreflang]")) {
+        const plain = e.button === 0 && !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey;
+        if (plain && !link.matches('[aria-current="page"]')) sessionStorage.setItem(KEEP_OPEN, "");
+        return;
+      }
       if (!link || !panel.current?.contains(link)) return;
       lockScroll(false);
       setOpen(false);

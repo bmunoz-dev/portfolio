@@ -1,8 +1,9 @@
 import AxeBuilder from "@axe-core/playwright";
 import { type Page, expect, test } from "@playwright/test";
-import { openMenu } from "./menu";
+import { menuButton, menuPanel, openMenu } from "./menu";
 import { getProfile } from "@/content/read";
 import { linkLabel } from "@/lib/link-label";
+import { mockStatus } from "./mock-status";
 
 const SECTIONS = ["work", "material", "about", "contact"] as const;
 const HEADERS = ["01 DROPS", "02 MATERIAL", "03 ABOUT", "04 CONTACT"];
@@ -36,7 +37,7 @@ const NAV = {
 for (const lang of ["es", "en"] as const) {
   test(`${lang}: menu links map to the right sections`, async ({ page }) => {
     await page.goto(`/${lang}`);
-    const links = page.locator('[data-menu-panel] nav a[href^="#"]');
+    const links = page.locator('[data-menu-panel] nav li > a[href^="#"]');
     const got = await links.evaluateAll((els) =>
       els.map((a) => [a.textContent?.trim(), a.getAttribute("href")]),
     );
@@ -210,7 +211,7 @@ test("material is two tapes of technologies, never how long", async ({ page }) =
   await page.setViewportSize({ width: 1920, height: 1080 });
   await page.goto("/en");
   await expect(page.locator("[data-material-tape]")).toHaveCount(2);
-  await expect(page.locator("[data-material-item]")).toHaveCount(11);
+  await expect(page.locator("[data-material-item]")).toHaveCount(9);
   const first = page.locator("[data-material-item]").first();
   await expect(first).toContainText("TypeScript");
   await expect(first.locator("[data-material-usage]")).toHaveCount(2);
@@ -319,43 +320,25 @@ test("contact card shows readable links and copies the email", async ({ page, co
   expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(profile.email);
 });
 
-test("the contact section fits a phone without horizontal scroll", async ({ page }) => {
-  await page.setViewportSize({ width: 320, height: 800 });
-  await page.goto("/es");
-  const form = page.locator("#contact-form-slot form");
-  await form.scrollIntoViewIfNeeded();
-  expect((await form.boundingBox())!.width).toBeLessThanOrEqual(320);
-  const word = (await page.locator("[data-contact-word] [data-letters]").boundingBox())!;
-  expect(word.x + word.width).toBeLessThanOrEqual(320);
-  // The section clips what spills, so check the block's own children stay inside it.
-  const spills = await form.evaluate((f) => {
-    const right = f.getBoundingClientRect().right;
-    return [...f.querySelectorAll("*")].filter((el) => el.getBoundingClientRect().right > right + 1).length;
+for (const api of ["online", "offline"] as const) {
+  test(`the contact section fits a phone with the API ${api}`, async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 800 });
+    await mockStatus(page, api);
+    await page.goto("/es");
+    const form = page.locator("#contact-form-slot form");
+    await expect(form).toHaveAttribute("data-state", api === "online" ? "idle" : "unavailable");
+    await form.scrollIntoViewIfNeeded();
+    expect((await form.boundingBox())!.width).toBeLessThanOrEqual(320);
+    const word = (await page.locator("[data-contact-word] [data-letters]").boundingBox())!;
+    expect(word.x + word.width).toBeLessThanOrEqual(320);
+    // The section clips what spills, so check the block's own children stay inside it.
+    const spills = await form.evaluate((f) => {
+      const right = f.getBoundingClientRect().right;
+      return [...f.querySelectorAll("*")].filter((el) => el.getBoundingClientRect().right > right + 1).length;
+    });
+    expect(spills).toBe(0);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
   });
-  expect(spills).toBe(0);
-  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
-});
-
-const statusCors = { "access-control-allow-origin": "*", "access-control-allow-headers": "*", "access-control-allow-methods": "*" };
-
-/** The API up (an open form) or down (the grey block with its fallback text and mail link, which is taller). */
-async function mockStatus(page: Page, api: "online" | "offline") {
-  await page.route("**/status", (route) =>
-    api === "offline"
-      ? route.abort()
-      : route.fulfill({
-          status: 200,
-          contentType: "application/json",
-          headers: statusCors,
-          body: JSON.stringify({
-            status: "ONLINE",
-            version: "t",
-            uptimeSeconds: 1,
-            timestamp: new Date().toISOString(),
-            dependencies: { database: { status: "up", latencyMs: 1 }, github: { status: "up", lastSyncAt: null } },
-          }),
-        }),
-  );
 }
 
 // 1366×640 and 1280×720: the viewports a 1366×768 laptop and a 1280×800 one leave under the browser's bars.
@@ -443,4 +426,81 @@ test("a contact field on the accent block shows a white ring while it has focus"
   expect((await ring()).style).toBe("none");
   await name.focus();
   expect(await ring()).toEqual({ style: "solid", width: 2, color: "rgb(255, 255, 255)" });
+});
+
+test("the language switch keeps the section in view, and the hero stays the hero", async ({ page }) => {
+  await page.goto("/en");
+  const toEs = () => page.getByRole("list", { name: "Language" }).first().getByRole("link", { name: "ES" });
+  await toEs().click();
+  await expect(page).toHaveURL(/\/es$/);
+  expect(await page.evaluate(() => window.scrollY)).toBe(0);
+
+  await page.goto("/en");
+  await page.locator("#about").evaluate((el) => window.scrollTo(0, el.getBoundingClientRect().top + window.scrollY));
+  await page.waitForTimeout(800);
+  await toEs().click();
+  await expect(page).toHaveURL(/\/es#about$/);
+  await expect(page.locator("html")).toHaveAttribute("lang", "es");
+  // The drops' pin-spacer grows after the first scroll to the anchor; the page must land on About again.
+  await expect(async () => {
+    const top = await page.locator("#about").evaluate((el) => el.getBoundingClientRect().top);
+    expect(Math.abs(top)).toBeLessThan(120);
+  }).toPass();
+});
+
+for (const project of ["", " @mobile"]) {
+  test(`the language switch keeps the menu open and the section in view under it${project}`, async ({ page }) => {
+    await page.goto("/en");
+    const about = page.locator("#about");
+    await expect(async () => {
+      await about.evaluate((el) => window.scrollTo(0, el.getBoundingClientRect().top + window.scrollY));
+      expect(Math.abs(await about.evaluate((el) => el.getBoundingClientRect().top))).toBeLessThan(2);
+    }).toPass();
+    await openMenu(page);
+    await page.getByRole("list", { name: "Language" }).getByRole("link", { name: "ES" }).click();
+    await expect(page).toHaveURL(/\/es#about$/);
+    await expect(page.locator("html")).toHaveAttribute("lang", "es");
+    await expect(menuButton(page)).toHaveAttribute("aria-expanded", "true");
+    await expect(menuPanel(page)).toBeVisible();
+    await menuButton(page).click();
+    await expect(menuPanel(page)).toBeHidden();
+    await expect(async () => {
+      const top = await about.evaluate((el) => el.getBoundingClientRect().top);
+      expect(Math.abs(top)).toBeLessThan(120);
+    }).toPass();
+  });
+
+  test(`the language switch keeps the menu open on a drop's page${project}`, async ({ page }) => {
+    await page.goto("/en/drops/portfolio");
+    await openMenu(page);
+    await page.getByRole("list", { name: "Language" }).getByRole("link", { name: "ES" }).click();
+    await expect(page).toHaveURL(/\/es\/drops\/portfolio$/);
+    await expect(page.locator("html")).toHaveAttribute("lang", "es");
+    await expect(menuButton(page)).toHaveAttribute("aria-expanded", "true");
+    await expect(menuPanel(page)).toBeVisible();
+    // Only once: a later visit opens with the menu closed.
+    await page.reload();
+    await expect(menuPanel(page)).toBeHidden();
+  });
+}
+
+test("a modified click on the language switch does not leave the menu to open by itself later", async ({ page }) => {
+  await page.goto("/en");
+  await openMenu(page);
+  await page.getByRole("list", { name: "Language" }).getByRole("link", { name: "ES" }).click({ modifiers: ["ControlOrMeta"] });
+  await page.keyboard.press("Escape");
+  await expect(menuPanel(page)).toBeHidden();
+  await page.goto("/en/drops/portfolio");
+  // Read the menu once the page is hydrated: before that it is closed whatever the flag says.
+  await page.waitForFunction(() => !document.querySelector("astro-island[ssr]"));
+  await page.waitForTimeout(300);
+  await expect(menuButton(page)).toHaveAttribute("aria-expanded", "false");
+});
+
+test("a malformed hash does not break the drops stack", async ({ page }) => {
+  const errors: string[] = [];
+  page.on("pageerror", (e) => errors.push(e.message));
+  await page.goto("/en#%E0");
+  await expect(page.locator(".pin-spacer:has([data-drops])")).toHaveCount(1);
+  expect(errors).toEqual([]);
 });

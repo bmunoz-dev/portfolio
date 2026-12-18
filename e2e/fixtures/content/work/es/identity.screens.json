@@ -1,0 +1,14 @@
+[
+  {
+    "title": "El negocio",
+    "heading": "Negocio de ejemplo",
+    "sections": [
+      { "label": "Equipo de diseño", "fields": [{ "label": "Dibujado por", "value": "Ana R.", "kind": "select", "pin": 1 }] },
+      { "label": "Histórico", "fields": [{ "label": "Dibujado por", "value": "ana r", "kind": "readonly", "pin": 2 }] }
+    ],
+    "notes": [
+      { "title": "Desplegables del equipo", "text": "Una nota de prueba." },
+      { "title": "El histórico", "text": "Otra nota de prueba." }
+    ]
+  }
+]

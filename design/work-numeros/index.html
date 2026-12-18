@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Números de un área de trabajo: dos propuestas</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  /* Tokens copied from src/styles/tokens.css (Orquídea). */
+  :root {
+    --bg: #11010c; --paper: #1a0129; --ink: #f1ebf5; --ink-2: #ab92ba; --ink-3: #9676a8; --ink-label: #9f82b0;
+    --rule: #3a025b; --line: #4d3a5c; --acc-line: #a074b9; --acc-2: #c2a7d3; --ok: #6fe3a0; --err: #ff7a6b;
+    --display: "Anton", Impact, sans-serif; --text: "Inter", system-ui, sans-serif; --mono: "JetBrains Mono", ui-monospace, monospace;
+    --c-tests: #6fe3a0; --c-code: #a074b9; --c-config: #7d6a8a; --c-docs: #e8c547; --c-styles: #ff9466;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink-2); font-family: var(--text); }
+  .opt { padding: 72px 28px 96px; border-bottom: 1px solid var(--rule); }
+  .tag { font-family: var(--mono); font-size: 12px; letter-spacing: .14em; text-transform: uppercase; color: var(--acc-2); margin: 0 0 8px; }
+  .why { max-width: 70ch; margin: 0 0 48px; font-size: 15px; line-height: 1.6; }
+  .layout { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 9fr); gap: 64px; align-items: start; }
+  .toc { font-family: var(--mono); font-size: 13px; letter-spacing: .08em; display: grid; gap: 12px; }
+  .toc b { font-weight: 400; color: var(--ink-label); letter-spacing: .14em; text-transform: uppercase; margin-bottom: 4px; }
+  .toc span:last-child { color: var(--ink); text-decoration: underline; text-underline-offset: 4px; }
+  .body { max-width: 930px; }
+  h2 { margin: 0 0 24px; font-family: var(--display); font-weight: 400; font-size: 48px; line-height: 1; text-transform: uppercase; color: var(--ink); }
+  .k { font-family: var(--mono); font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: var(--ink-label); }
+
+  /* Weekly activity: one column per week of the period, height = commits. */
+  .weeks { display: grid; grid-template-columns: repeat(var(--n), 1fr); gap: 4px; align-items: end; height: var(--h, 96px); }
+  .weeks i { display: block; background: var(--acc-line); min-height: 2px; }
+  .weeks i[data-zero] { background: var(--line); height: 2px; }
+  .weeks i[data-peak] { background: var(--acc-2); }
+  .months { display: grid; grid-template-columns: repeat(var(--n), 1fr); gap: 4px; margin-top: 10px; }
+  .months span { font-family: var(--mono); font-size: 11px; letter-spacing: .12em; color: var(--ink-3); white-space: nowrap; }
+
+  /* One bar for where the lines went, split by area, largest first. */
+  .split { display: flex; height: 10px; gap: 2px; }
+  .split i { display: block; }
+  .legend { display: flex; flex-wrap: wrap; gap: 8px 24px; margin-top: 14px; font-family: var(--mono); font-size: 12px; letter-spacing: .08em; color: var(--ink-2); }
+  .legend span::before { content: ""; display: inline-block; width: 8px; height: 8px; margin-right: 8px; background: var(--c); }
+  .legend b { color: var(--ink); font-weight: 500; margin-left: 6px; }
+
+  /* ---------- A: ficha, sin caja ---------- */
+  .a-figs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); }
+  .a-figs > div { padding: 24px 20px 22px; border-left: 1px solid var(--rule); display: grid; gap: 10px; align-content: start; }
+  .a-figs > div:first-child { border-left: 0; padding-left: 0; }
+  .a-num { font-family: var(--display); font-size: 72px; line-height: .9; color: var(--ink); }
+  .a-num small { font-size: 32px; color: var(--err); margin-left: 10px; }
+  .a-num.ok { color: var(--ok); }
+  .a-block { padding: 32px 0; border-bottom: 1px solid var(--rule); }
+  .a-head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 20px; }
+  .a-langs { margin-top: 20px; font-family: var(--mono); font-size: 12px; letter-spacing: .08em; color: var(--ink-2); }
+  .a-langs b { color: var(--ink); font-weight: 500; }
+  .a-foot { padding-top: 16px; }
+
+  /* ---------- B: el panel de siempre, reordenado ---------- */
+  .b-card { border: 1px solid var(--rule); background: var(--paper); padding: 28px; display: grid; gap: 28px; font-family: var(--mono); }
+  .b-top { display: grid; grid-template-columns: auto 1fr auto; gap: 20px; align-items: end; }
+  .b-big { font-family: var(--display); font-size: 88px; line-height: .85; color: var(--ink); }
+  .b-meta { display: grid; gap: 8px; padding-bottom: 4px; }
+  .b-lines { text-align: right; line-height: 1.7; font-size: 13px; }
+  .b-lines .add { color: var(--ok); } .b-lines .del { color: var(--err); }
+  .b-foot { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding-top: 16px; border-top: 1px solid var(--rule); }
+  .chips { display: flex; gap: 6px; flex-wrap: wrap; }
+  .chips span { padding: 3px 8px; border: 1px solid var(--line); font-size: 11px; letter-spacing: .08em; color: var(--ink-2); }
+  .chips b, .b-foot .k b { color: var(--ink); font-weight: 500; margin-left: 4px; }
+
+  @media (max-width: 900px) {
+    .layout { grid-template-columns: 1fr; }
+    .toc { display: none; }
+    .a-figs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .a-figs > div:nth-child(3) { border-left: 0; padding-left: 0; border-top: 1px solid var(--rule); }
+    .a-figs > div:nth-child(4) { border-top: 1px solid var(--rule); }
+    .a-num { font-size: 56px; }
+    .months span:nth-child(odd) { visibility: hidden; }
+  }
+</style>
+</head>
+<body>
+
+<section class="opt">
+  <p class="tag">Propuesta A · Ficha, sin caja</p>
+  <p class="why">Los números salen de la tarjeta y se leen como el resto de la página: cifras grandes en Anton separadas por filetes, como la tarjeta de especificaciones de la cabecera. La actividad pasa de un calendario casi vacío a una barra por semana con los meses debajo, y las cinco barras de áreas se vuelven una sola barra repartida.</p>
+  <div class="layout">
+    <nav class="toc"><b>En esta página</b><span>Problema</span><span>Qué hice</span><span>Resultado</span><span>Números</span></nav>
+    <div class="body">
+      <h2>Números</h2>
+      <div class="a-figs">
+        <div><span class="a-num">53</span><span class="k">Commits</span></div>
+        <div><span class="a-num">19</span><span class="k">Pull requests</span></div>
+        <div><span class="a-num ok">+13,3k</span><span class="k">Líneas escritas · −3k borradas</span></div>
+        <div><span class="a-num">1,24</span><span class="k">Líneas de test por línea de código</span></div>
+      </div>
+      <div class="a-block">
+        <div class="a-head"><span class="k">Commits por semana</span><span class="k">Jul 2026 – hoy</span></div>
+        <div class="weeks" data-weeks style="--h: 120px"></div>
+        <div class="months" data-months></div>
+      </div>
+      <div class="a-block">
+        <div class="a-head"><span class="k">Dónde fueron las líneas</span></div>
+        <div class="split" data-split></div>
+        <div class="legend" data-legend></div>
+        <p class="a-langs">.ts <b>69 %</b> · .yml <b>20 %</b> · .md <b>9 %</b> · .sql <b>1 %</b></p>
+      </div>
+      <p class="k a-foot">Datos al 8 dic 2026 · 3 repositorios privados</p>
+    </div>
+  </div>
+</section>
+
+<section class="opt">
+  <p class="tag">Propuesta B · El mismo panel, reordenado</p>
+  <p class="why">Conserva la tarjeta morada que también aparece en About, pero cada parte ocupa todo el ancho: la cifra arriba, la actividad por semana en lugar del calendario y una sola barra para las áreas. Cambia menos y sigue pareciéndose a lo que ya existe.</p>
+  <div class="layout">
+    <nav class="toc"><b>En esta página</b><span>Problema</span><span>Qué hice</span><span>Resultado</span><span>Números</span></nav>
+    <div class="body">
+      <h2>Números</h2>
+      <div class="b-card">
+        <div class="b-top">
+          <span class="b-big">53</span>
+          <span class="b-meta"><span class="k">Commits · 19 PRs</span><span class="k">Datos al 8 dic 2026</span></span>
+          <span class="b-lines"><span class="add">+13,3k</span><br><span class="del">−3k</span></span>
+        </div>
+        <div>
+          <div class="weeks" data-weeks style="--h: 88px"></div>
+          <div class="months" data-months></div>
+        </div>
+        <div>
+          <p class="k" style="margin: 0 0 12px">Líneas escritas en</p>
+          <div class="split" data-split></div>
+          <div class="legend" data-legend></div>
+        </div>
+        <div class="b-foot">
+          <span class="chips"><span>.ts<b>69%</b></span><span>.yml<b>20%</b></span><span>.md<b>9%</b></span><span>.sql<b>1%</b></span></span>
+          <span class="k">Tests por línea de código <b>1.24</b></span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  // Real snapshot of the "identity" area (content/work-stats.json), from Jul 1 to Dec 8, 2026.
+  const days = [["2026-08-13",1],["2026-08-14",1],["2026-09-14",3],["2026-09-16",5],["2026-09-24",3],["2026-09-25",2],["2026-09-28",3],["2026-10-02",6],["2026-10-05",2],["2026-10-06",2],["2026-10-08",2],["2026-10-09",4],["2026-10-13",1],["2026-10-14",3],["2026-10-30",3],["2026-11-02",2],["2026-11-05",2],["2026-11-11",3],["2026-11-12",3],["2026-11-13",2]];
+  const start = new Date("2026-06-29T00:00:00Z"), end = new Date("2026-12-08T00:00:00Z");
+  const n = Math.ceil((end - start) / 864e5 / 7);
+  const weeks = Array(n).fill(0);
+  for (const [d, c] of days) weeks[Math.floor((new Date(d + "T00:00:00Z") - start) / 864e5 / 7)] += c;
+  const max = Math.max(...weeks);
+  const months = ["JUL", "AGO", "SEP", "OCT", "NOV", "DIC"];
+  const label = Array(n).fill("");
+  for (let m = 0; m < 6; m++) label[Math.floor((Date.UTC(2026, 6 + m, 1) - start) / 864e5 / 7)] = months[m];
+  for (const el of document.querySelectorAll("[data-weeks]")) {
+    el.style.setProperty("--n", n);
+    el.innerHTML = weeks.map((c) => c ? `<i style="height:${(c / max) * 100}%"${c === max ? " data-peak" : ""} title="${c} commits"></i>` : "<i data-zero></i>").join("");
+  }
+  for (const el of document.querySelectorAll("[data-months]")) {
+    el.style.setProperty("--n", n);
+    el.innerHTML = label.map((l) => `<span>${l}</span>`).join("");
+  }
+  const areas = [["Tests", 38, "--c-tests"], ["Código", 31, "--c-code"], ["Config", 21, "--c-config"], ["Docs", 10, "--c-docs"]];
+  for (const el of document.querySelectorAll("[data-split]"))
+    el.innerHTML = areas.map(([, p, c]) => `<i style="flex:${p};background:var(${c})"></i>`).join("");
+  for (const el of document.querySelectorAll("[data-legend]"))
+    el.innerHTML = areas.map(([a, p, c]) => `<span style="--c:var(${c})">${a}<b>${p} %</b></span>`).join("");
+</script>
+</body>
+</html>

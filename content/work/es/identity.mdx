@@ -1,0 +1,14 @@
+## Problema
+
+Las aplicaciones de la empresa comparten un mismo servicio de usuarios y autenticación, y le faltaban tres cosas. Los términos y la política de privacidad eran dos URL fijas, sin versiones ni fechas de vigencia, y no quedaba registro de qué versión había aceptado cada usuario. Por eso no había forma de exigir que alguien aceptara una versión nueva. Otros servicios necesitaban encontrar a un usuario por su correo sin que eso permitiera averiguar qué correos están registrados. Y una revisión de seguridad había encontrado permisos abiertos y errores 500 que había que cerrar.
+
+## Qué hice
+
+- **Documentos legales con versiones.** Cada documento tiene versiones con ventana de vigencia, y cada aceptación queda ligada a una versión. La migración conserva las aceptaciones que ya existían. El login y la renovación del token avisan de lo pendiente: si un documento es obligatorio, el usuario tiene que aceptarlo para seguir. Cuando un administrador publica una versión nueva, la anterior se cierra.
+- **Búsqueda por correo que no delata a nadie.** Es un endpoint solo para credenciales de servicio. Responde igual, en forma y en tiempo, exista o no el usuario. Tiene un límite de peticiones y deja registro en auditoría con el correo cifrado.
+- **Hallazgos de seguridad.** Cualquier usuario autenticado podía crear, editar y borrar roles. Ahora eso exige ser administrador, y el listado de roles solo muestra los de la app del token. Además corregí errores 500, una actualización que respondía antes de terminar de guardar, una auditoría que registraba como autor a "system" en vez del usuario real y un filtro de excepciones que borraba los códigos de error de negocio.
+- **Registro por OIDC** y mantenimiento del CI en los tres repositorios.
+
+## Resultado
+
+Cada aceptación queda ligada a una versión con fecha, y los servicios resuelven usuarios por correo sin revelar quién está registrado. El hallazgo crítico de roles y los errores 500 tienen cada uno su corrección, con tests, en su propio pull request.

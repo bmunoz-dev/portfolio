@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hero a Drops · prototipo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Anybody:wdth,wght@50..150,900&family=Inter:wght@400;500&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="stage.css">
+</head>
+<body>
+<div id="track">
+  <div id="stage">
+    <section class="hero" id="hero" aria-labelledby="t">
+      <canvas id="stars" aria-hidden="true"></canvas>
+      <div class="inner" id="inner">
+        <p class="tag" id="tag">Desarrollador backend · Medellín, CO · <b>Disponible</b> presencial o híbrido</p>
+        <div class="cta" id="cta">
+          <a class="btn primary" href="#" data-go>Ver los proyectos <span>→</span></a>
+          <a class="btn" href="#" data-stay>Descargar el CV <span>↓</span></a>
+        </div>
+        <h1 id="t"><span class="sr">Bayrol Muñoz</span><span class="mark" id="mark" aria-hidden="true"></span></h1>
+      </div>
+      <p class="pause" id="pause">Empiezo por los datos: si el modelo está bien, la API casi se diseña sola.</p>
+      <i class="shade" id="heroShade"></i>
+      <i class="edge"></i>
+    </section>
+    <i class="cut" id="cut"></i>
+
+    <section class="drops" id="drops" aria-labelledby="w">
+      <div class="ground" id="ground"></div>
+      <div class="sill" id="sill">
+        <div class="sill-title"></div>
+        <ol><li><a href="#" data-card="0">Portafolio + API</a></li><li><a href="#" data-card="1">andERP</a></li><li><a href="#" data-card="2">Nexus Soft</a></li></ol>
+        <span class="sill-go" aria-hidden="true">↓</span>
+      </div>
+      <div class="layout" id="layout">
+        <div class="aside">
+          <h2 id="w"><span class="num">01</span> <span class="word" id="word">DROPS</span></h2>
+          <div class="infos">
+            <div class="info"><p>Este sitio y la API en NestJS que lo alimenta: estado en vivo, contacto y actividad de GitHub.</p><ul><li>Astro</li><li>TypeScript</li><li>NestJS</li><li>PostgreSQL</li></ul></div>
+            <div class="info"><p>Sistema de gestión de egresos, honorarios, prestadores y credenciales.</p><ul><li>NestJS</li><li>React</li><li>Drizzle ORM</li><li>PostgreSQL</li></ul></div>
+            <div class="info"><p>Software multiempresa para agencias de viajes: ventas, cartera, cotizaciones y vouchers.</p><ul><li>Express 5</li><li>Prisma</li><li>PostgreSQL</li><li>React 19</li></ul></div>
+          </div>
+          <div class="counter"><p><span class="cur" id="cur">01</span><span class="tot">/ 03</span></p><p class="kind" id="kind">CASE STUDY</p></div>
+        </div>
+        <div class="col">
+          <div class="bars" id="bars"><span><i></i></span><span><i></i></span><span><i></i></span></div>
+          <div class="grid" id="grid">
+            <article class="card"><p class="top"><b>CASE STUDY</b><span>DROP 01</span></p><h3><span>PORTAFOLIO</span><span>+ API</span></h3><p class="foot"><span><em>100</em> Accesibilidad en Lighthouse</span><span>VER DROP →</span></p><i class="shade"></i></article>
+            <article class="card"><p class="top"><b>SIDE PROJECT</b><span>DROP 02</span></p><h3><span>AND</span><span>ERP</span></h3><p class="foot"><span></span><span>VER DROP →</span></p><i class="shade"></i></article>
+            <article class="card"><p class="top"><b>CASE STUDY</b><span>DROP 03</span></p><h3><span>NEXUS</span><span>SOFT</span></h3><p class="foot"><span><em>66</em> specs entregadas</span><span>VER DROP →</span></p><i class="shade"></i></article>
+          </div>
+        </div>
+      </div>
+    </section>
+    <div class="frame" id="frame" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+    <div class="nav"><span>ES</span><span class="off">EN</span><b>MENÚ <i></i></b></div>
+  </div>
+</div>
+<script src="lenis.min.js"></script>
+<script type="module" src="stage.js"></script>
+</body>
+</html>

@@ -23,7 +23,7 @@ export function CaseStudyHeader({ drop, number, lang, dict }: Props) {
   return (
     <header className={s.head}>
       <div className={s.intro}>
-        <a className={s.back} href={`/${lang}#work`} data-cursor="open">
+        <a className={s.back} href={`/${lang}#drop-${drop.slug}`} data-cursor="back">
           ← {dict.back}
         </a>
         <p className={s.kind}>{kind}</p>

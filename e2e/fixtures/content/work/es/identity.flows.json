@@ -1,0 +1,17 @@
+[
+  {
+    "title": "Iniciar sesión",
+    "steps": [
+      { "title": "El usuario inicia sesión", "text": "Con una cuenta de prueba." },
+      { "title": "Se revisan sus documentos", "text": "Un paso de prueba.", "new": true }
+    ],
+    "branch": { "when": "Si no acepta", "text": "No puede seguir." }
+  },
+  {
+    "title": "Buscar por correo",
+    "steps": [
+      { "title": "Un servicio pregunta", "text": "Un paso de prueba.", "new": true },
+      { "title": "Recibe la misma respuesta", "text": "Otro paso de prueba." }
+    ]
+  }
+]

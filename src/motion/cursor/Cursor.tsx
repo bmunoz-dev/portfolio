@@ -5,7 +5,7 @@ import type { Dictionary } from "@/i18n/get-dictionary";
 import { gsap } from "../gsap";
 import { useMotion } from "../MotionProvider";
 import s from "./Cursor.module.css";
-import { isFormField, isScrollZone, resolveCursorLabel } from "./resolveCursorLabel";
+import { cursorKey, isFormField, isScrollZone, QUIET_KEYS, resolveCursorLabel } from "./resolveCursorLabel";
 
 const LERP = 0.18;
 const OFFSET = 14;
@@ -13,6 +13,20 @@ const PAD_X = 10;
 const PAD_Y = 6;
 const BORDER = 1.5;
 const IDLE = 10;
+/** How long the pointer rests before a quiet label shows: the scroll hint in the hero, or a zone's word. */
+const HINT_REST_MS = 1500;
+/** Past this scroll the visitor has found the scroll: the hint is spent for the rest of the visit. */
+const HINT_SPENT_PX = 40;
+
+/** Module state, so the hints stay spent across client-side navigations (the cursor persists between pages). */
+let hintSpent = false;
+/** The zone words (QUIET_KEYS) already shown this visit: each shows once. */
+const quietSpent = new Set<string>();
+/** For tests: a fresh visit. */
+export function resetScrollHint() {
+  hintSpent = false;
+  quietSpent.clear();
+}
 
 export function Cursor({ dict }: { dict: Dictionary["cursor"] }) {
   const { finePointer, reduced } = useMotion();
@@ -47,6 +61,14 @@ export function Cursor({ dict }: { dict: Dictionary["cursor"] }) {
     let current: string | null = null;
     let shown = false;
     let frame = 0;
+    // The quiet labels wait for the pointer to rest and go as soon as it moves. The scroll hint is gone for good after
+    // the first scroll; a zone's word (EXPLORE, MEET ME, SAY HELLO, READ) after it has shown once.
+    let resting = false;
+    let restTimer = 0;
+    const spendHint = () => {
+      if (window.scrollY > HINT_SPENT_PX) hintSpent = true;
+    };
+    spendHint();
 
     // The native pointer always stays visible; the label only trails it, and hides over form fields.
     const show = (v: boolean) => {
@@ -57,7 +79,14 @@ export function Cursor({ dict }: { dict: Dictionary["cursor"] }) {
     };
     const apply = (el: Element | null) => {
       show(!isFormField(el));
-      const next = resolveCursorLabel(el, dict, isScrollZone(el));
+      const next = resolveCursorLabel(
+        el,
+        dict,
+        !hintSpent && resting && isScrollZone(el),
+        (key) => resting && !quietSpent.has(key),
+      );
+      const key = cursorKey(el, dict);
+      if (next && key && QUIET_KEYS.has(key)) quietSpent.add(key);
       if (next !== current) {
         current = next;
         setLabel(next);
@@ -75,10 +104,17 @@ export function Cursor({ dict }: { dict: Dictionary["cursor"] }) {
         pos.y = target.y;
       }
       inside = true;
+      resting = false;
+      window.clearTimeout(restTimer);
       apply(e.target instanceof Element ? e.target : null);
+      restTimer = window.setTimeout(() => {
+        resting = true;
+        if (inside) apply(document.elementFromPoint(pointer.x, pointer.y));
+      }, HINT_REST_MS);
     };
     // Content moves under a still pointer on wheel scroll (Lenis still fires window scroll) and on navigation.
     const refresh = () => {
+      spendHint();
       if (frame || !seen || !inside) return;
       frame = requestAnimationFrame(() => {
         frame = 0;
@@ -116,6 +152,7 @@ export function Cursor({ dict }: { dict: Dictionary["cursor"] }) {
       document.documentElement.removeEventListener("mouseenter", onEnter);
       gsap.ticker.remove(tick);
       cancelAnimationFrame(frame);
+      window.clearTimeout(restTimer);
     };
   }, [finePointer, dict]);
 

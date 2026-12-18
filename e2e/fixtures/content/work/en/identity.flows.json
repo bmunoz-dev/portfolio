@@ -1,0 +1,17 @@
+[
+  {
+    "title": "Signing in",
+    "steps": [
+      { "title": "The user signs in", "text": "With a fixture account." },
+      { "title": "Their documents are checked", "text": "A fixture step.", "new": true }
+    ],
+    "branch": { "when": "If they do not accept", "text": "They cannot go on." }
+  },
+  {
+    "title": "Looking up by email",
+    "steps": [
+      { "title": "A service asks", "text": "A fixture step.", "new": true },
+      { "title": "It gets the same answer", "text": "Another fixture step." }
+    ]
+  }
+]

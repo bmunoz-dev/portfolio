@@ -1,8 +1,7 @@
 [
   { "category": "languages", "items": [
     { "name": "TypeScript", "context": "APIs en NestJS y frontends React", "usedIn": ["work", "projects"] },
-    { "name": "JavaScript", "context": "Fundamentos de la web", "usedIn": ["work", "studies", "projects"] },
-    { "name": "SQL", "context": "Consultas, vistas y restricciones", "usedIn": ["work", "studies", "projects"] }
+    { "name": "JavaScript", "context": "Fundamentos de la web", "usedIn": ["work", "studies", "projects"] }
   ] },
   { "category": "frameworks", "items": [
     { "name": "NestJS", "context": "Endpoints, módulos y corrección de bugs", "usedIn": ["work", "projects"] },
@@ -15,7 +14,6 @@
   ] },
   { "category": "infra", "items": [
     { "name": "Git", "context": "Ramas y pull requests", "usedIn": ["work", "projects"] },
-    { "name": "Docker", "context": "Postgres local y pruebas", "usedIn": ["work", "projects"] },
-    { "name": "Pruebas", "context": "QA funcional, Vitest y Playwright", "usedIn": ["work", "projects"] }
+    { "name": "Docker", "context": "Postgres local y pruebas", "usedIn": ["work", "projects"] }
   ] }
 ]

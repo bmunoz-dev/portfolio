@@ -1,0 +1,31 @@
+[
+  {
+    "title": "Signing in",
+    "steps": [
+      { "title": "The user signs in", "text": "Or refreshes their token." },
+      { "title": "Their documents are checked", "text": "Is there a current version of the terms or the privacy policy they have not accepted?", "new": true },
+      { "title": "They accept the version", "text": "The acceptance is tied to that version, with its date.", "new": true },
+      { "title": "They get into the app", "text": "With their token, as before." }
+    ],
+    "branch": { "when": "If they do not accept", "text": "When the document is required, they cannot go on." }
+  },
+  {
+    "title": "Looking up by email",
+    "steps": [
+      { "title": "A service asks about an email", "text": "Only with service credentials.", "new": true },
+      { "title": "It passes the rate limit", "text": "No one can try emails in bulk.", "new": true },
+      { "title": "It gets the same answer", "text": "Same shape and same timing, whether the user exists or not.", "new": true },
+      { "title": "It is logged for audit", "text": "With the email encrypted.", "new": true }
+    ],
+    "branch": { "when": "With a user token", "text": "The request is refused." }
+  },
+  {
+    "title": "Changing a role",
+    "steps": [
+      { "title": "Someone asks to create, edit or delete a role", "text": "With their token." },
+      { "title": "They must be an admin", "text": "Before, being signed in was enough.", "new": true },
+      { "title": "The change applies to their app", "text": "Each app sees and touches only its own roles.", "new": true }
+    ],
+    "branch": { "when": "If they are not an admin", "text": "The request is refused." }
+  }
+]

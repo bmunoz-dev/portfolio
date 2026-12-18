@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ERP: otra forma de mostrar lo que se hizo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  /* Tokens copied from src/styles/tokens.css (Orquídea). */
+  :root {
+    --bg: #11010c; --paper: #1a0129; --ink: #f1ebf5; --ink-2: #ab92ba; --ink-3: #9676a8; --ink-label: #9f82b0;
+    --rule: #3a025b; --line: #4d3a5c; --acc-line: #a074b9; --acc-2: #c2a7d3; --ok: #6fe3a0; --err: #ff7a6b;
+    --display: "Anton", Impact, sans-serif; --text: "Inter", system-ui, sans-serif; --mono: "JetBrains Mono", ui-monospace, monospace;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink-2); font-family: var(--text); }
+  .opt { padding: 72px 28px 96px; border-bottom: 1px solid var(--rule); }
+  .tag { font-family: var(--mono); font-size: 12px; letter-spacing: .14em; text-transform: uppercase; color: var(--acc-2); margin: 0 0 8px; }
+  .why { max-width: 70ch; margin: 0 0 48px; font-size: 15px; line-height: 1.6; }
+  .body { max-width: 930px; margin-left: calc(25% + 16px); }
+  h2 { margin: 0 0 28px; font-family: var(--display); font-weight: 400; font-size: 48px; line-height: 1; text-transform: uppercase; color: var(--ink); }
+  .k { font-family: var(--mono); font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: var(--ink-label); }
+  p { margin: 0; font-size: 14.5px; line-height: 1.55; }
+  .figs { display: flex; flex-wrap: wrap; gap: 8px 28px; margin-top: 36px; padding-top: 18px; border-top: 1px solid var(--rule); font-family: var(--mono); font-size: 12px; letter-spacing: .1em; text-transform: uppercase; color: var(--ink-label); }
+  .figs b { color: var(--ink); font-weight: 500; margin-right: 6px; }
+  .tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 16px; }
+  .tabs span { padding: 6px 12px; border: 1px solid var(--line); font-family: var(--mono); font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: var(--ink-2); }
+  .tabs span[data-on] { border-color: var(--acc-line); color: var(--ink); background: var(--paper); }
+
+  /* ---------- A: pantallas anotadas ---------- */
+  .a-wrap { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 28px; align-items: start; }
+  .screen { border: 1px solid var(--line); background: #f6f2f8; color: #2a1a33; font-size: 13px; box-shadow: 0 24px 60px -30px #000; }
+  .screen .bar { display: flex; gap: 6px; padding: 8px 10px; background: #e7dfec; border-bottom: 1px solid #d5c9dd; }
+  .screen .bar i { width: 9px; height: 9px; border-radius: 50%; background: #c9b9d4; }
+  .screen .sheet { padding: 18px 20px 22px; display: grid; gap: 12px; }
+  .screen h4 { margin: 0 0 4px; font-size: 18px; font-weight: 500; }
+  .field { display: grid; grid-template-columns: 150px 1fr; gap: 10px; align-items: center; position: relative; padding-right: 22px; }
+  .field label { color: #6b5a76; font-size: 12.5px; }
+  .val { padding: 5px 8px; border-bottom: 1px solid #cdbfd6; }
+  .val.sel { border: 1px solid #a98bbd; background: #fff; display: flex; justify-content: space-between; }
+  .val.ro { color: #6b5a76; background: #ece5f0; border-bottom-color: transparent; font-style: italic; }
+  .val.miss { color: #a0566d; }
+  .sep { height: 1px; background: #d5c9dd; margin: 4px 0; }
+  .sub { font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: #8a7896; }
+  .pin { position: absolute; right: -11px; z-index: 1; top: 50%; transform: translateY(-50%); width: 22px; height: 22px; display: grid; place-items: center; background: var(--acc-line); color: var(--bg); font-family: var(--mono); font-size: 11px; font-weight: 500; }
+  .notes { display: grid; gap: 18px; counter-reset: n; }
+  .note { display: grid; grid-template-columns: 22px 1fr; gap: 12px; }
+  .note b { width: 22px; height: 22px; display: grid; place-items: center; background: var(--acc-line); color: var(--bg); font-family: var(--mono); font-size: 11px; font-weight: 500; }
+  .note strong { display: block; color: var(--ink); font-weight: 500; margin-bottom: 4px; font-size: 15px; }
+
+  /* ---------- B: por quién lo usa ---------- */
+  .b-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); }
+  .b-col { padding: 26px 22px 28px; border-left: 1px solid var(--rule); display: grid; gap: 14px; align-content: start; }
+  .b-col:first-child { border-left: 0; padding-left: 0; }
+  .b-who { font-family: var(--display); font-size: 30px; line-height: 1; text-transform: uppercase; color: var(--ink); }
+  .b-col ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 12px; }
+  .b-col li { display: grid; grid-template-columns: 16px 1fr; gap: 8px; font-size: 14px; line-height: 1.5; color: var(--ink-2); }
+  .b-col li::before { content: "→"; color: var(--acc-2); }
+  .b-col li em { font-style: normal; color: var(--ink); }
+
+  /* ---------- C: mapa de los datos ---------- */
+  .c-map { border: 1px solid var(--rule); background: var(--paper); padding: 28px; display: grid; grid-template-columns: minmax(0, 1fr) 120px minmax(0, 1fr); gap: 0 8px; align-items: center; }
+  .c-head { padding-bottom: 14px; border-bottom: 1px solid var(--rule); margin-bottom: 18px; }
+  .c-head .big { display: block; font-family: var(--display); font-size: 40px; line-height: 1; color: var(--ink); margin-top: 6px; }
+  .c-src, .c-dst { padding: 12px 14px; border: 1px solid var(--line); font-family: var(--mono); font-size: 12.5px; color: var(--ink); margin: 6px 0; }
+  .c-src span, .c-dst span { display: block; font-size: 10.5px; letter-spacing: .12em; text-transform: uppercase; color: var(--ink-label); margin-top: 4px; font-family: var(--mono); }
+  .c-dst.ro { border-style: dashed; color: var(--ink-2); }
+  .c-src.all { margin-top: 18px; border-style: dashed; color: var(--ink-2); }
+  .c-src.all + .c-arrow, .c-src.all + .c-arrow + .c-dst { margin-top: 18px; }
+  .c-dst.new { border-color: var(--acc-2); }
+  .c-arrow { position: relative; height: 2px; background: var(--line); }
+  .c-arrow::after { content: ""; position: absolute; right: -2px; top: -4px; border: 5px solid transparent; border-left-color: var(--acc-line); }
+  .c-arrow em { position: absolute; left: 50%; top: -22px; transform: translateX(-50%); white-space: nowrap; font-style: normal; font-family: var(--mono); font-size: 10px; letter-spacing: .1em; text-transform: uppercase; color: var(--acc-2); }
+  .c-arrow.split { background: none; height: 64px; }
+  .c-arrow.split::before { content: ""; position: absolute; left: 0; top: 50%; width: 40%; height: 2px; background: var(--line); }
+  .c-arrow.split::after { display: none; }
+  .c-arrow.split i { position: absolute; left: 40%; right: 0; height: 2px; background: var(--line); }
+  .c-arrow.split i:nth-child(1) { top: 10px; transform-origin: left; }
+  .c-arrow.split i:nth-child(2) { bottom: 10px; }
+  .c-legend { display: flex; flex-wrap: wrap; gap: 8px 24px; margin-top: 18px; font-family: var(--mono); font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: var(--ink-label); }
+  .c-legend span::before { content: ""; display: inline-block; width: 14px; height: 10px; margin-right: 8px; border: 1px solid var(--acc-2); vertical-align: -1px; }
+  .c-legend span.ro::before { border: 1px dashed var(--line); }
+  .c-also { margin-top: 18px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .c-also div { padding: 14px 16px; border: 1px solid var(--rule); }
+  .c-also strong { display: block; color: var(--ink); font-weight: 500; margin: 6px 0 4px; }
+
+  @media (max-width: 900px) {
+    .opt { padding: 56px 20px 72px; }
+    .body { margin-left: 0; }
+    h2 { font-size: 40px; }
+    .a-wrap { grid-template-columns: 1fr; }
+    .field { grid-template-columns: 110px 1fr; }
+    .b-grid { grid-template-columns: 1fr; }
+    .b-col { border-left: 0; padding-left: 0; border-top: 1px solid var(--rule); }
+    .b-col:first-child { border-top: 0; }
+    .c-map { grid-template-columns: 1fr; padding: 20px; }
+    .c-arrow { width: 2px; height: 28px; margin: 4px auto; }
+    .c-arrow em { left: 14px; top: 50%; transform: translateY(-50%); }
+    .c-arrow::after { right: auto; left: -4px; top: auto; bottom: -2px; border: 5px solid transparent; border-top-color: var(--acc-line); }
+    .c-arrow.split { width: 2px; height: 28px; background: var(--line); }
+    .c-arrow.split::before, .c-arrow.split i { display: none; }
+    .c-also { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ======================= A ======================= -->
+<section class="opt">
+  <p class="tag">Propuesta A · La pantalla, anotada</p>
+  <p class="why">Una maqueta sencilla de la pantalla real (sin marca de Odoo) con números que explican cada cambio a la derecha. Quien la ve entiende al instante qué ve ahora el usuario. Una pestaña por pantalla: el negocio, la orden de trabajo y el portal del cliente.</p>
+  <div class="body">
+    <h2>Lo que ve el equipo</h2>
+    <div class="tabs"><span data-on>El negocio</span><span>La orden de trabajo</span><span>El portal del cliente</span></div>
+    <div class="a-wrap">
+      <div class="screen" aria-hidden="true">
+        <div class="bar"><i></i><i></i><i></i></div>
+        <div class="sheet">
+          <h4>Negocio · Remodelación cocina</h4>
+          <span class="sub">Equipo de diseño</span>
+          <div class="field"><label>Dibujado por</label><div class="val sel">Ana R. <span>▾</span></div><span class="pin">1</span></div>
+          <div class="field"><label>Plano discutido por</label><div class="val sel">Luis M. <span>▾</span></div><span class="pin">2</span></div>
+          <div class="sep"></div>
+          <span class="sub">Histórico (CRM anterior)</span>
+          <div class="field"><label>Dibujado por</label><div class="val ro">"ana r / luis"</div><span class="pin">3</span></div>
+          <div class="field"><label>Discutido por</label><div class="val ro">"Luis Mtz"</div></div>
+        </div>
+      </div>
+      <div class="notes">
+        <div class="note"><b>1</b><div><strong>Desplegables del equipo</strong><p>Solo se asigna a alguien cuando el nombre migrado coincide con un único miembro del equipo.</p></div></div>
+        <div class="note"><b>2</b><div><strong>"Plano discutido por", ahora una selección</strong><p>Antes era texto libre; el valor original no se pierde.</p></div></div>
+        <div class="note"><b>3</b><div><strong>El histórico, visible y protegido</strong><p>Con su propia etiqueta y en solo lectura, en Odoo y en el portal. Ni una petición armada a mano lo cambia.</p></div></div>
+      </div>
+    </div>
+    <div class="figs"><span><b>22</b>commits</span><span><b>10</b>pull requests</span><span><b>1</b>repositorio</span><span><b>0.52</b>líneas de test por línea de código</span></div>
+  </div>
+</section>
+
+<!-- ======================= B ======================= -->
+<section class="opt">
+  <p class="tag">Propuesta B · Para quién cambió</p>
+  <p class="why">Tres columnas, una por cada persona que usa el sistema, con lo que ahora puede hacer. Habla en términos de negocio y no de código, y se escanea muy rápido.</p>
+  <div class="body">
+    <h2>Para quién cambió</h2>
+    <div class="b-grid">
+      <div class="b-col">
+        <span class="k">01</span><span class="b-who">El equipo de diseño</span>
+        <ul>
+          <li><span>Ve <em>quién dibujó, revisó o discutió</em> cada plano en más de 21.000 negocios migrados.</span></li>
+          <li><span>Elige a las personas de un <em>desplegable</em>, no de un texto libre.</span></li>
+          <li><span>Consulta el valor original en un <em>histórico de solo lectura</em>.</span></li>
+        </ul>
+      </div>
+      <div class="b-col">
+        <span class="k">02</span><span class="b-who">Quien despacha</span>
+        <ul>
+          <li><span>Ve en cada orden <em>al cliente del negocio</em>, no a quien creó el ticket.</span></li>
+          <li><span>Tiene a mano <em>dirección y correo</em>, o "Sin registrar" si falta.</span></li>
+          <li><span>Filtra por <em>varios valores</em> y por pueblos de las regiones elegidas.</span></li>
+        </ul>
+      </div>
+      <div class="b-col">
+        <span class="k">03</span><span class="b-who">El cliente</span>
+        <ul>
+          <li><span>Abre <em>su plano</em> desde su formulario.</span></li>
+          <li><span>Recibe <em>solo los PDF de su negocio</em>; cualquier otro, 404.</span></li>
+        </ul>
+      </div>
+    </div>
+    <div class="figs"><span><b>22</b>commits</span><span><b>10</b>pull requests</span><span><b>1</b>repositorio</span><span><b>0.52</b>líneas de test por línea de código</span></div>
+  </div>
+</section>
+
+<!-- ======================= C ======================= -->
+<section class="opt">
+  <p class="tag">Propuesta C · El mapa de los datos</p>
+  <p class="why">El centro del trabajo fue la migración, así que se dibuja como un mapa: de dónde venía cada dato y a dónde llegó. Un nombre pasa al desplegable solo si coincide con una sola persona, y el valor original siempre queda en el histórico. Lo demás (órdenes y portal) queda en dos tarjetas debajo.</p>
+  <div class="body">
+    <h2>A dónde fue cada dato</h2>
+    <div class="c-map">
+      <div class="c-head"><span class="k">CRM anterior</span><span class="big">21.000+ negocios</span></div>
+      <div></div>
+      <div class="c-head"><span class="k">Odoo</span><span class="big">Equipo de diseño</span></div>
+
+      <div class="c-src">Dibujado por<span>texto libre</span></div>
+      <div class="c-arrow"><em>¿un solo miembro?</em></div>
+      <div class="c-dst new">Dibujado por<span>desplegable</span></div>
+
+      <div class="c-src">Revisado por<span>texto libre</span></div>
+      <div class="c-arrow"><em>¿un solo miembro?</em></div>
+      <div class="c-dst new">Revisado por<span>desplegable</span></div>
+
+      <div class="c-src">Discutido por<span>texto libre</span></div>
+      <div class="c-arrow"><em>¿un solo miembro?</em></div>
+      <div class="c-dst new">Plano discutido por<span>desplegable · antes texto</span></div>
+
+      <div class="c-src all">Los tres valores originales<span>tal como llegaron</span></div>
+      <div class="c-arrow"><em>siempre</em></div>
+      <div class="c-dst ro">Histórico<span>solo lectura · Odoo y portal</span></div>
+    </div>
+    <div class="c-legend"><span>Desplegable nuevo</span><span class="ro">Histórico en solo lectura</span></div>
+    <div class="c-also">
+      <div><span class="k">Servicio de campo</span><strong>La orden muestra al cliente correcto</strong><p>Con dirección y correo, y filtros de varios valores.</p></div>
+      <div><span class="k">Portal</span><strong>El cliente abre su plano</strong><p>Una ruta con token que entrega solo los PDF de su negocio.</p></div>
+    </div>
+    <div class="figs"><span><b>22</b>commits</span><span><b>10</b>pull requests</span><span><b>1</b>repositorio</span><span><b>0.52</b>líneas de test por línea de código</span></div>
+  </div>
+</section>
+
+</body>
+</html>

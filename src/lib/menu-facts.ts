@@ -3,11 +3,9 @@ import type { Locale } from "@/i18n/config";
 
 /** The real data the menu poster shows beside its words, in the page's language. */
 export type MenuFacts = {
-  /** "3 drops", singular or plural for the page's language. */
-  drops: string;
-  dropTitles: string[];
+  /** Each drop in order; a published one carries the link to its page, a coming-soon one has none. */
+  drops: { title: string; href: string | null }[];
   email: string;
-  displayName: string;
   /** "EDICIÓN 2026", for the poster's vertical strip. */
   collection: string;
 };
@@ -15,17 +13,16 @@ export type MenuFacts = {
 type Input = {
   drops: DropMeta[];
   profile: Profile;
-  dropForms: { one: string; other: string };
   lang: Locale;
 };
 
-export function menuFacts({ drops, profile, dropForms, lang }: Input): MenuFacts {
-  const form = new Intl.PluralRules(lang).select(drops.length) === "one" ? dropForms.one : dropForms.other;
+export function menuFacts({ drops, profile, lang }: Input): MenuFacts {
   return {
-    drops: form.replace("{n}", String(drops.length)),
-    dropTitles: drops.map((d) => d.title),
+    drops: drops.map((d) => ({
+      title: d.title,
+      href: d.status === "published" ? `/${lang}/drops/${d.slug}` : null,
+    })),
     email: profile.email,
-    displayName: profile.displayName,
     collection: profile.spec.collection,
   };
 }

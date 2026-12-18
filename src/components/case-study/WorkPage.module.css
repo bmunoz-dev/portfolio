@@ -1,16 +1,39 @@
-/* The numbers of a work area, in the panel About's open row used to draw them in. */
-.stats {
-  margin-top: 2rem;
-  border: 1px solid var(--rule);
-  background: var(--paper);
-  color: var(--ink);
+/* The figures of a work area: one quiet line under the page, the numbers bright and what they count as labels.
+   The attribute lifts it over the case study's `.body ul` margin. */
+.figures[data-figures] {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.75rem;
+  margin: 2.5rem 0 0;
+  padding: 1.125rem 0 0;
+  border-top: 1px solid var(--rule);
+  list-style: none;
   font-family: var(--font-mono);
-  font-size: 0.75rem;
+  font-size: 0.6875rem;
+  letter-spacing: 0.1em;
+  line-height: 1.6;
+  text-transform: uppercase;
+  color: var(--ink-label);
+}
+
+.figures b {
+  margin-right: 0.25rem;
+  color: var(--ink);
+  font-weight: 500;
+}
+
+.asOf {
+  color: var(--ink-3);
 }
 
 @media (min-width: 1024px) {
-  .stats {
-    margin-top: calc(64 * var(--su));
+  .figures[data-figures] {
+    margin-top: calc(48 * var(--su));
     font-size: calc(12 * var(--su));
+  }
+
+  /* With no written case there is no table of contents: the body keeps its column. */
+  .alone {
+    grid-column: 2;
   }
 }

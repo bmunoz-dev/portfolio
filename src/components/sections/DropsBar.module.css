@@ -1,0 +1,141 @@
+/* As tall as the fixed controls' row, which it shares once docked. Full bleed over the section's side padding. It clips
+   its content, so the heading and the names can rise out of its bottom line. */
+.bar {
+  position: relative;
+  flex: none;
+  display: flex;
+  align-items: center;
+  height: var(--nav-h);
+  margin: 0 calc(-1 * var(--gutter)) 2.5rem;
+  padding: 0 var(--gutter);
+  overflow: clip;
+}
+
+/* The two lines draw from the left (--drawn, 0 to 1); without the entrance they are simply there. */
+.bar::before,
+.bar::after {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 1px;
+  background: var(--rule);
+  transform: scaleX(var(--drawn, 1));
+  transform-origin: 0 50%;
+}
+
+.bar::after {
+  inset: auto 0 0;
+  height: 2px;
+  background: var(--acc-vivid);
+}
+
+/* In the pinned stack the columns bring their own space (DropsStack.module.css). */
+[data-stack] > .bar {
+  margin-bottom: 0;
+}
+
+.bar h2 {
+  align-items: center;
+  margin: 0;
+  font-size: 2.125rem;
+}
+
+.bar h2 span {
+  padding-top: 0;
+}
+
+/* Under 1024px the names would run into ES/EN and MENÚ once docked: the bar keeps the heading alone. */
+.index {
+  display: none;
+}
+
+@media (min-width: 768px) {
+  .bar h2 {
+    font-size: calc(44 * var(--su));
+  }
+}
+
+@media (min-width: 1024px) {
+  /* The columns of the pinned stack (DropsStack.module.css), so the index starts where the cards do. */
+  .bar {
+    display: grid;
+    grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+    gap: calc(64 * var(--su));
+  }
+
+  .index {
+    display: block;
+  }
+
+  .index ul {
+    display: flex;
+    gap: calc(32 * var(--su));
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .index a {
+    display: block;
+    padding: 0.75rem 0;
+    font: 500 calc(14 * var(--su)) var(--font-mono);
+    white-space: nowrap;
+    color: var(--ink-2);
+    text-decoration: underline 2px transparent;
+    text-underline-offset: 7px;
+    transition:
+      color 0.25s,
+      text-decoration-color 0.25s;
+  }
+
+  .index a:hover,
+  .index a[data-active] {
+    color: var(--ink);
+  }
+
+  .index a[data-active] {
+    text-decoration-color: var(--acc-vivid);
+  }
+}
+
+/* Phones and touch have no pin and no GSAP here: the same entrance, run by the browser as the bar crosses the screen.
+   Where scroll-driven animations are missing the bar is just there. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    :not([data-stack]) > .bar {
+      view-timeline: --drops-bar block;
+    }
+
+    :not([data-stack]) > .bar::before,
+    :not([data-stack]) > .bar::after {
+      animation: draw linear both;
+      animation-timeline: --drops-bar;
+      animation-range: entry 0% cover 45%;
+    }
+
+    :not([data-stack]) > .bar h2,
+    :not([data-stack]) > .bar li {
+      animation: rise ease-out both;
+      animation-timeline: --drops-bar;
+      animation-range: entry 100% cover 40%;
+    }
+  }
+}
+
+@keyframes draw {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+@keyframes rise {
+  from {
+    transform: translateY(var(--nav-h));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .index a {
+    transition: none;
+  }
+}

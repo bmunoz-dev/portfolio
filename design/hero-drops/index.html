@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Del hero a Drops · transiciones</title>
+<link href="https://fonts.googleapis.com/css2?family=Anybody:wdth,wght@50..150,900&family=Inter:wght@400;500&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; }
+  body { display: grid; grid-template-rows: auto minmax(0, 1fr); background: #0a0007; color: #f1ebf5; font: 400 14px/1.45 "Inter", system-ui, sans-serif; }
+  header { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px 20px; align-items: center; padding: 10px 16px; border-bottom: 2px solid #4d3a5c; }
+  nav { display: flex; flex-wrap: wrap; gap: 6px; }
+  button { min-height: 36px; padding: 0 12px; border: 1px solid #4d3a5c; background: none; color: #f1ebf5; font: 500 13px "JetBrains Mono", monospace; cursor: pointer; }
+  button:hover { border-color: #f1ebf5; }
+  button[aria-pressed="true"] { background: #f1ebf5; border-color: #f1ebf5; color: #11010c; }
+  select { min-height: 36px; margin-left: 12px; padding: 0 10px; border: 1px solid #4d3a5c; background: #11010c; color: #ab92ba; font: 500 13px "JetBrains Mono", monospace; }
+  #play { background: #8c06db; border-color: #8c06db; }
+  #play:hover { background: #f1ebf5; border-color: #f1ebf5; color: #11010c; }
+  :focus-visible { outline: 2px solid #a074b9; outline-offset: 2px; }
+  #note { margin: 0; color: #c2a7d3; max-width: 110ch; }
+  #seek { width: 160px; accent-color: #8c06db; }
+  iframe { width: 100%; height: 100%; border: 0; display: block; background: #11010c; }
+  @media (max-width: 767px) { header { grid-template-columns: minmax(0, 1fr); } }
+</style>
+</head>
+<body>
+<header>
+  <nav aria-label="Transiciones"></nav>
+  <button id="play" type="button">Reproducir</button>
+  <p id="note"></p>
+  <input id="seek" type="range" min="0" max="1" step="0.001" value="0" aria-label="Avance de la transición">
+</header>
+<iframe id="view" title="Prototipo"></iframe>
+<script>
+  const NOW = [
+    ["hoy", "Hoy", "Lo que hay ahora: la cámara entra en la nube, el nombre sube con la página y Drops llega ya terminado. 1 pantalla."],
+    ["umbral", "1 Umbral", "El título de Drops ya se ve en el borde inferior del hero. Sube con la página y se acopla arriba como barra e índice. Menos de 1 pantalla."],
+    ["relevo", "2 Relevo", "El hero se queda quieto y el morado del nombre sube y lo cubre: lo que toca invierte sus colores. Detrás llega Drops. 1,25 pantallas."],
+    ["estela", "3 Estela", "La página se mueve como hoy. La nube responde al scroll: sus partículas se estiran en líneas verticales. 1 pantalla."],
+    ["pausa", "4 Pausa", "La nube se queda sola con una frase tuya antes de Drops. 1,6 pantallas: la más larga."],
+  ];
+  const OLD = [
+    ["marco", "Marco", "Ronda 2. El texto se va, la nube se queda y un marco se abre hasta ser la tarjeta del primer proyecto."],
+    ["panel", "Panel", "Ronda 2. La nube se queda quieta y Drops sube encima como un panel angosto que se ensancha hasta los bordes."],
+    ["corte", "Corte", "Ronda 2. El nombre se borra al cruzar una línea fija; cuando ya no queda nada, corte seco a Drops."],
+    ["tarjeta", "Tarjeta", "Ronda 2. El hero se recoge desde los bordes, queda como una tarjeta más y sale entero hacia arriba."],
+    ["cubrir", "Cubrir", "Ronda 1. El hero se queda quieto y Drops sube por encima, igual que cada carta tapa a la anterior."],
+    ["apertura", "Apertura", "Ronda 1. La página se mueve como hoy y el nombre del primer proyecto se abre a lo ancho mientras entra."],
+    ["fundido", "Fundido", "Ronda 1. El nombre y los botones se desvanecen al subir; la nube queda sola un momento antes de Drops."],
+  ];
+  const nav = document.querySelector("nav"), view = document.getElementById("view"), seek = document.getElementById("seek");
+  const old = document.createElement("select");
+  old.setAttribute("aria-label", "Rondas anteriores");
+  old.append(new Option("Rondas anteriores", ""), ...OLD.map(([id, label]) => new Option(label, id)));
+  old.onchange = () => old.value && pick(old.value);
+  const pick = (id) => {
+    const v = [...NOW, ...OLD].find((x) => x[0] === id) || NOW[1];
+    nav.querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", b.dataset.v === v[0]));
+    old.value = OLD.includes(v) ? v[0] : "";
+    document.getElementById("note").textContent = v[2];
+    seek.value = 0;
+    view.src = `stage.html?v=${v[0]}`;
+    history.replaceState(null, "", `#${v[0]}`);
+  };
+  for (const [id, label] of NOW) {
+    const b = document.createElement("button");
+    b.type = "button"; b.dataset.v = id; b.textContent = label;
+    b.onclick = () => pick(id);
+    nav.append(b);
+  }
+  nav.append(old);
+  document.getElementById("play").onclick = () => view.contentWindow.play?.();
+  seek.oninput = () => view.contentWindow.seek?.(+seek.value);
+  addEventListener("message", (e) => { if (e.origin === location.origin && document.activeElement !== seek) seek.value = e.data.p; });
+  pick(location.hash.slice(1) || "umbral");
+</script>
+</body>
+</html>

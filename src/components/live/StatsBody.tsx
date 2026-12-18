@@ -8,7 +8,7 @@ import s from "./ProjectsPanel.module.css";
 /** Commit heat, empty to busiest: p700, p600 and its two lifts toward white (see tokens.css). */
 const HEAT = ["#f1ebf512", "#3a025b", "#520380", "#a074b9", "#d4c0df"];
 /** Code takes the palette's orchid; the other four areas step out of it so the five stay apart. */
-const AREA_COLOR = { code: "#a074b9", tests: "#6fe3a0", docs: "#e8c547", styles: "#ff9466", config: "#7d6a8a" };
+export const AREA_COLOR = { code: "#a074b9", tests: "#6fe3a0", docs: "#e8c547", styles: "#ff9466", config: "#7d6a8a" };
 /** The personal cards' 16 weeks. A calendar with fewer columns keeps their cell size instead of stretching. */
 const MIN_COLUMNS = 16;
 

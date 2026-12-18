@@ -1,10 +1,4 @@
-/*
- * The contact form as the "Sello": a flat orchid block (--acc) stamped over the CONTACT word (see Contact.module.css).
- * A mono head names the endpoint and the live API state; each field is a mono label over a 2px line; the send
- * button is a block of --on. When the message lands, the receipt prints inside the same block. With the API down,
- * the block loses its colour. --on is the text on the block (white, 12.5:1), --off the colour opposite it (the
- * send button's text); the lavender labels hold AA on the block too (7.8:1).
- */
+/* The orchid contact panel occupies the form slot as a form, receipt, or closure plate. */
 .form {
   --on: var(--on-acc);
   --off: var(--bg);
@@ -205,8 +199,7 @@ textarea.input {
 
 /* The site's accent ring vanishes on the accent block: --on here. */
 .send:focus-visible,
-.again:focus-visible,
-.mail:focus-visible {
+.again:focus-visible {
   outline: 2px solid var(--on);
   outline-offset: 3px;
 }
@@ -235,59 +228,95 @@ textarea.input {
   line-height: 1.5;
 }
 
-.outcome:empty {
-  display: none;
+/* ---------- API down: a fixed plate with a full-width route to email ---------- */
+.closure {
+  --plate-pad: clamp(1rem, 5cqi, 2.25rem);
+  container-type: inline-size;
+  min-width: 0;
 }
 
-.mail {
-  justify-self: start;
-  color: var(--on);
-  font-size: 0.8125rem;
-  text-decoration: underline;
-  text-underline-offset: 4px;
+.closure .head {
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.375rem 0.875rem;
+  padding: 0.75rem var(--plate-pad);
+  border-bottom: 1px solid var(--acc-line);
+  font-size: clamp(0.6875rem, 2cqi, 0.8125rem);
+  letter-spacing: 0.08em;
+  text-transform: none;
 }
 
-/* ---------- API down: the block loses its colour and points to email ---------- */
-.form[data-state="unavailable"] {
-  --on: var(--ink);
-  --on-2: var(--ink-label);
-  --line-on: var(--line);
-  --err-on: var(--err);
-  background: var(--paper);
-  border-color: var(--line);
-  color: var(--ink-2);
+.byline {
+  font-weight: 650;
+  text-transform: uppercase;
 }
 
-.form[data-state="unavailable"] .head {
-  border-bottom-color: var(--line);
+.plateBody {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  justify-content: center;
+  gap: clamp(1rem, 3cqi, 1.5rem);
+  padding: clamp(1.5rem, 5cqi, 2.5rem) var(--plate-pad);
 }
 
-.form[data-state="unavailable"] .input {
-  color: var(--ink-2);
+.plateTitle {
+  margin: 0;
+  font-family: var(--font-anybody), "Anybody", "Arial Black", sans-serif;
+  font-size: clamp(2rem, 15.5cqi, 7rem);
+  font-weight: 900;
+  font-variation-settings: "wdth" 83;
+  line-height: 0.92;
+  letter-spacing: -0.032em;
+  overflow-wrap: anywhere;
 }
 
-.form[data-state="unavailable"] .mail {
-  color: var(--acc-2);
+.plateTitle span {
+  display: block;
 }
 
-/* Off the purple block the site's own accent ring shows again, like every other link on the page. */
-.form[data-state="unavailable"] .mail:focus-visible {
-  outline: var(--focus-ring);
+.plateNote {
+  max-width: 40ch;
+  margin: 0;
+  font-family: var(--font-text);
+  font-size: 1rem;
+  line-height: 1.5;
 }
 
-.form[data-state="unavailable"] .input::placeholder {
-  color: var(--ink-3);
+.plateAction {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  min-height: 2.75rem;
+  padding: 0.875rem var(--plate-pad);
+  border-top: 1px solid var(--acc-line);
+  background: var(--ink);
+  color: var(--bg);
+  font-size: clamp(0.8125rem, 2.3cqi, 0.9375rem);
+  font-weight: 650;
+  line-height: 1.4;
+  text-decoration: none;
+  transition: background 0.2s;
 }
 
-.form[data-state="unavailable"] .send {
-  background: transparent;
-  border-color: var(--line);
-  color: var(--ink-3);
-  cursor: not-allowed;
+.plateAction .arrow {
+  font-size: 1.25rem;
+  line-height: 1;
 }
 
-.form[data-state="unavailable"] .keys kbd {
-  color: var(--ink-2);
+.plateAction:hover {
+  background: var(--acc-2);
+  color: var(--bg);
+}
+
+.plateAction:hover .arrow {
+  transform: translate(2px, -2px);
+}
+
+.plateAction:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: -5px;
 }
 
 /* ---------- Sent: the receipt printed inside the block ---------- */
@@ -432,7 +461,8 @@ textarea.input {
   .send,
   .arrow,
   .input,
-  .label {
+  .label,
+  .plateAction {
     transition: none;
   }
 }
@@ -480,7 +510,6 @@ textarea.input {
   .field[data-field="message"],
   .actions,
   .outcome,
-  .mail,
   .sent {
     grid-column: 1 / -1;
   }
@@ -495,13 +524,12 @@ textarea.input {
 
   .label,
   .keys,
-  .mail,
   .outcome {
     font-size: calc(12 * var(--su));
   }
 }
 
-/* Short desktops: tighter rows and a lower message box, so the contact section still fits one screen. */
+/* Keep the form and closure plate within one screen on short desktops. */
 @media (min-width: 1024px) and (max-height: 760px) {
   .body {
     row-gap: calc(10 * var(--su));
@@ -509,5 +537,13 @@ textarea.input {
 
   textarea.input {
     min-height: 3.5rem;
+  }
+
+  .plateBody {
+    padding-block: clamp(1rem, 3svh, 1.75rem);
+  }
+
+  .plateTitle {
+    font-size: clamp(2rem, min(15.5cqi, 16svh), 7rem);
   }
 }

@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lo que se hizo en un área de trabajo: tres propuestas</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  /* Tokens copied from src/styles/tokens.css (Orquídea). */
+  :root {
+    --bg: #11010c; --paper: #1a0129; --ink: #f1ebf5; --ink-2: #ab92ba; --ink-3: #9676a8; --ink-label: #9f82b0;
+    --rule: #3a025b; --line: #4d3a5c; --acc: #7a2bb0; --acc-line: #a074b9; --acc-2: #c2a7d3; --ok: #6fe3a0; --err: #ff7a6b;
+    --display: "Anton", Impact, sans-serif; --text: "Inter", system-ui, sans-serif; --mono: "JetBrains Mono", ui-monospace, monospace;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink-2); font-family: var(--text); }
+  .opt { padding: 72px 28px 96px; border-bottom: 1px solid var(--rule); }
+  .tag { font-family: var(--mono); font-size: 12px; letter-spacing: .14em; text-transform: uppercase; color: var(--acc-2); margin: 0 0 8px; }
+  .why { max-width: 70ch; margin: 0 0 48px; font-size: 15px; line-height: 1.6; }
+  .layout { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 9fr); gap: 64px; align-items: start; }
+  .toc { font-family: var(--mono); font-size: 13px; letter-spacing: .08em; display: grid; gap: 12px; }
+  .toc b { font-weight: 400; color: var(--ink-label); letter-spacing: .14em; text-transform: uppercase; margin-bottom: 4px; }
+  .toc span:last-child { color: var(--ink); text-decoration: underline; text-underline-offset: 4px; }
+  .body { max-width: 930px; }
+  h2 { margin: 0 0 28px; font-family: var(--display); font-weight: 400; font-size: 48px; line-height: 1; text-transform: uppercase; color: var(--ink); }
+  .k { font-family: var(--mono); font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: var(--ink-label); }
+  h3 { margin: 0; font-family: var(--text); font-weight: 500; font-size: 17px; line-height: 1.35; color: var(--ink); }
+  p { margin: 0; font-size: 14.5px; line-height: 1.55; }
+
+  /* The few numbers that stay: one quiet line under the work, not a panel. */
+  .figs { display: flex; flex-wrap: wrap; gap: 8px 28px; margin-top: 36px; padding-top: 18px; border-top: 1px solid var(--rule); font-family: var(--mono); font-size: 12px; letter-spacing: .1em; text-transform: uppercase; color: var(--ink-label); }
+  .figs b { color: var(--ink); font-weight: 500; margin-right: 6px; }
+
+  /* ---------- A: antes / ahora ---------- */
+  .a-row { display: grid; grid-template-columns: 180px minmax(0, 1fr) 28px minmax(0, 1fr); gap: 20px; align-items: start; padding: 24px 0; border-top: 1px solid var(--rule); }
+  .a-row:last-of-type { border-bottom: 1px solid var(--rule); }
+  .a-what { font-family: var(--mono); font-size: 12px; letter-spacing: .1em; text-transform: uppercase; color: var(--ink); line-height: 1.5; }
+  .a-col .k { display: block; margin-bottom: 8px; }
+  .a-before p { color: var(--ink-3); }
+  .a-before .k { color: var(--err); }
+  .a-after p { color: var(--ink); }
+  .a-after .k { color: var(--ok); }
+  .a-arrow { color: var(--acc-2); font-size: 20px; padding-top: 22px; text-align: center; }
+
+  /* ---------- B: entregas con su prueba ---------- */
+  .b-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+  .b-card { border: 1px solid var(--rule); background: var(--paper); padding: 24px; display: grid; gap: 14px; align-content: start; }
+  .b-card .n { font-family: var(--mono); font-size: 11px; letter-spacing: .14em; color: var(--ink-label); }
+  .b-where { display: flex; flex-wrap: wrap; gap: 6px; }
+  .b-where span { padding: 3px 8px; border: 1px solid var(--line); font-family: var(--mono); font-size: 10.5px; letter-spacing: .1em; text-transform: uppercase; color: var(--ink-2); }
+  .b-proof { margin: 4px 0 0; padding: 14px 0 0; border-top: 1px dashed var(--line); list-style: none; display: grid; gap: 8px; }
+  .b-proof li { display: grid; grid-template-columns: 18px 1fr; gap: 8px; font-family: var(--mono); font-size: 12px; line-height: 1.5; color: var(--ink-2); }
+  .b-proof li::before { content: "✓"; color: var(--ok); }
+
+  /* ---------- C: cómo funciona ahora ---------- */
+  .c-tabs { display: flex; gap: 6px; margin-bottom: 20px; }
+  .c-tabs span { padding: 6px 12px; border: 1px solid var(--line); font-family: var(--mono); font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: var(--ink-2); }
+  .c-tabs span[data-on] { border-color: var(--acc-line); color: var(--ink); background: var(--paper); }
+  .c-flow { border: 1px solid var(--rule); background: var(--paper); padding: 32px 28px; }
+  .c-steps { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0; position: relative; }
+  .c-step { position: relative; padding: 0 18px 0 0; }
+  .c-step .dot { width: 14px; height: 14px; border: 2px solid var(--acc-line); background: var(--bg); position: relative; z-index: 1; }
+  .c-step[data-new] .dot { background: var(--acc-2); border-color: var(--acc-2); }
+  .c-step::before { content: ""; position: absolute; top: 6px; left: 14px; right: 0; height: 2px; background: var(--line); }
+  .c-step:last-child::before { display: none; }
+  .c-step .k { display: block; margin: 16px 0 6px; }
+  .c-step h3 { font-size: 15px; }
+  .c-step p { margin-top: 6px; font-size: 13.5px; }
+  .c-step[data-new] h3::after { content: "nuevo"; margin-left: 8px; padding: 1px 6px; border: 1px solid var(--acc-2); font-family: var(--mono); font-size: 9.5px; letter-spacing: .12em; text-transform: uppercase; color: var(--acc-2); vertical-align: 2px; }
+  .c-branch { margin-top: 28px; padding: 16px 18px; border-left: 2px solid var(--err); background: #ff7a6b0d; display: grid; gap: 4px; }
+  .c-branch .k { color: var(--err); }
+  .c-note { margin-top: 20px; font-size: 13.5px; color: var(--ink-3); }
+
+  @media (max-width: 900px) {
+    .opt { padding: 56px 20px 72px; }
+    .layout { grid-template-columns: 1fr; }
+    .toc { display: none; }
+    h2 { font-size: 40px; }
+    .a-row { grid-template-columns: 1fr; gap: 12px; }
+    .a-arrow { display: none; }
+    .a-after { padding-left: 14px; border-left: 2px solid var(--ok); }
+    .b-grid { grid-template-columns: 1fr; }
+    .c-steps { grid-template-columns: 1fr; gap: 22px; }
+    .c-step { padding: 0 0 0 30px; }
+    .c-step .dot { position: absolute; left: 0; top: 2px; }
+    .c-step::before { top: 16px; bottom: -22px; left: 6px; right: auto; width: 2px; height: auto; }
+    .c-step .k { margin-top: 0; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ======================= A ======================= -->
+<section class="opt">
+  <p class="tag">Propuesta A · Antes / Ahora</p>
+  <p class="why">Cada fila es un problema concreto: cómo estaba y cómo quedó. Se entiende sin saber de código y en diez segundos. Los números se quedan en una línea al final, porque las barras de áreas ya están en About.</p>
+  <div class="layout">
+    <nav class="toc"><b>En esta página</b><span>Problema</span><span>Qué hice</span><span>Resultado</span><span>Lo que cambió</span></nav>
+    <div class="body">
+      <h2>Lo que cambió</h2>
+      <div class="a-row">
+        <span class="a-what">Términos y privacidad</span>
+        <div class="a-col a-before"><span class="k">Antes</span><p>Dos URL fijas, sin versiones. No quedaba registro de qué versión aceptó cada usuario.</p></div>
+        <span class="a-arrow">→</span>
+        <div class="a-col a-after"><span class="k">Ahora</span><p>Versiones con fecha de vigencia. Cada aceptación queda ligada a una, y el login exige la obligatoria.</p></div>
+      </div>
+      <div class="a-row">
+        <span class="a-what">Buscar un usuario por correo</span>
+        <div class="a-col a-before"><span class="k">Antes</span><p>Otros servicios no tenían cómo hacerlo sin exponer qué correos están registrados.</p></div>
+        <span class="a-arrow">→</span>
+        <div class="a-col a-after"><span class="k">Ahora</span><p>Un endpoint solo para servicios que responde igual, en forma y en tiempo, exista o no el usuario.</p></div>
+      </div>
+      <div class="a-row">
+        <span class="a-what">Permisos sobre roles</span>
+        <div class="a-col a-before"><span class="k">Antes</span><p>Cualquier usuario autenticado podía crear, editar y borrar roles.</p></div>
+        <span class="a-arrow">→</span>
+        <div class="a-col a-after"><span class="k">Ahora</span><p>Solo un administrador puede, y cada app ve únicamente sus propios roles.</p></div>
+      </div>
+      <div class="a-row">
+        <span class="a-what">Errores y auditoría</span>
+        <div class="a-col a-before"><span class="k">Antes</span><p>Errores 500, una auditoría que firmaba como "system" y códigos de error de negocio que se perdían.</p></div>
+        <span class="a-arrow">→</span>
+        <div class="a-col a-after"><span class="k">Ahora</span><p>Cada uno corregido, con tests, en su propio pull request.</p></div>
+      </div>
+      <div class="figs"><span><b>53</b>commits</span><span><b>19</b>pull requests</span><span><b>3</b>repositorios</span><span><b>1.24</b>líneas de test por línea de código</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ======================= B ======================= -->
+<section class="opt">
+  <p class="tag">Propuesta B · Entregas con su prueba</p>
+  <p class="why">Una tarjeta por cosa entregada, con dónde vive (API, migración, CI) y debajo cómo se comprueba que funciona. Muestra el trabajo y el cuidado detrás, que es lo que un equipo técnico quiere ver.</p>
+  <div class="layout">
+    <nav class="toc"><b>En esta página</b><span>Problema</span><span>Qué hice</span><span>Resultado</span><span>Entregas</span></nav>
+    <div class="body">
+      <h2>Entregas</h2>
+      <div class="b-grid">
+        <article class="b-card">
+          <span class="n">01</span>
+          <h3>Documentos legales con versiones</h3>
+          <div class="b-where"><span>API</span><span>Migración</span><span>Login</span></div>
+          <p>Cada aceptación queda ligada a una versión con fecha, y el usuario acepta la obligatoria para seguir.</p>
+          <ul class="b-proof"><li>La migración conserva las aceptaciones que ya existían</li><li>Publicar una versión cierra la anterior</li></ul>
+        </article>
+        <article class="b-card">
+          <span class="n">02</span>
+          <h3>Búsqueda por correo que no delata a nadie</h3>
+          <div class="b-where"><span>API</span><span>Auditoría</span></div>
+          <p>Solo para credenciales de servicio, con límite de peticiones.</p>
+          <ul class="b-proof"><li>Misma respuesta y mismo tiempo, exista o no el usuario</li><li>Queda en auditoría con el correo cifrado</li></ul>
+        </article>
+        <article class="b-card">
+          <span class="n">03</span>
+          <h3>Hallazgos de seguridad</h3>
+          <div class="b-where"><span>Permisos</span><span>Errores</span></div>
+          <p>Roles solo para administradores, y fuera los 500 y la auditoría que firmaba como "system".</p>
+          <ul class="b-proof"><li>Cada corrección con tests, en su propio pull request</li><li>Cada app ve únicamente sus roles</li></ul>
+        </article>
+        <article class="b-card">
+          <span class="n">04</span>
+          <h3>Registro por OIDC y CI</h3>
+          <div class="b-where"><span>Auth</span><span>CI</span></div>
+          <p>Registro con OIDC y mantenimiento del CI en los tres repositorios.</p>
+        </article>
+      </div>
+      <div class="figs"><span><b>53</b>commits</span><span><b>19</b>pull requests</span><span><b>3</b>repositorios</span><span><b>1.24</b>líneas de test por línea de código</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ======================= C ======================= -->
+<section class="opt">
+  <p class="tag">Propuesta C · Cómo funciona ahora</p>
+  <p class="why">Un recorrido de pasos que muestra el sistema en uso, con lo nuevo marcado. Es lo más visual de las tres, pero cada área necesita su propio recorrido escrito a mano (abajo, uno por pestaña).</p>
+  <div class="layout">
+    <nav class="toc"><b>En esta página</b><span>Problema</span><span>Qué hice</span><span>Resultado</span><span>Cómo funciona</span></nav>
+    <div class="body">
+      <h2>Cómo funciona ahora</h2>
+      <div class="c-tabs"><span data-on>Iniciar sesión</span><span>Buscar por correo</span></div>
+      <div class="c-flow">
+        <div class="c-steps">
+          <div class="c-step"><div class="dot"></div><span class="k">Paso 1</span><h3>El usuario inicia sesión</h3><p>O renueva su token.</p></div>
+          <div class="c-step" data-new><div class="dot"></div><span class="k">Paso 2</span><h3>Revisa documentos</h3><p>¿Hay una versión vigente que no ha aceptado?</p></div>
+          <div class="c-step" data-new><div class="dot"></div><span class="k">Paso 3</span><h3>Acepta la versión</h3><p>Queda registrada con su fecha.</p></div>
+          <div class="c-step"><div class="dot"></div><span class="k">Paso 4</span><h3>Entra a la app</h3><p>Con un token válido.</p></div>
+        </div>
+        <div class="c-branch"><span class="k">Si no acepta</span><p>Cuando el documento es obligatorio, no puede seguir.</p></div>
+      </div>
+      <p class="c-note">Para el ERP serían recorridos como "un nombre migrado → coincide con una sola persona → se asigna; si no, queda en el histórico".</p>
+      <div class="figs"><span><b>53</b>commits</span><span><b>19</b>pull requests</span><span><b>3</b>repositorios</span><span><b>1.24</b>líneas de test por línea de código</span></div>
+    </div>
+  </div>
+</section>
+
+</body>
+</html>

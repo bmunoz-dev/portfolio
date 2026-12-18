@@ -1,0 +1,14 @@
+## Problem
+
+Operations moved from a previous CRM to Odoo, and the migration left loose ends. Who drew, reviewed or discussed each floor plan arrived as free text and never reached the design team's dropdowns. On more than 21,000 deals it looked as if that data had been lost. In field service, the customer's address and email were not shown, and customers had no way to see their own plan.
+
+## What I did
+
+- **Migrated data, visible and protected.** I set the historical fields apart from the dropdowns with labels of their own and made them read-only, in Odoo and in the portal. Not even a hand-crafted request can change them. "Plan discussed by" became a pick from the design team, and the original value was kept in the historical field.
+- **Migrations that don't guess.** The conversion assigns a person only when the name matches exactly one team member, and it never creates anyone. Another migration archives people who have left the team and adds the one who was missing without duplicating them. It also runs on environments that were already on the previous version.
+- **Field work orders.** Each order shows the deal's customer, not whoever opened the ticket, along with their address and email. When a value is missing, it says "Not recorded". Filters accept several values, the town filter only shows towns in the chosen regions, and each applied filter can be removed on its own.
+- **The plan, for the customer.** A tokenized route serves only that deal's PDFs. For another deal, or with an invalid token, it answers 404.
+
+## Result
+
+The team sees the migrated data where they look for it, and nobody can edit it by mistake. Dispatchers find the order and the customer they need, and customers open their plan from their own form. Every change shipped through a pull request, with tests and versioned migrations.

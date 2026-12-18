@@ -12,7 +12,7 @@ describe("resolveCursorLabel", () => {
     document.body.innerHTML = '<a data-cursor="open"><span id="t">x</span></a>';
     expect(resolveCursorLabel(document.getElementById("t"), en.cursor, true)).toBe(en.cursor.open);
   });
-  it("returns SCROLL inside the hero without a key", () => {
+  it("returns SCROLL where the hint is due, without a key", () => {
     expect(resolveCursorLabel(document.body, en.cursor, true)).toBe(en.cursor.scroll);
   });
   it("returns null elsewhere", () => {
@@ -27,6 +27,12 @@ describe("resolveCursorLabel", () => {
     document.body.innerHTML = '<section data-cursor="write"><p id="p">x</p><button data-cursor="open" id="b">y</button></section>';
     expect(resolveCursorLabel(document.getElementById("p"), en.cursor, false)).toBe(en.cursor.write);
     expect(resolveCursorLabel(document.getElementById("b"), en.cursor, false)).toBe(en.cursor.open);
+  });
+  it("holds back a zone's word while it may not show, but never a link's", () => {
+    document.body.innerHTML = '<section data-cursor="read"><p id="p">x</p><a data-cursor="back" id="a">y</a></section>';
+    const never = () => false;
+    expect(resolveCursorLabel(document.getElementById("p"), en.cursor, false, never)).toBeNull();
+    expect(resolveCursorLabel(document.getElementById("a"), en.cursor, false, never)).toBe(en.cursor.back);
   });
   it("ignores unknown keys", () => {
     document.body.innerHTML = '<a data-cursor="nope" id="t">x</a>';

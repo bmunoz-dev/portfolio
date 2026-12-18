@@ -8,21 +8,18 @@
     "close": "Close",
     "meta": {
       "currently": "Currently",
-      "currentlyValue": "Backend developer, Home Power",
+      "currentlyValue": "Backend developer",
       "basedIn": "Based in",
       "basedInValue": "Medellín, CO",
       "status": "Status"
     },
     "poster": {
-      "drops": {
-        "one": "1 drop",
-        "other": "{n} drops"
-      },
       "aboutNote": "who is behind the API",
-      "dataFirst": "I start with the data",
-      "unseen": "What nobody sees and everyone uses",
       "place": "Medellín · CO"
     }
+  },
+  "drops": {
+    "index": "Projects"
   },
   "cursor": {
     "scroll": "SCROLL",
@@ -36,7 +33,11 @@
     "write": "SAY HELLO",
     "connect": "CONNECT",
     "thanks": "THANKS",
-    "send": "SEND"
+    "send": "SEND",
+    "back": "GO BACK",
+    "jump": "JUMP",
+    "switch": "SWITCH",
+    "read": "READ"
   },
   "status": {
     "online": "ONLINE",
@@ -71,7 +72,12 @@
     "success": "Message sent. Thanks, I'll be in touch.",
     "error": "Something went wrong. Please try again.",
     "fallback": "The form is unavailable right now. Write to me directly by email.",
-    "emailLink": "Send an email",
+    "outOfService": {
+      "lead": "OUT OF",
+      "emphasis": "SERVICE",
+      "note": "While the form is down, you can write to me directly.",
+      "action": "Write to me by email"
+    },
     "rateLimited": "Too many messages from your network. Please wait a few minutes or email me directly.",
     "errors": {
       "name": "Enter a name between 2 and 100 characters.",
@@ -203,12 +209,35 @@
     "back": "About",
     "details": "Work details",
     "card": "WORK",
+    "numbers": "Numbers",
     "spec": {
       "company": "COMPANY",
       "period": "PERIOD",
       "repos": "REPOS",
       "prs": "PRS"
-    }
+    },
+    "how": "How it works now",
+    "flows": "Walkthroughs",
+    "step": "Step {n}",
+    "new": "new",
+    "figures": {
+      "commits": {
+        "one": "commit",
+        "other": "commits"
+      },
+      "prs": {
+        "one": "pull request",
+        "other": "pull requests"
+      },
+      "repos": {
+        "one": "repository",
+        "other": "repositories"
+      },
+      "ratio": "test lines per line of code"
+    },
+    "looks": "How it looks now",
+    "screens": "Screens",
+    "note": "Note"
   },
   "meta": {
     "title": "B. Muñoz · Backend Developer",

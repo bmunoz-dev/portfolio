@@ -8,21 +8,18 @@
     "close": "Cerrar",
     "meta": {
       "currently": "Ahora",
-      "currentlyValue": "Desarrollador backend, Home Power",
+      "currentlyValue": "Desarrollador backend",
       "basedIn": "Desde",
       "basedInValue": "Medellín, CO",
       "status": "Estado"
     },
     "poster": {
-      "drops": {
-        "one": "1 drop",
-        "other": "{n} drops"
-      },
       "aboutNote": "quién está detrás de la API",
-      "dataFirst": "Empiezo por los datos",
-      "unseen": "Lo que nadie ve y todos usan",
       "place": "Medellín · CO"
     }
+  },
+  "drops": {
+    "index": "Proyectos"
   },
   "cursor": {
     "scroll": "DESLIZA",
@@ -36,7 +33,11 @@
     "write": "ESCRÍBEME",
     "connect": "CONECTA",
     "thanks": "GRACIAS",
-    "send": "ENVIAR"
+    "send": "ENVIAR",
+    "back": "VOLVER",
+    "jump": "IR AHÍ",
+    "switch": "CAMBIAR",
+    "read": "LEE"
   },
   "status": {
     "online": "EN LÍNEA",
@@ -71,7 +72,12 @@
     "success": "Mensaje enviado. Gracias, te escribo pronto.",
     "error": "Algo salió mal. Inténtalo de nuevo.",
     "fallback": "El formulario no está disponible ahora mismo. Escríbeme directamente por correo.",
-    "emailLink": "Enviar un correo",
+    "outOfService": {
+      "lead": "FUERA DE",
+      "emphasis": "SERVICIO",
+      "note": "Mientras vuelve el formulario, puedes escribirme directamente.",
+      "action": "Escríbeme por correo"
+    },
     "rateLimited": "Demasiados mensajes desde tu red. Espera unos minutos o escríbeme directamente por correo.",
     "errors": {
       "name": "Escribe un nombre de entre 2 y 100 caracteres.",
@@ -203,12 +209,35 @@
     "back": "Sobre mí",
     "details": "Detalles del trabajo",
     "card": "TRABAJO",
+    "numbers": "Números",
     "spec": {
       "company": "EMPRESA",
       "period": "PERIODO",
       "repos": "REPOS",
       "prs": "PRS"
-    }
+    },
+    "how": "Cómo funciona ahora",
+    "flows": "Recorridos",
+    "step": "Paso {n}",
+    "new": "nuevo",
+    "figures": {
+      "commits": {
+        "one": "commit",
+        "other": "commits"
+      },
+      "prs": {
+        "one": "pull request",
+        "other": "pull requests"
+      },
+      "repos": {
+        "one": "repositorio",
+        "other": "repositorios"
+      },
+      "ratio": "líneas de test por línea de código"
+    },
+    "looks": "Cómo se ve ahora",
+    "screens": "Pantallas",
+    "note": "Nota"
   },
   "meta": {
     "title": "B. Muñoz · Desarrollador Backend",

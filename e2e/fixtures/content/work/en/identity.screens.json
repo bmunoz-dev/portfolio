@@ -1,0 +1,14 @@
+[
+  {
+    "title": "The deal",
+    "heading": "Sample deal",
+    "sections": [
+      { "label": "Design team", "fields": [{ "label": "Drawn by", "value": "Ana R.", "kind": "select", "pin": 1 }] },
+      { "label": "History", "fields": [{ "label": "Drawn by", "value": "ana r", "kind": "readonly", "pin": 2 }] }
+    ],
+    "notes": [
+      { "title": "The team's dropdowns", "text": "A fixture note." },
+      { "title": "The history", "text": "Another fixture note." }
+    ]
+  }
+]
