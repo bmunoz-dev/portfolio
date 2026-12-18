@@ -18,7 +18,7 @@ export function getStaticPaths() {
 
 const { lang, id } = Astro.params;
 const { number } = Astro.props;
-// The job the area belongs to: its company and period head the page.
+// The job the area belongs to: its company heads the page.
 const work = getWork(lang).jobs.find((job) => job.groups.some((g) => g.id === id))!;
 const group = work.groups.find((g) => g.id === id)!;
 const frame = frameProps(lang, Astro.url.pathname);

@@ -213,7 +213,6 @@
     "numbers": "Numbers",
     "spec": {
       "company": "COMPANY",
-      "period": "PERIOD",
       "repos": "REPOS",
       "prs": "PRS"
     },

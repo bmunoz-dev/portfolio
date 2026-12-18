@@ -1,0 +1,15 @@
+## Qué es
+
+iTea es el ERP de una agencia de viajes en Colombia: el sistema con el que registra sus ventas, entrega los vouchers a sus clientes y factura. Lo construimos en un equipo pequeño, con ritmo de startup. Hice la mayor parte del código, con un backend en Express y Prisma sobre PostgreSQL y un frontend en React.
+
+## Qué resuelve
+
+- **Ventas en un solo lugar.** Un asistente paso a paso registra ventas de 17 tipos de servicio (tiquetes, hoteles, paquetes, viajes por tierra y otros), cada uno con su propio formulario. Una venta reúne varios servicios, y cada servicio lleva su proveedor, su costo, su tarifa de agencia y su forma de pago, aunque se pague a varios proveedores o con varias tarjetas. Los paquetes agrupan los servicios que dependen de ellos y calculan su total a partir de sus pagos.
+- **Datos de cada pasajero.** El asiento, el booking y el tiquete se guardan por pasajero, con su documento. Así no se cruzan los datos de dos pasajeros de una misma venta. Los vuelos con escalas se registran por tramo, el equipaje según la aerolínea, y el sistema genera el voucher en PDF para el cliente.
+- **Dinero confiable.** El servidor calcula los totales a partir de lo registrado y rechaza los montos que vienen del navegador, así que una venta no puede quedar pagada sin un pago. El IVA de la tarifa de agencia se saca del monto en lugar de sumarse encima. Los créditos de cada cliente se controlan, y una venta anulada no cuenta en su deuda.
+- **Facturación con Siigo.** La factura sale desde la venta, sin volver a escribir los datos. La pantalla dice si una factura es una prueba, un borrador en Siigo o una factura ya emitida, y una protección impide facturar de verdad desde un entorno de pruebas.
+- **Control del equipo.** Los permisos van por rol y por acción, de modo que un asesor puede ver solo sus propias ventas. Al desactivar a un usuario, sus sesiones se cierran al instante y sus ventas se conservan. El sistema maneja comisionistas y responsables, y permite registrar una venta a nombre de otro asesor.
+
+## Resultado
+
+La agencia vende, entrega vouchers y factura desde un mismo sistema, con montos que no se desajustan y facturas que no se emiten por error. Además tiene un panel con estadísticas, la gestión de clientes e itinerarios, y una lista de ventas paginada en el servidor que sigue rápida aunque crezca. Todo el sistema usa la hora de Colombia.

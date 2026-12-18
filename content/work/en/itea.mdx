@@ -1,0 +1,15 @@
+## What it is
+
+iTea is the ERP of a travel agency in Colombia: the system it records its sales in, hands vouchers to its clients from and invoices with. We built it as a small team, at a startup pace. I wrote most of the code: an Express and Prisma backend on PostgreSQL and a React frontend.
+
+## What it solves
+
+- **Sales in one place.** A step-by-step wizard records sales of 17 kinds of service (flights, hotels, packages, overland trips and more), each with its own form. A sale holds several services, and each service carries its supplier, cost, agency fee and payment method, even when it is paid to several suppliers or with several cards. Packages group the services that depend on them and compute their total from their payments.
+- **Each passenger's data.** Seat, booking and ticket are kept per passenger, with their ID document. That way two passengers on the same sale never get each other's data. Flights with stopovers are recorded leg by leg, baggage follows each airline, and the system generates the PDF voucher for the client.
+- **Money you can trust.** The server computes totals from what was recorded and rejects amounts sent by the browser, so a sale cannot end up paid without a payment. The VAT on the agency fee is taken out of the amount instead of being added on top. Each client's credit is tracked, and a voided sale does not count toward their debt.
+- **Invoicing through Siigo.** The invoice is sent from the sale, without typing the data again. The screen says whether an invoice is a test, a draft in Siigo or already issued, and a safeguard prevents real invoicing from a test environment.
+- **Team control.** Permissions go by role and by action, so an agent can see only their own sales. Deactivating a user closes their sessions at once and keeps their sales. The system handles commission agents and account owners, and a sale can be recorded on behalf of another agent.
+
+## Result
+
+The agency sells, hands out vouchers and invoices from one system, with amounts that stay consistent and invoices that are never issued by mistake. It also has a dashboard with statistics, client and itinerary management, and a sales list paginated on the server that stays fast as it grows. The whole system runs on Colombian time.

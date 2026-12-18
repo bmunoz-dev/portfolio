@@ -48,24 +48,13 @@ const history = (...jobs: WorkView[]): WorkHistory => ({ jobs, previous: [] });
 const rows = () => [...document.querySelectorAll<HTMLElement>("[data-group]")];
 
 describe("Experience", () => {
-  it("titles the block with the company and the open period", () => {
-    render(<Experience work={history(view())} dict={es} lang="es" />);
-    expect(screen.getByRole("heading", { level: 3, name: /home power colombia · jul 2026–hoy/i })).toBeInTheDocument();
-  });
-
   it.each([{ lang: "es", dict: es }, { lang: "en", dict: en }] as const)(
-    "shows the planned year range in $lang",
+    "titles the block with the company alone, without its period, in $lang",
     ({ lang, dict }) => {
-      render(<Experience work={history({ ...view(), until: "2027" })} dict={dict} lang={lang} />);
-      expect(screen.getByRole("heading", { level: 3, name: "Home Power Colombia · 2026-2027" })).toBeInTheDocument();
+      render(<Experience work={history({ ...view({ end: "2028-03" }), until: "2027" })} dict={dict} lang={lang} />);
+      expect(screen.getByRole("heading", { level: 3, name: "Home Power Colombia" })).toHaveTextContent(/^Home Power Colombia$/);
     },
   );
-
-  it("closes the period when end is set", () => {
-    render(<Experience work={history(view({ end: "2028-03" }))} dict={en} lang="en" />);
-    expect(screen.getByRole("heading", { level: 3, name: /JUL 2026–MAR 2028/ })).toBeInTheDocument();
-    expect(screen.queryByText(/PRESENT/)).toBeNull();
-  });
 
   it("shows one row per area, in content order, each a link to the area's page", () => {
     render(<Experience work={history(view())} dict={es} lang="es" />);
@@ -127,8 +116,8 @@ describe("Experience", () => {
       ],
     };
     render(<Experience work={work} dict={en} lang="en" />);
-    // The job with numbers stays as it was: its year range, no "present" mark.
-    expect(screen.getByRole("heading", { level: 3, name: "Home Power Colombia · 2026-2027" })).toBeInTheDocument();
+    // The job with numbers stays as it was: the company alone.
+    expect(screen.getByRole("heading", { level: 3, name: "Home Power Colombia" })).toBeInTheDocument();
     expect(screen.getByRole("heading", { level: 3, name: en.experience.earlier })).toBeInTheDocument();
     const jobs = [...document.querySelectorAll("details")];
     expect(jobs).toHaveLength(2);
@@ -156,7 +145,7 @@ describe("Experience", () => {
     expect(blocks.map((b) => b.getAttribute("aria-label"))).toEqual(["Work at Home Power Colombia", "Work at Samtur Travel Agency"]);
     // Only the first block is the #experience anchor.
     expect(blocks.map((b) => b.id)).toEqual(["experience", ""]);
-    expect(within(blocks[1]).getByRole("heading", { level: 3, name: "Samtur Travel Agency · MAY 2026–PRESENT" })).toBeInTheDocument();
+    expect(within(blocks[1]).getByRole("heading", { level: 3, name: "Samtur Travel Agency" })).toBeInTheDocument();
     expect(within(blocks[1]).getByText("Software developer · Freelance")).toBeInTheDocument();
     // A job that says no role has no byline.
     expect(blocks[0].querySelector("p")!.textContent).toBe("Backends and Odoo modules.");

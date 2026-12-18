@@ -63,32 +63,19 @@ El sitio muestra **389**: commits sin merges, igual que se cuentan en Home Power
 commits del repo, incluidos los merges, igual que la línea de Nexus Soft. Las dos son ciertas. Si se cambia una
 regla, conviene cambiar las dos.
 
-## Pendientes para completar la información
+## Cambios del 18 dic 2026
 
-1. **Config local de estadísticas.** En la máquina que tenga `scripts/work-stats.local.json`, agregar en `groups` la
-   entrada `"itea": { "git": "<ruta al clon>", "emails": [...] }` con los correos de los commits de iTea. Sin eso,
-   `pnpm work-stats` falla. Hacer `git pull` en el clon antes de correrlo.
-2. **Denylist de nombres.** En esta máquina no está `scripts/work-stats.denylist.local.txt`, así que
-   `no-company-names.test.ts` se omitió. Si "Samtur" o "iTea" están en la denylist, hay que sacarlos, porque ahora son
-   nombres públicos a propósito. El dueño y el nombre del repo no se publican y deben seguir en la denylist.
-3. **Fecha de snapshot.** Los números de iTea se calcularon el 17 dic 2026, pero el snapshot sigue diciendo "Datos al
-   8 dic 2026". No cambia nada: el último commit de iTea es del 1 dic. La próxima corrida completa de
-   `pnpm work-stats` deja una sola fecha.
-4. **Caso escrito de iTea.** `/[lang]/work/itea` hoy solo muestra cifras. Falta `content/work/{es,en}/itea.mdx`
-   (problema, decisiones, resultado). Opcionalmente, también `itea.flows.json` e `itea.screens.json`, como en
-   identidad. Las specs del repo de iTea (`docs/specs/`: ventas, pasajeros, facturación en Siigo, migraciones) sirven
-   de base.
-5. **Fecha de inicio en Samtur.** Se usó mayo de 2026, el mes del primer commit. Confirmar si la contratación empezó
-   antes.
-6. **Modalidad y ciudad en Samtur.** El CV solo dice "Freelance". Falta saber si es remoto, presencial o híbrido, y
-   desde dónde.
-7. **Logros concretos de Samtur.** El resumen dice qué es iTea, pero no qué cambió para la agencia: tiempos, ventas
-   registradas, facturas emitidas. Con datos reales se pueden sumar al resumen o al caso escrito.
-8. **Redacción.** Confirmar "Desarrollé la mayor parte de iTea" (413 de 437 commits; otra persona hizo 24).
-9. **Hero y API.** `content/<lang>/hero.json` (`whoami.experience: "Home Power, desde jul 2026"`) y el perfil del CV
-   solo nombran Home Power. Si se quiere nombrar también a Samtur, hay que cambiar el hero junto con
-   `portfolio-api/src/profile/content/<lang>.ts` y `e2e/fixtures/content/<lang>/hero.json`, que deben seguir iguales.
-10. **Experiencia anterior.** Si hay trabajos anteriores a 2026 sin números, van en `previous` (empresa, cargo,
-    periodo cerrado, resumen y, si se quiere, logros).
-11. **Pruebas en iTea.** La página muestra 0,02 líneas de test por línea de código. Es un dato real del repo (la suite
-    cubre solo funciones puras del frontend). Si eso cambia, se actualiza solo en el próximo snapshot.
+- **Sin fechas en el sitio.** Los bloques de About y la ficha de cada área ya no muestran el periodo del trabajo. El sitio cuenta qué se hizo, no el calendario. `start` y `end` siguen en `work.json` porque delimitan el calendario de actividad y los commits que cuenta `pnpm work-stats`. Samtur queda con `start: "2026-01"` y `end: null` para contar los 389 commits del repo: el contrato terminó en junio de 2026, pero 303 commits son de julio a diciembre, y con `end: "2026-06"` el sitio mostraría 86. El índice de `previous` sí muestra periodos. Está vacío, así que hoy no se ve.
+- **Fechas reales en el CV.** Samtur aparece como "Medellín · híbrido · Ene–jun 2026", y como freelance en la viñeta. El perfil del CV ya no habla solo del trabajo actual. Las dos versiones siguen cabiendo en una página.
+- **Hero y API.** `whoami.data.experience` dejó de nombrar una empresa: ahora dice "Backend para empresas y proyectos propios" ("Backend for companies and my own projects"). Se cambió igual en `content/<lang>/hero.json`, en `e2e/fixtures/content/<lang>/hero.json` y en `portfolio-api/src/profile/content/<lang>.ts`.
+- **Caso escrito de iTea.** `content/work/{es,en}/itea.mdx` describe qué es iTea y qué resuelve para la agencia.
+- **Config local.** `scripts/work-stats.local.json` (en la máquina de bmunoz) ya tiene la entrada `itea`, que apunta al clon local y reproduce los 389 commits del snapshot.
+
+## Pendientes
+
+1. **Fecha de snapshot.** Sigue diciendo "Datos al 8 dic 2026". La próxima corrida completa de `pnpm work-stats` (con `GH_TOKEN` de la cuenta de la empresa) deja una sola fecha. Antes, hacer `git pull` en el clon de iTea.
+2. **Logros con cifras.** El caso de iTea describe lo que hace el sistema, pero no trae números de la agencia (ventas registradas, facturas emitidas, tiempos). Si aparecen, se suman al resultado.
+3. **Redacción.** Confirmar "la mayor parte de iTea" (413 de 437 commits; otra persona hizo 24).
+4. **Experiencia anterior.** Si hay trabajos anteriores a 2026 sin números, van en `previous`.
+5. **Pruebas en iTea.** La página muestra 0,02 líneas de test por línea de código. Es un dato real del repo y se actualiza solo en el próximo snapshot.
+6. **Capturas o flujos de iTea (opcional).** `itea.flows.json` o `itea.screens.json`, como en identidad y ERP.

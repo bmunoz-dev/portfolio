@@ -15,9 +15,9 @@
       "company": "Samtur Travel Agency",
       "role": "Desarrollador de software",
       "kind": "Freelance",
-      "start": "2026-05",
+      "start": "2026-01",
       "end": null,
-      "summary": "Desarrollé la mayor parte de iTea, el sistema con el que la agencia vende y factura, y hoy le hago cambios y mantenimiento: backend en Express y Prisma sobre PostgreSQL, frontend en React.",
+      "summary": "Desarrollé la mayor parte de iTea, el ERP con el que la agencia vende y factura, en un equipo pequeño con ritmo de startup: backend en Express y Prisma sobre PostgreSQL, frontend en React.",
       "groups": [
         { "id": "itea", "name": "iTea", "description": "ERP de la agencia: registra ventas de diecisiete tipos de servicio, emite vouchers en PDF y factura contra Siigo." }
       ]

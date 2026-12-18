@@ -7,12 +7,11 @@ import s from "./Experience.module.css";
 import { ProjectRow } from "./ProjectRow";
 import { fill, workGroupView } from "./workGroup";
 
-/** The heading row of an About block: its name, and its period or scope on the right. */
-function BlockHead({ title, meta }: { title: string; meta: string }) {
+/** The heading row of an About block: the company. Jobs show no period: the page is about the work, not the calendar. */
+function BlockHead({ title }: { title: string }) {
   return (
-    <h3 className={s.head} aria-label={`${title} · ${meta}`}>
+    <h3 className={s.head}>
       <span className={s.title}>{title}</span>
-      <span className={s.meta}>{meta}</span>
     </h3>
   );
 }
@@ -35,16 +34,15 @@ export function Experience({ work, dict, lang }: { work: WorkHistory; dict: Dict
 }
 
 /**
- * One job block: the company and its period, how it was held when that is said, one line on the work, and one row
+ * One job block: the company, how it was held when that is said, one line on the work, and one row
  * per area with the numbers of the last snapshot and where its lines went. Each row links to the area's own page.
  */
 function Job({ job, anchor, numbers, dict, lang }: { job: WorkView; anchor?: string; numbers: Map<string, number>; dict: Dictionary; lang: Locale }) {
   const e = dict.experience;
-  const period = job.end === null && job.until ? `${job.start.slice(0, 4)}-${job.until}` : periodLabel(job.start, job.end, lang, e.present);
   const byline = [job.role, job.kind].filter(Boolean).join(" · ");
   return (
     <div id={anchor} className={s.block} role="group" aria-label={fill(e.label, { company: job.company })}>
-      <BlockHead title={job.company} meta={period} />
+      <BlockHead title={job.company} />
       {byline && <p className={s.byline}>{byline}</p>}
       <p className={s.summary}>{job.summary}</p>
       <div>

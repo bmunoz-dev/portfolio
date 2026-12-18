@@ -57,14 +57,9 @@ describe("WorkCase", () => {
     const card = screen.getByRole("complementary", { name: "Work details" });
     expect(card).toHaveTextContent("WORK 01");
     expect(card).toHaveTextContent("Home Power Colombia");
-    expect(card).toHaveTextContent("JUL 2026–PRESENT");
+    expect(card).not.toHaveTextContent(/2026|PRESENT/);
     expect(card).toHaveTextContent("Private · 3 repos");
     expect(card).toHaveTextContent("19");
-  });
-
-  it("ends an open period on its planned year when the work names one", () => {
-    page({ ...view(), until: "2027" });
-    expect(screen.getByRole("complementary", { name: "Work details" })).toHaveTextContent("JUL 2026–2027");
   });
 
   it("gives the back link the go-back cursor", () => {

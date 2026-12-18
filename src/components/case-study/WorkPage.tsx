@@ -7,7 +7,6 @@ import type { Dictionary } from "@/i18n/get-dictionary";
 import { SiteFrame, type SiteFrameProps } from "@/layouts/SiteFrame";
 import { slugify } from "@/lib/slug";
 import type { TocItem } from "@/lib/toc";
-import { periodLabel } from "@/lib/work-period";
 import s from "./CaseStudy.module.css";
 import { Toc } from "./Toc";
 import { WorkFlows } from "./WorkFlows";
@@ -42,7 +41,6 @@ export function WorkCase({ work, group, number, dict, lang, toc = [], children, 
   const view = workGroupView(work, group, dict, lang);
   const rows = [
     { key: t.spec.company, value: work.company },
-    { key: t.spec.period, value: periodLabel(work.start, work.end, lang, work.until ?? dict.experience.present) },
     { key: t.spec.repos, value: view.repos },
     { key: t.spec.prs, value: String(group.stats.prs) },
   ];

@@ -18,7 +18,7 @@
     "education": "Formación",
     "languages": "Idiomas"
   },
-  "profile": "Desarrollador backend enfocado en APIs y datos. Construyo con Node.js, NestJS y TypeScript sobre PostgreSQL, con pruebas automatizadas y documentación OpenAPI desde el primer endpoint. Hoy mantengo y amplío el backend NestJS de Home Power Colombia. Aprendo rápido por mi cuenta, trabajo bien en equipo y he liderado proyectos de principio a fin.",
+  "profile": "Desarrollador backend enfocado en APIs y datos. Construyo con Node.js, NestJS y TypeScript sobre PostgreSQL, con pruebas automatizadas y documentación OpenAPI desde el primer endpoint. Mantengo backends NestJS en producción y construí el ERP de una agencia de viajes. Aprendo rápido por mi cuenta, trabajo bien en equipo y he liderado proyectos de principio a fin.",
   "experience": [
     {
       "role": "Desarrollador de Software",
@@ -35,9 +35,9 @@
     {
       "role": "Desarrollador de Software",
       "org": "Samtur Travel Agency SAS",
-      "period": "Freelance · May 2026 – actual",
+      "period": "Medellín · híbrido · Ene–jun 2026",
       "bullets": [
-        "Desarrollé la mayor parte de iTea, el ERP de la agencia (413 de 437 commits); hoy lo mantengo."
+        "Como freelance, desarrollé la mayor parte de iTea, el ERP de la agencia (413 de 437 commits)."
       ]
     }
   ],
