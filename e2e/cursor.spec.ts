@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { type Locator, expect, test } from "@playwright/test";
 import en from "@/i18n/dictionaries/en.json";
 import es from "@/i18n/dictionaries/es.json";
 import { menuLinks, openMenu } from "./menu";
@@ -25,19 +25,24 @@ test("shows SCROLL over the hero and a verb over its buttons", async ({ page }) 
   await page.goto("/en");
   const cursor = page.getByTestId("cursor");
   await expect(cursor).toHaveCount(1);
-  const cv = page.getByRole("link", { name: en.hero.cv });
-  await cv.hover();
+  // A visitor who has not scrolled yet: move the mouse, never locator.hover(). Its scroll-into-view can jump the
+  // page while the drops pin is being set up, which spends the scroll hint for the visit. All of this is on screen.
+  const pointAt = async (locator: Locator) => {
+    const box = (await locator.boundingBox())!;
+    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+  };
+  await pointAt(page.getByRole("link", { name: en.hero.cv }));
   await expect(cursor).toHaveText(en.cursor.cv);
   await expect(cursor).toHaveCSS("opacity", "1");
-  // Resting over the name, the hero hints at a scroll; moving on, the hint goes.
-  await page.locator("h1").hover();
-  await expect(cursor).toHaveText("");
+  // Resting over the name, the hero hints at a scroll. The blank label before the rest and after a move lasts only
+  // HINT_REST_MS, too short to assert from here under load: Cursor.test.tsx checks it with fake timers.
+  await pointAt(page.locator("h1"));
   await expect(cursor).toHaveText(en.cursor.scroll);
   await page.mouse.move(310, 310);
-  await expect(cursor).toHaveText("");
   await expect(cursor).toHaveCSS("opacity", "1");
-  await page.getByRole("link", { name: en.hero.projects }).hover();
+  await pointAt(page.getByRole("link", { name: en.hero.projects }));
   await expect(cursor).toHaveText(en.cursor.open);
+  expect(await page.evaluate(() => window.scrollY)).toBe(0);
 });
 
 test("the scroll hint is spent once the page has scrolled, even back over the hero", async ({ page }) => {
