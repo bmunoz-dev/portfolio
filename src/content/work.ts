@@ -3,8 +3,9 @@ import path from "node:path";
 import type { z } from "zod";
 import type { Locale } from "@/i18n/config";
 import {
-  type Work,
   type WorkFlow,
+  type WorkJob,
+  type WorkPrevious,
   type WorkGroupStats,
   type WorkScreen,
   workFlowsSchema,
@@ -13,10 +14,18 @@ import {
   workStatsSchema,
 } from "./schemas";
 
-export type WorkView = Omit<Work, "groups"> & {
+/** One job of About with its areas' numbers: a block of rows, and the base of each area's page. */
+export type WorkView = Omit<WorkJob, "groups"> & {
   generatedAt: string;
-  groups: (Work["groups"][number] & { stats: WorkGroupStats })[];
+  groups: (WorkJob["groups"][number] & { stats: WorkGroupStats })[];
 };
+
+/** The whole work of About: the jobs with numbers, in page order, and the ones before them. */
+export type WorkHistory = { jobs: WorkView[]; previous: WorkPrevious[] };
+
+/** Every area of every job, in page order, with its job and its place in the whole list (from 1). */
+export const workAreas = (work: WorkHistory) =>
+  work.jobs.flatMap((job) => job.groups.map((group) => ({ job, group }))).map((a, i) => ({ ...a, number: i + 1 }));
 
 // Read at call time, like read.ts, so tests and the e2e build can point it elsewhere.
 const contentDir = () => process.env.CONTENT_DIR ?? path.join(process.cwd(), "content");
@@ -35,24 +44,27 @@ function readParsed<T extends z.ZodType>(schema: T, file: string): z.infer<T> {
   throw new Error(`Invalid content in ${label}:\n${issues}`);
 }
 
-/** The job block of About: the text in the page's language joined, by id, with the numbers of the last snapshot. */
-export function getWork(lang: Locale): WorkView {
+/** The work of About: the text in the page's language joined, by area id, with the numbers of the last snapshot. */
+export function getWork(lang: Locale): WorkHistory {
   const textFile = path.join(contentDir(), lang, "work.json");
   const statsFile = path.join(contentDir(), "work-stats.json");
   const work = readParsed(workSchema, textFile);
   const stats = readParsed(workStatsSchema, statsFile);
   const byId = new Map(stats.groups.map((g) => [g.id, g]));
-  const textIds = new Set(work.groups.map((g) => g.id));
-  for (const g of work.groups) {
-    if (!byId.has(g.id)) throw new Error(`${lang}/work.json: group "${g.id}" has no numbers in work-stats.json`);
+  const textIds = new Set(work.jobs.flatMap((j) => j.groups.map((g) => g.id)));
+  for (const id of textIds) {
+    if (!byId.has(id)) throw new Error(`${lang}/work.json: group "${id}" has no numbers in work-stats.json`);
   }
   for (const g of stats.groups) {
     if (!textIds.has(g.id)) throw new Error(`work-stats.json: group "${g.id}" has no text in ${lang}/work.json`);
   }
   return {
-    ...work,
-    generatedAt: stats.generatedAt,
-    groups: work.groups.map((g) => ({ ...g, stats: byId.get(g.id)! })),
+    jobs: work.jobs.map((job) => ({
+      ...job,
+      generatedAt: stats.generatedAt,
+      groups: job.groups.map((g) => ({ ...g, stats: byId.get(g.id)! })),
+    })),
+    previous: work.previous ?? [],
   };
 }
 

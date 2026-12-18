@@ -2,7 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 import { workFlowsSchema, workSchema, workScreensSchema, workStatsSchema } from "./schemas";
-import { getWork, getWorkCase, getWorkFlows, getWorkScreens } from "./work";
+import { getWork, getWorkCase, getWorkFlows, getWorkScreens, workAreas } from "./work";
 
 const fixtures = path.join(process.cwd(), "e2e/fixtures/content");
 const original = process.env.CONTENT_DIR;
@@ -17,7 +17,10 @@ describe("getWork", () => {
   it("joins text and stats by id, in work.json order", () => {
     process.env.CONTENT_DIR = fixtures;
     for (const lang of ["es", "en"] as const) {
-      const w = getWork(lang);
+      const { jobs, previous } = getWork(lang);
+      expect(jobs).toHaveLength(1);
+      expect(previous).toEqual([]);
+      const w = jobs[0];
       expect(w.groups.map((g) => g.id)).toEqual(["identity", "erp"]);
       expect(w.groups[0].stats.commits).toBe(40);
       expect(w.groups[1].stats.languages[0]).toEqual({ ext: "py", lines: 1800 });
@@ -36,7 +39,7 @@ describe("getWork", () => {
     for (const lang of ["es", "en"]) {
       const raw = JSON.parse(fs.readFileSync(path.join(process.cwd(), "content", lang, "work.json"), "utf8"));
       expect(workSchema.safeParse(raw).success).toBe(true);
-      expect(raw.groups.map((g: { id: string }) => g.id)).toEqual(["identity", "erp"]);
+      expect(raw.jobs.map((j: { groups: { id: string }[] }) => j.groups.map((g) => g.id))).toEqual([["identity", "erp"], ["itea"]]);
     }
   });
 });
@@ -60,9 +63,32 @@ describe("workStatsSchema", () => {
 describe("workSchema", () => {
   it("takes months as YYYY-MM and end as null or a month", () => {
     const base = JSON.parse(fs.readFileSync(path.join(fixtures, "es/work.json"), "utf8"));
-    expect(workSchema.safeParse({ ...base, end: "2028-03" }).success).toBe(true);
-    expect(workSchema.safeParse({ ...base, start: "julio 2026" }).success).toBe(false);
-    expect(workSchema.safeParse({ ...base, end: "2028-3" }).success).toBe(false);
+    const job = base.jobs[0];
+    const withJob = (over: object) => ({ jobs: [{ ...job, ...over }] });
+    expect(workSchema.safeParse(withJob({ end: "2028-03" })).success).toBe(true);
+    expect(workSchema.safeParse(withJob({ start: "julio 2026" })).success).toBe(false);
+    expect(workSchema.safeParse(withJob({ end: "2028-3" })).success).toBe(false);
+  });
+
+  it("takes several jobs, each with its own areas, never repeating an area id", () => {
+    const base = JSON.parse(fs.readFileSync(path.join(fixtures, "es/work.json"), "utf8"));
+    const job = base.jobs[0];
+    const other = { company: "Otra", role: "Desarrollador", kind: "Freelance", start: "2026-05", end: null, summary: "S.", groups: [{ id: "itea", name: "iTea", description: "D." }] };
+    expect(workSchema.safeParse({ jobs: [job, other] }).success).toBe(true);
+    expect(workSchema.safeParse({ jobs: [] }).success).toBe(false);
+    expect(workSchema.safeParse({ jobs: [job, { ...other, groups: [job.groups[0]] }] }).success).toBe(false);
+  });
+
+  it("takes previous jobs as closed periods, with optional highlights", () => {
+    const base = JSON.parse(fs.readFileSync(path.join(fixtures, "es/work.json"), "utf8"));
+    const job = { company: "Acme", role: "Backend", start: "2024-02", end: "2026-06", summary: "APIs." };
+    const { jobs } = base;
+    expect(workSchema.safeParse({ jobs, previous: [job] }).success).toBe(true);
+    expect(workSchema.safeParse({ jobs, previous: [{ ...job, highlights: ["Did X."] }] }).success).toBe(true);
+    // A previous job has ended, and says what it was.
+    expect(workSchema.safeParse({ jobs, previous: [{ ...job, end: null }] }).success).toBe(false);
+    expect(workSchema.safeParse({ jobs, previous: [{ ...job, role: "" }] }).success).toBe(false);
+    expect(workSchema.safeParse({ jobs, previous: [{ ...job, highlights: [] }] }).success).toBe(false);
   });
 });
 
@@ -100,7 +126,7 @@ describe("getWorkFlows", () => {
 
   it("validates the real walkthroughs of every area", () => {
     for (const lang of ["es", "en"] as const)
-      for (const g of getWork(lang).groups) expect(() => getWorkFlows(lang, g.id)).not.toThrow();
+      for (const { group: g } of workAreas(getWork(lang))) expect(() => getWorkFlows(lang, g.id)).not.toThrow();
   });
 });
 
@@ -114,7 +140,7 @@ describe("getWorkScreens", () => {
 
   it("validates the real screens of every area", () => {
     for (const lang of ["es", "en"] as const)
-      for (const g of getWork(lang).groups) expect(() => getWorkScreens(lang, g.id)).not.toThrow();
+      for (const { group: g } of workAreas(getWork(lang))) expect(() => getWorkScreens(lang, g.id)).not.toThrow();
   });
 
   it("refuses repeated titles and labels, which name tabs and keys", () => {
@@ -151,7 +177,7 @@ describe("getWorkScreens", () => {
 describe("content/work", () => {
   it("holds only the pages of work.json's areas: <id>.mdx, <id>.flows.json or <id>.screens.json", () => {
     for (const lang of ["es", "en"] as const) {
-      const ids = new Set(getWork(lang).groups.map((g) => g.id));
+      const ids = new Set(workAreas(getWork(lang)).map((a) => a.group.id));
       const dir = path.join(process.cwd(), "content", "work", lang);
       const files = fs.existsSync(dir) ? fs.readdirSync(dir) : [];
       for (const file of files) {

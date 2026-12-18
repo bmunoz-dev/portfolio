@@ -1,4 +1,4 @@
-import type { WorkView } from "@/content/work";
+import type { WorkHistory } from "@/content/work";
 import type { About as AboutContent } from "@/content/schemas";
 import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/get-dictionary";
@@ -6,7 +6,7 @@ import s from "./About.module.css";
 import { Experience } from "./Experience";
 import { sectionClass } from "./SectionHeader";
 
-export function About({ about, dict, lang, work }: { about: AboutContent; dict: Dictionary; lang: Locale; work: WorkView }) {
+export function About({ about, dict, lang, work }: { about: AboutContent; dict: Dictionary; lang: Locale; work: WorkHistory }) {
   const [lead, ...rest] = about.paragraphs;
   return (
     <section id="about" className={`${sectionClass} ${s.about}`} aria-labelledby="about-title" data-cursor="meet">

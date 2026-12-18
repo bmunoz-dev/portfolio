@@ -124,6 +124,7 @@
   },
   "experience": {
     "present": "HOY",
+    "earlier": "Experiencia anterior",
     "asOf": "Datos al {date}",
     "label": "Trabajo en {company}",
     "private": {

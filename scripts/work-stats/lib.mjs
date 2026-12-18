@@ -84,6 +84,35 @@ export function aggregateGroup(id, { repos, prs, commits: all }, range) {
   };
 }
 
+/** A numstat path as it ends up: "a => b" and "x/{a => b}/y" are renames, counted under the new path. */
+const renamedTo = (path) =>
+  path.includes(" => ") ? path.replace(/\{[^{}]* => ([^{}]*)\}/g, "$1").replace(/^.* => /, "").replace(/\/{2,}/g, "/") : path;
+
+/**
+ * My commits in a local clone, for an area whose work went straight to its branch rather than through pull requests.
+ * `text` is the output of `git log --no-merges --format=%x1e%H%x09%aI%x09%ae --numstat`; only the commits written
+ * with one of `emails` (any case) are kept, in aggregateGroup's shape. A binary file counts no lines.
+ * @param {string} text
+ * @param {string[]} emails
+ */
+export function gitLogCommits(text, emails) {
+  const mine = new Set(emails.map((e) => e.toLowerCase()));
+  const commits = [];
+  for (const block of text.split("\x1e").slice(1)) {
+    const [head, ...lines] = block.split("\n");
+    const [sha, at, email] = head.split("\t");
+    if (!mine.has(email?.trim().toLowerCase())) continue;
+    const files = [];
+    for (const line of lines) {
+      const m = /^(\d+|-)\t(\d+|-)\t(.+)$/.exec(line);
+      if (!m) continue;
+      files.push({ path: renamedTo(m[3]), additions: m[1] === "-" ? 0 : Number(m[1]), deletions: m[2] === "-" ? 0 : Number(m[2]) });
+    }
+    commits.push({ sha, at, files });
+  }
+  return commits;
+}
+
 /** The terms that appear in `text`, ignoring case; empty terms are skipped. */
 export function findDenied(text, terms) {
   const hay = text.toLowerCase();

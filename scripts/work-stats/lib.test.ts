@@ -6,6 +6,7 @@ import {
   collectGroup,
   fileLanguage,
   findDenied,
+  gitLogCommits,
   nextLink,
   parseConfig,
   periodBounds,
@@ -327,5 +328,43 @@ describe("periodBounds", () => {
   it("turns work.json's months into the days the snapshot counts", () => {
     expect(periodBounds({ start: "2026-07", end: null })).toEqual({ from: "2026-07-01", to: null });
     expect(periodBounds({ start: "2026-07", end: "2028-02" })).toEqual({ from: "2026-07-01", to: "2028-02-29" });
+  });
+});
+
+describe("gitLogCommits", () => {
+  // The output of `git log --no-merges --format=%x1e%H%x09%aI%x09%ae --numstat`.
+  const log = [
+    "\x1eaaa\t2026-05-21T16:38:35-05:00\tMe@Example.com",
+    "",
+    "12\t3\tbackend/src/index.js",
+    "-\t-\tfrontend/public/logo.png",
+    "4\t4\tfrontend/src/{old => new}/Sales.tsx",
+    "\x1ebbb\t2026-05-22T09:00:00-05:00\tsomeone@else.com",
+    "",
+    "50\t0\tbackend/src/x.js",
+    "\x1eccc\t2026-05-23T09:00:00-05:00\tother@me.dev",
+    "",
+    "1\t0\tdocs/a.md => docs/b.md",
+    "",
+  ].join("\n");
+
+  it("keeps the commits of the given emails, ignoring case, with their files' lines", () => {
+    const commits = gitLogCommits(log, ["me@example.com", "other@me.dev"]);
+    expect(commits.map((c) => c.sha)).toEqual(["aaa", "ccc"]);
+    expect(commits[0].at).toBe("2026-05-21T16:38:35-05:00");
+    expect(commits[0].files).toEqual([
+      { path: "backend/src/index.js", additions: 12, deletions: 3 },
+      { path: "frontend/public/logo.png", additions: 0, deletions: 0 },
+      { path: "frontend/src/new/Sales.tsx", additions: 4, deletions: 4 },
+    ]);
+    // A rename counts under its new path.
+    expect(commits[1].files).toEqual([{ path: "docs/b.md", additions: 1, deletions: 0 }]);
+  });
+
+  it("feeds aggregateGroup like the commits of pull requests", () => {
+    const g = aggregateGroup("x", { repos: 1, prs: 0, commits: gitLogCommits(log, ["me@example.com"]) });
+    expect(g.commits).toBe(1);
+    expect(g.additions).toBe(16);
+    expect(g.days).toEqual([{ date: "2026-05-21", count: 1 }]);
   });
 });

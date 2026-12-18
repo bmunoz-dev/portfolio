@@ -18,7 +18,7 @@ function render(cv) {
     .map(
       (e) => `<article>
         <header><h3>${esc(e.role)} <span class="at">· ${esc(e.org)}</span></h3><p class="period">${esc(e.period)}</p></header>
-        <p class="meta">${esc(e.meta)}</p>${list(e.bullets)}</article>`,
+        ${e.meta ? `<p class="meta">${esc(e.meta)}</p>` : ""}${list(e.bullets)}</article>`,
     )
     .join("");
   const projects = cv.projects

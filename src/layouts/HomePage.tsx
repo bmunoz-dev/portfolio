@@ -4,14 +4,14 @@ import { About } from "@/components/sections/About";
 import { Contact } from "@/components/sections/Contact";
 import { Drops } from "@/components/sections/Drops";
 import type { About as AboutContent, DropMeta } from "@/content/schemas";
-import type { WorkView } from "@/content/work";
+import type { WorkHistory } from "@/content/work";
 import { SiteFrame, type SiteFrameProps } from "./SiteFrame";
 
 type Props = SiteFrameProps & {
   about: AboutContent;
   drops: DropMeta[];
   material?: ReactNode;
-  work: WorkView;
+  work: WorkHistory;
 };
 
 export function HomePage({ about, drops, material, work, ...frame }: Props) {

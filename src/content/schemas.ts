@@ -96,14 +96,19 @@ export type HeroContent = z.infer<typeof heroContentSchema>;
 
 const month = z.string().regex(/^\d{4}-(0[1-9]|1[0-2])$/, "expected YYYY-MM");
 
-/** content/<lang>/work.json: the text of the job block in About. The order of `groups` is the order of the cards. */
-export const workSchema = z.object({
+/** One job with numbers: a block of About, its areas each a row with the commits of the last snapshot. */
+export const workJobSchema = z.object({
   company: z.string().min(1),
+  /** What the job was, shown under the company with `kind`: "Desarrollador de software · Freelance". */
+  role: z.string().min(1).optional(),
+  /** How the job was held, when it is not a plain hire: "Freelance". */
+  kind: z.string().min(1).optional(),
   start: month,
   end: month.nullable(),
-  /** While the job is open (`end: null`), the year it is planned to run to: the period reads "JUL 2026–2027". */
+  /** While the job is open (`end: null`), the year it is planned to run to: the period reads "2026-2027". */
   until: z.string().regex(/^\d{4}$/, "expected YYYY").optional(),
   summary: z.string().min(1),
+  /** Its areas, in the order of the rows. */
   groups: z
     .array(
       z.object({
@@ -115,6 +120,32 @@ export const workSchema = z.object({
     )
     .min(1),
 });
+export type WorkJob = z.infer<typeof workJobSchema>;
+
+/** A job before the ones with numbers: a closed period, listed under them as a compact index. */
+export const workPreviousSchema = z.object({
+  company: z.string().min(1),
+  role: z.string().min(1),
+  start: month,
+  end: month,
+  summary: z.string().min(1),
+  highlights: z.array(z.string().min(1)).min(1).optional(),
+});
+export type WorkPrevious = z.infer<typeof workPreviousSchema>;
+
+/**
+ * content/<lang>/work.json: the work of About. `jobs` are the blocks with numbers, in page order; `previous` the jobs
+ * before them, newest first. An area id names a page, so it is unique across all jobs.
+ */
+export const workSchema = z
+  .object({
+    jobs: z.array(workJobSchema).min(1),
+    previous: z.array(workPreviousSchema).optional(),
+  })
+  .refine((w) => {
+    const ids = w.jobs.flatMap((j) => j.groups.map((g) => g.id));
+    return new Set(ids).size === ids.length;
+  }, "an area id repeats across jobs");
 export type Work = z.infer<typeof workSchema>;
 
 /** Whether no two of these are equal: the titles and labels below name tabs and keys, so they must not repeat. */

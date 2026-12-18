@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Experiencia: varias empresas (propuesta)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500&family=JetBrains+Mono:wght@400&display=swap">
+<style>
+  :root {
+    --bg: #11010c; --strip: #16011a; --paper: #1a0129;
+    --ink: #f1ebf5; --ink-2: #ab92ba; --ink-3: #9676a8; --ink-label: #9f82b0;
+    --rule: #3a025b; --line: #4d3a5c;
+    --acc: #520380; --acc-line: #a074b9; --acc-2: #c2a7d3; --acc-tint: #3a025b;
+    --ok: #6fe3a0;
+    --font-display: "Anton", Impact, sans-serif;
+    --font-text: "Inter", system-ui, sans-serif;
+    --font-mono: "JetBrains Mono", ui-monospace, monospace;
+    --gutter: clamp(16px, 3vw, 48px);
+    --focus-ring: 2px solid var(--acc-line);
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--font-text); }
+  a { color: inherit; }
+  :focus-visible { outline: var(--focus-ring); outline-offset: 4px; }
+
+  /* Preview chrome: not part of the proposal */
+  .chrome { position: sticky; top: 0; z-index: 5; display: flex; flex-wrap: wrap; gap: .5rem 1.5rem; align-items: center;
+    padding: .875rem var(--gutter); background: var(--strip); border-bottom: 1px solid var(--rule); font-size: .875rem; color: var(--ink-2); }
+  .chrome strong { color: var(--ink); font-weight: 500; }
+  .switch { display: flex; gap: .25rem; }
+  .switch button { font: inherit; color: var(--ink-2); background: none; border: 1px solid var(--line); padding: .4rem .8rem; cursor: pointer; }
+  .switch button[aria-pressed="true"] { color: #fff; background: var(--acc); border-color: var(--acc); }
+  .note { margin-left: auto; color: var(--ink-3); }
+
+  main { max-width: 1240px; margin: 0 auto; padding: 4rem var(--gutter) 6rem; }
+  .section-title { font-family: var(--font-display); font-weight: 400; text-transform: uppercase; font-size: clamp(3rem, 9vw, 7rem); line-height: .9; margin: 0 0 3rem; }
+  .variant[hidden] { display: none; }
+  .why { max-width: 62ch; margin: 0 0 3rem; color: var(--ink-2); line-height: 1.6; }
+  .why b { color: var(--ink); font-weight: 500; }
+
+  /* ---------- Shared: one job ---------- */
+  .company { font-family: var(--font-display); font-weight: 400; text-transform: uppercase; line-height: .95; letter-spacing: .01em; margin: 0; }
+  .role { margin: .5rem 0 0; font-size: 1rem; color: var(--ink); }
+  .period { font-family: var(--font-mono); font-size: .75rem; letter-spacing: .08em; color: var(--ink-2); }
+  .now { display: inline-flex; align-items: center; gap: .4rem; color: var(--ok); }
+  .now::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--ok); }
+  .summary { margin: 1rem 0 1.5rem; max-width: 58ch; font-size: 1.0625rem; line-height: 1.6; color: var(--ink-2); }
+  .stack { display: flex; flex-wrap: wrap; gap: .375rem .875rem; margin: 0; padding: 0; list-style: none; font-size: .875rem; color: var(--ink-label); }
+
+  /* Area rows: the current ProjectRow, unchanged */
+  .rows { border-top: 1px solid var(--rule); }
+  .row { position: relative; display: grid; grid-template-columns: minmax(0,1fr) auto 1.25rem; gap: .875rem; align-items: center; padding: 1.125rem 0; border-bottom: 1px solid var(--rule); }
+  .row a { text-decoration: none; }
+  .row a::after { content: ""; position: absolute; inset: 0; }
+  .row .name { display: block; font-family: var(--font-display); text-transform: uppercase; font-size: clamp(1.5rem, 2.6vw, 2.125rem); line-height: .95; color: var(--ink-2); transition: color .2s; }
+  .row .desc { display: block; margin-top: .375rem; font-size: .875rem; line-height: 1.45; color: var(--ink-label); max-width: 60ch; }
+  .row .bars { display: none; align-items: flex-end; gap: 2px; height: 1.375rem; }
+  .row .bars i { flex: 1; min-width: 2px; background: var(--ink-3); border-radius: 1px; }
+  .row .count { font-family: var(--font-display); font-size: 2rem; line-height: .9; text-align: right; }
+  .row .count small { display: block; font-family: var(--font-text); font-size: .75rem; color: var(--ink-3); margin-top: .25rem; }
+  .row .arrow { color: var(--ink-2); transition: transform .3s cubic-bezier(.2,.7,.2,1), color .2s; }
+  .row:hover .name, .row:focus-within .name { color: var(--ink); }
+  .row:hover .bars i, .row:focus-within .bars i { background: var(--acc-line); }
+  .row:hover .arrow, .row:focus-within .arrow { color: var(--acc-2); transform: translateX(4px); }
+  @media (min-width: 900px) {
+    .row { grid-template-columns: minmax(0,1fr) minmax(0,12rem) 5rem 1.5rem; gap: 1.375rem; }
+    .row .bars { display: flex; }
+  }
+
+  /* Past job without numbers: what was done, in plain lines */
+  .done { margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--rule); }
+  .done li { padding: .875rem 0; border-bottom: 1px solid var(--rule); color: var(--ink-2); line-height: 1.5; max-width: 64ch; }
+
+  /* ---------- Variant A: ledger (period column + job) ---------- */
+  .ledger { display: grid; gap: 0; }
+  .job-a { display: grid; gap: 1rem; padding: 2.5rem 0; border-top: 2px solid var(--acc-line); }
+  .job-a + .job-a { border-top: 1px solid var(--line); }
+  .job-a .company { font-size: clamp(2rem, 4.5vw, 3rem); }
+  .job-a.past .company { font-size: clamp(1.625rem, 3vw, 2.125rem); color: var(--ink-2); }
+  .job-a aside { display: flex; flex-wrap: wrap; gap: .5rem 1rem; align-items: baseline; }
+  @media (min-width: 900px) {
+    .job-a { grid-template-columns: 11rem minmax(0,1fr); gap: 2.5rem; }
+    .job-a aside { flex-direction: column; position: sticky; top: 5rem; align-self: start; gap: .5rem; }
+  }
+
+  /* ---------- Variant B: current job open, past jobs as an index ---------- */
+  .current { padding: 2.5rem 0 3rem; border-top: 2px solid var(--acc-line); }
+  .current header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: .5rem 1rem; }
+  .current .company { font-size: clamp(2rem, 4.5vw, 3rem); }
+  .before { margin: 3.5rem 0 1rem; font-size: 1rem; font-weight: 500; color: var(--ink); }
+  .index { border-top: 1px solid var(--line); }
+  .index details { border-bottom: 1px solid var(--rule); }
+  .index summary { list-style: none; cursor: pointer; display: grid; grid-template-columns: minmax(0,1fr) auto 1.25rem; gap: 1rem; align-items: baseline; padding: 1.25rem 0; }
+  .index summary::-webkit-details-marker { display: none; }
+  .index .company { font-size: clamp(1.5rem, 2.8vw, 2.125rem); color: var(--ink-2); transition: color .2s; }
+  .index .role { margin-top: .25rem; font-size: .875rem; color: var(--ink-label); }
+  .index summary:hover .company, .index details[open] .company { color: var(--ink); }
+  .index .plus { position: relative; width: 14px; height: 14px; align-self: center; }
+  .index .plus::before, .index .plus::after { content: ""; position: absolute; left: 0; top: 6px; width: 14px; height: 2px; background: var(--ink-2); transition: transform .3s; }
+  .index .plus::after { transform: rotate(90deg); }
+  .index details[open] .plus::after { transform: rotate(0); }
+  .index .body { padding: 0 0 1.75rem; display: grid; gap: 1rem; }
+  @media (min-width: 900px) { .index .body { padding-left: 0; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: 2.5rem; } }
+  .index .summary { margin: 0; font-size: 1rem; }
+
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+<div class="chrome">
+  <strong>Propuesta: Experiencia con varias empresas</strong>
+  <div class="switch" role="group" aria-label="Variante">
+    <button type="button" aria-pressed="true" data-v="a">A · Libro mayor</button>
+    <button type="button" aria-pressed="false" data-v="b">B · Actual + índice</button>
+  </div>
+  <span class="note">Las empresas 2 y 3 son de muestra</span>
+</div>
+
+<main>
+  <h2 class="section-title">Sobre mí</h2>
+
+  <!-- ================= A ================= -->
+  <section class="variant" id="v-a" aria-label="Variante A">
+    <p class="why"><b>A · Libro mayor.</b> Cada empresa es un bloque igual: el periodo en una columna fija a la izquierda y el trabajo a la derecha. El trabajo actual conserva las filas con números; los anteriores, sin datos de git, muestran 2 o 3 líneas de lo que hiciste. Funciona con 2 empresas y con 6.</p>
+    <div class="ledger">
+      <article class="job-a">
+        <aside>
+          <span class="period">2026 — 2027</span>
+          <span class="period now">Actual</span>
+        </aside>
+        <div>
+          <h3 class="company">Home Power Colombia</h3>
+          <p class="role">Desarrollador backend</p>
+          <p class="summary">Mantengo y amplío backends en NestJS y módulos sobre Odoo: rastreo cada bug hasta su causa, diseño lo que falta y lo entrego probado, por pull request.</p>
+          <div class="rows">
+            <div class="row"><div><a href="#"><span class="name">Identidad y accesos</span></a><span class="desc">Servicios de autenticación, autorización y gestión de usuarios que comparten las aplicaciones de la empresa.</span></div>
+              <span class="bars" aria-hidden="true"><i style="height:20%"></i><i style="height:35%"></i><i style="height:18%"></i><i style="height:60%"></i><i style="height:45%"></i><i style="height:100%"></i><i style="height:70%"></i><i style="height:40%"></i><i style="height:55%"></i><i style="height:80%"></i></span>
+              <span class="count">53<small>commits</small></span><span class="arrow" aria-hidden="true">→</span></div>
+            <div class="row"><div><a href="#"><span class="name">ERP sobre Odoo</span></a><span class="desc">Módulos a medida sobre Odoo para la operación de proyectos y ventas.</span></div>
+              <span class="bars" aria-hidden="true"><i style="height:30%"></i><i style="height:22%"></i><i style="height:50%"></i><i style="height:40%"></i><i style="height:65%"></i><i style="height:30%"></i><i style="height:85%"></i><i style="height:60%"></i><i style="height:100%"></i><i style="height:45%"></i></span>
+              <span class="count">22<small>commits</small></span><span class="arrow" aria-hidden="true">→</span></div>
+          </div>
+        </div>
+      </article>
+
+      <article class="job-a past">
+        <aside><span class="period">2024 — 2026</span></aside>
+        <div>
+          <h3 class="company">Empresa de muestra</h3>
+          <p class="role">Desarrollador full stack</p>
+          <p class="summary">Una línea de lo que hacías ahí, en tus palabras.</p>
+          <ul class="done">
+            <li>Logro concreto con resultado (muestra).</li>
+            <li>Otro logro concreto (muestra).</li>
+          </ul>
+        </div>
+      </article>
+
+      <article class="job-a past">
+        <aside><span class="period">2023 — 2024</span></aside>
+        <div>
+          <h3 class="company">Otra empresa de muestra</h3>
+          <p class="role">Desarrollador junior</p>
+          <p class="summary">Una línea de lo que hacías ahí.</p>
+          <ul class="stack"><li>Node</li><li>PostgreSQL</li><li>React</li></ul>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <!-- ================= B ================= -->
+  <section class="variant" id="v-b" aria-label="Variante B" hidden>
+    <p class="why"><b>B · Actual + índice.</b> El trabajo actual queda como hoy, grande y con números. Debajo, los anteriores son una lista compacta que se abre al tocarla. La página no crece mucho al sumar empresas, y el texto sigue en el HTML del servidor (<code>&lt;details&gt;</code>), sin JavaScript.</p>
+
+    <article class="current">
+      <header>
+        <h3 class="company">Home Power Colombia</h3>
+        <span class="period"><span class="now">Actual</span> · 2026 — 2027</span>
+      </header>
+      <p class="role">Desarrollador backend</p>
+      <p class="summary">Mantengo y amplío backends en NestJS y módulos sobre Odoo: rastreo cada bug hasta su causa, diseño lo que falta y lo entrego probado, por pull request.</p>
+      <div class="rows">
+        <div class="row"><div><a href="#"><span class="name">Identidad y accesos</span></a><span class="desc">Servicios de autenticación, autorización y gestión de usuarios que comparten las aplicaciones de la empresa.</span></div>
+          <span class="bars" aria-hidden="true"><i style="height:20%"></i><i style="height:35%"></i><i style="height:18%"></i><i style="height:60%"></i><i style="height:45%"></i><i style="height:100%"></i><i style="height:70%"></i><i style="height:40%"></i><i style="height:55%"></i><i style="height:80%"></i></span>
+          <span class="count">53<small>commits</small></span><span class="arrow" aria-hidden="true">→</span></div>
+        <div class="row"><div><a href="#"><span class="name">ERP sobre Odoo</span></a><span class="desc">Módulos a medida sobre Odoo para la operación de proyectos y ventas.</span></div>
+          <span class="bars" aria-hidden="true"><i style="height:30%"></i><i style="height:22%"></i><i style="height:50%"></i><i style="height:40%"></i><i style="height:65%"></i><i style="height:30%"></i><i style="height:85%"></i><i style="height:60%"></i><i style="height:100%"></i><i style="height:45%"></i></span>
+          <span class="count">22<small>commits</small></span><span class="arrow" aria-hidden="true">→</span></div>
+      </div>
+    </article>
+
+    <h3 class="before">Antes</h3>
+    <div class="index">
+      <details>
+        <summary>
+          <span><span class="company">Empresa de muestra</span><span class="role" style="display:block">Desarrollador full stack</span></span>
+          <span class="period">2024 — 2026</span>
+          <span class="plus" aria-hidden="true"></span>
+        </summary>
+        <div class="body">
+          <p class="summary">Una línea de lo que hacías ahí, en tus palabras.</p>
+          <ul class="done"><li>Logro concreto con resultado (muestra).</li><li>Otro logro concreto (muestra).</li></ul>
+        </div>
+      </details>
+      <details>
+        <summary>
+          <span><span class="company">Otra empresa de muestra</span><span class="role" style="display:block">Desarrollador junior</span></span>
+          <span class="period">2023 — 2024</span>
+          <span class="plus" aria-hidden="true"></span>
+        </summary>
+        <div class="body">
+          <p class="summary">Una línea de lo que hacías ahí.</p>
+          <ul class="stack"><li>Node</li><li>PostgreSQL</li><li>React</li></ul>
+        </div>
+      </details>
+    </div>
+  </section>
+</main>
+
+<script>
+  document.querySelectorAll(".switch button").forEach((b) => b.addEventListener("click", () => {
+    document.querySelectorAll(".switch button").forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+    document.querySelectorAll(".variant").forEach((v) => (v.hidden = v.id !== "v-" + b.dataset.v));
+  }));
+</script>
+</body>
+</html>

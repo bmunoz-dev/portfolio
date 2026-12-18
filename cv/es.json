@@ -29,7 +29,15 @@
         "Mantengo y amplío un backend en NestJS y TypeScript.",
         "Rastreo cada bug hasta su causa antes de corregirlo.",
         "Diseño e implemento endpoints nuevos y ajusto los existentes.",
-        "Pruebo cada cambio antes de entregarlo por pull request, con ramas en el flujo de Git del equipo."
+        "Pruebo cada cambio antes de entregarlo por pull request, en el flujo de Git del equipo."
+      ]
+    },
+    {
+      "role": "Desarrollador de Software",
+      "org": "Samtur Travel Agency SAS",
+      "period": "Freelance · May 2026 – actual",
+      "bullets": [
+        "Desarrollé la mayor parte de iTea, el ERP de la agencia (413 de 437 commits); hoy lo mantengo."
       ]
     }
   ],
@@ -48,7 +56,7 @@
       "name": "Portafolio + API",
       "summary": "Sitio personal con API propia: estado en vivo, contacto y actividad de GitHub.",
       "bullets": [
-        "API NestJS 11 + PostgreSQL (TypeORM): health checks, contacto con rate limit y caché de GitHub.",
+        "API NestJS 11 + PostgreSQL (TypeORM): health checks, contacto con rate limit y caché.",
         "OpenAPI, pruebas E2E contra PostgreSQL real, Docker y CI; frontend bilingüe en Next.js 16."
       ]
     },

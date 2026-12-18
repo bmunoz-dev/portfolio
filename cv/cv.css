@@ -88,7 +88,7 @@ section {
   display: grid;
   grid-template-columns: 27mm 1fr;
   gap: 5mm;
-  padding: 3.4mm 0;
+  padding: 3.2mm 0;
   border-bottom: 1px solid var(--rule);
 }
 
