@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cómo funciona ahora: otra forma de mostrarlo (propuesta)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500&family=JetBrains+Mono:wght@400&display=swap">
+<style>
+  :root {
+    --bg: #11010c; --strip: #16011a; --paper: #1a0129;
+    --ink: #f1ebf5; --ink-2: #ab92ba; --ink-3: #9676a8; --ink-label: #9f82b0;
+    --rule: #3a025b; --line: #4d3a5c;
+    --acc: #520380; --acc-line: #a074b9; --acc-2: #c2a7d3; --acc-tint: #3a025b;
+    --err: #ff7a6b;
+    --font-display: "Anton", Impact, sans-serif;
+    --font-text: "Inter", system-ui, sans-serif;
+    --font-mono: "JetBrains Mono", ui-monospace, monospace;
+    --gutter: clamp(16px, 3vw, 48px);
+    --focus-ring: 2px solid var(--acc-line);
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--font-text); }
+  :focus-visible { outline: var(--focus-ring); outline-offset: 4px; }
+
+  /* Preview chrome: not part of the proposal */
+  .chrome { position: sticky; top: 0; z-index: 5; display: flex; flex-wrap: wrap; gap: .5rem 1.5rem; align-items: center;
+    padding: .875rem var(--gutter); background: var(--strip); border-bottom: 1px solid var(--rule); font-size: .875rem; color: var(--ink-2); }
+  .chrome strong { color: var(--ink); font-weight: 500; }
+  .switch { display: flex; gap: .25rem; }
+  .switch button { font: inherit; color: var(--ink-2); background: none; border: 1px solid var(--line); padding: .4rem .8rem; cursor: pointer; }
+  .switch button[aria-pressed="true"] { color: #fff; background: var(--acc); border-color: var(--acc); }
+
+  main { max-width: 1000px; margin: 0 auto; padding: 4rem var(--gutter) 6rem; }
+  .h2 { font-family: var(--font-display); font-weight: 400; text-transform: uppercase; font-size: clamp(2.5rem, 6vw, 4rem); line-height: .9; margin: 0 0 1rem; }
+  .why { max-width: 64ch; margin: 0 0 2.5rem; color: var(--ink-2); line-height: 1.6; font-size: .9375rem; }
+  .why b { color: var(--ink); font-weight: 500; }
+  .variant[hidden] { display: none; }
+  .k { font-family: var(--font-mono); font-size: .6875rem; letter-spacing: .14em; text-transform: uppercase; color: var(--ink-label); }
+  .badge { margin-left: .625rem; padding: 0 .375rem; border: 1px solid var(--acc-2); color: var(--acc-2); font-family: var(--font-mono); font-size: .625rem; letter-spacing: .12em; text-transform: uppercase; vertical-align: middle; }
+
+  /* ---------- A · Guion: every walkthrough stacked, numbered lines ---------- */
+  .a-flow + .a-flow { margin-top: 3.5rem; }
+  .a-flow h3 { display: flex; align-items: baseline; gap: 1rem; margin: 0 0 .25rem; font-family: var(--font-mono); font-weight: 400;
+    font-size: .75rem; letter-spacing: .14em; text-transform: uppercase; color: var(--acc-2); }
+  .a-flow h3 span { color: var(--ink-label); }
+  .a-steps { margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--rule); }
+  .a-step { display: grid; grid-template-columns: 4.5rem minmax(0, 1fr); gap: .25rem 1.5rem; padding: 1.125rem 0; border-bottom: 1px solid var(--rule); }
+  .a-n { grid-row: span 2; font-family: var(--font-display); font-size: 2.75rem; line-height: .85; color: var(--line); }
+  .a-step[data-new] .a-n { color: var(--acc-2); }
+  .a-title { font-size: 1.125rem; font-weight: 500; line-height: 1.3; }
+  .a-text { color: var(--ink-2); font-size: .9375rem; line-height: 1.55; max-width: 60ch; }
+  .a-branch { display: grid; grid-template-columns: 4.5rem minmax(0, 1fr); gap: .25rem 1.5rem; padding: 1rem 0; }
+  .a-branch .a-n { font-size: 1.75rem; color: var(--err); line-height: 1; }
+  .a-branch .k { color: var(--err); }
+  .a-branch .a-text { grid-column: 2; }
+  @media (min-width: 768px) {
+    .a-step { grid-template-columns: 4.5rem minmax(0, 18rem) minmax(0, 1fr); align-items: baseline; }
+    .a-n { grid-row: auto; }
+    .a-branch { grid-template-columns: 4.5rem minmax(0, 18rem) minmax(0, 1fr); align-items: baseline; }
+    .a-branch .a-text { grid-column: auto; }
+  }
+
+  /* ---------- B · Diagrama: boxes joined by arrows, the branch drops off the last one ---------- */
+  .b-flow + .b-flow { margin-top: 3rem; }
+  .b-flow h3 { margin: 0 0 1rem; font-family: var(--font-mono); font-weight: 400; font-size: .75rem; letter-spacing: .14em; text-transform: uppercase; color: var(--acc-2); }
+  .b-chart { display: flex; flex-wrap: wrap; align-items: stretch; gap: 0; margin: 0; padding: 0; list-style: none; }
+  .b-node { position: relative; display: flex; align-items: stretch; flex: 1 1 11rem; min-width: 11rem; margin-bottom: 1.25rem; }
+  .b-box { flex: 1; display: grid; align-content: start; gap: .375rem; padding: .875rem 1rem; border: 1px solid var(--line); background: var(--paper); }
+  .b-node[data-new] .b-box { border-color: var(--acc-2); box-shadow: inset 3px 0 0 var(--acc-2); }
+  .b-title { font-size: .9375rem; font-weight: 500; line-height: 1.3; }
+  .b-text { font-size: .8125rem; line-height: 1.5; color: var(--ink-2); }
+  .b-arrow { flex: 0 0 2rem; display: grid; place-items: center; color: var(--acc-line); font-family: var(--font-mono); }
+  .b-node:last-child .b-arrow { display: none; }
+  .b-branch { display: flex; align-items: center; gap: .75rem; margin-left: auto; max-width: 30rem; padding: .75rem 1rem; border: 1px dashed var(--err); }
+  .b-branch .k { color: var(--err); white-space: nowrap; }
+  .b-branch .b-text { font-size: .875rem; }
+  .b-branch::before { content: "↳"; color: var(--err); font-family: var(--font-mono); font-size: 1.25rem; }
+
+  /* ---------- C · Índice: the walkthroughs as a list on the left, the chosen one read down on the right ---------- */
+  .c-wrap { display: grid; gap: 1.5rem; }
+  .c-index { display: flex; flex-wrap: wrap; gap: .25rem; margin: 0; padding: 0; list-style: none; }
+  .c-index button { width: 100%; display: flex; align-items: baseline; gap: .75rem; padding: .875rem 0; border: 0; border-bottom: 1px solid var(--rule);
+    background: none; color: var(--ink-3); font: inherit; text-align: left; cursor: pointer; }
+  .c-index button span:first-child { font-family: var(--font-mono); font-size: .6875rem; letter-spacing: .14em; }
+  .c-index button span:last-child { font-family: var(--font-display); font-size: 1.5rem; line-height: 1; text-transform: uppercase; }
+  .c-index button[aria-selected="true"] { color: var(--ink); }
+  .c-index button[aria-selected="true"] span:first-child { color: var(--acc-2); }
+  .c-index li { flex: 1 1 100%; }
+  .c-panel[hidden] { display: none; }
+  .c-steps { position: relative; margin: 0; padding: 0; list-style: none; counter-reset: s; }
+  .c-step { position: relative; display: grid; gap: .25rem; padding: 0 0 1.75rem 2.75rem; }
+  .c-step::before { counter-increment: s; content: counter(s, decimal-leading-zero); position: absolute; left: 0; top: .1rem;
+    font-family: var(--font-mono); font-size: .75rem; color: var(--acc-2); }
+  .c-step::after { content: ""; position: absolute; left: .6rem; top: 1.5rem; bottom: .25rem; width: 1px; background: var(--line); }
+  .c-step:last-child::after { display: none; }
+  .c-step[data-new]::before { color: var(--bg); background: var(--acc-2); padding: 0 .2rem; left: -.2rem; }
+  .c-title { font-size: 1.0625rem; font-weight: 500; line-height: 1.3; }
+  .c-text { color: var(--ink-2); font-size: .9375rem; line-height: 1.55; }
+  .c-branch { margin: .25rem 0 0 2.75rem; padding: .75rem 1rem; border-left: 2px solid var(--err); background: #ff7a6b0d; display: grid; gap: .25rem; }
+  .c-branch .k { color: var(--err); }
+  @media (min-width: 768px) {
+    .c-wrap { grid-template-columns: minmax(0, 17rem) minmax(0, 1fr); gap: 3rem; align-items: start; }
+    .c-index { position: sticky; top: 5rem; display: block; border-top: 1px solid var(--rule); }
+  }
+</style>
+</head>
+<body>
+<div class="chrome">
+  <strong>Cómo funciona ahora</strong>
+  <div class="switch" role="group" aria-label="Propuesta">
+    <button type="button" data-v="a" aria-pressed="true">A · Guion</button>
+    <button type="button" data-v="b" aria-pressed="false">B · Diagrama</button>
+    <button type="button" data-v="c" aria-pressed="false">C · Índice</button>
+  </div>
+  <div class="switch" role="group" aria-label="Área">
+    <button type="button" data-area="itea" aria-pressed="true">iTea</button>
+    <button type="button" data-area="identity" aria-pressed="false">Identidad (con pasos nuevos)</button>
+  </div>
+</div>
+
+<main>
+  <h2 class="h2">Cómo funciona ahora</h2>
+
+  <section class="variant" data-variant="a">
+    <p class="why"><b>Guion.</b> Sin pestañas ni caja. Los recorridos se leen uno debajo del otro, como el resto del caso: cada paso es una línea con su número grande, el título y el texto. La rama cierra el recorrido. Funciona igual sin JavaScript y en móvil.</p>
+    <div data-out></div>
+  </section>
+
+  <section class="variant" data-variant="b" hidden>
+    <p class="why"><b>Diagrama.</b> Cada paso es una caja y las flechas marcan el orden, como un diagrama de flujo. La rama sale del final con borde punteado. Se entiende de un vistazo, pero los textos quedan en columnas angostas.</p>
+    <div data-out></div>
+  </section>
+
+  <section class="variant" data-variant="c" hidden>
+    <p class="why"><b>Índice.</b> Los recorridos pasan a ser un índice a la izquierda, con nombres grandes, y el elegido se lee hacia abajo a la derecha. Conserva la elección de la versión actual, pero cada paso se lee completo, sin columnas de cinco.</p>
+    <div data-out></div>
+  </section>
+</main>
+
+<script>
+const DATA = {
+  itea: [
+    { title: "Registrar una venta", steps: [
+      ["El asesor abre el asistente", "Elige el tipo de servicio: tiquete, hotel, paquete, viaje por tierra y otros."],
+      ["Agrega los servicios", "Cada uno con su proveedor, su costo, su tarifa de agencia y su forma de pago."],
+      ["Registra a los pasajeros", "Con su documento, y el asiento, el booking y el tiquete de cada uno."],
+      ["El servidor calcula los totales", "A partir de los servicios y los pagos registrados."],
+      ["Sale el voucher", "En PDF, listo para entregar al cliente."]],
+      branch: ["Si el navegador manda un total", "Se ignora: una venta no queda pagada sin un pago."] },
+    { title: "Facturar en Siigo", steps: [
+      ["Desde la venta se pide la factura", "Los datos salen de la venta, sin volver a escribirlos."],
+      ["La factura llega a Siigo", "Con el IVA de la tarifa de agencia incluido en el monto."],
+      ["La pantalla muestra su estado", "Prueba, borrador en Siigo o emitida."]],
+      branch: ["Desde un entorno de pruebas", "No se emite una factura real."] },
+    { title: "Desactivar a un usuario", steps: [
+      ["Un administrador lo desactiva", "Con permiso para esa acción."],
+      ["Sus sesiones se cierran", "Al instante, sin esperar a que venzan."],
+      ["Sus ventas se conservan", "Ninguna se pierde al desactivarlo."]] },
+  ],
+  identity: [
+    { title: "Iniciar sesión", steps: [
+      ["El usuario inicia sesión", "O renueva su token."],
+      ["Se revisan sus documentos", "¿Hay una versión vigente de los términos o la privacidad que no ha aceptado?", true],
+      ["Acepta la versión", "La aceptación queda ligada a esa versión, con su fecha.", true],
+      ["Entra a la app", "Con su token, como siempre."]],
+      branch: ["Si no acepta", "Cuando el documento es obligatorio, no puede seguir."] },
+    { title: "Buscar por correo", steps: [
+      ["Un servicio pregunta por un correo", "Solo con credenciales de servicio.", true],
+      ["Pasa el límite de peticiones", "Nadie puede probar correos en masa.", true],
+      ["Recibe la misma respuesta", "Igual en forma y en tiempo, exista o no el usuario.", true],
+      ["Queda en auditoría", "Con el correo cifrado.", true]],
+      branch: ["Con un token de usuario", "La petición se rechaza."] },
+  ],
+};
+const esc = (s) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+const nn = (i) => String(i + 1).padStart(2, "0");
+const badge = (n) => (n ? '<span class="badge">nuevo</span>' : "");
+
+const render = {
+  a: (flows) => flows.map((f) => `
+    <div class="a-flow" role="group" aria-label="${esc(f.title)}">
+      <h3>${esc(f.title)} <span>${f.steps.length} pasos</span></h3>
+      <ol class="a-steps">${f.steps.map(([t, x, n], i) => `
+        <li class="a-step"${n ? " data-new" : ""}><span class="a-n" aria-hidden="true">${nn(i)}</span>
+          <span class="a-title">${esc(t)}${badge(n)}</span><span class="a-text">${esc(x)}</span></li>`).join("")}
+      </ol>
+      ${f.branch ? `<div class="a-branch"><span class="a-n" aria-hidden="true">↳</span><span class="k">${esc(f.branch[0])}</span><span class="a-text">${esc(f.branch[1])}</span></div>` : ""}
+    </div>`).join(""),
+  b: (flows) => flows.map((f) => `
+    <div class="b-flow" role="group" aria-label="${esc(f.title)}">
+      <h3>${esc(f.title)}</h3>
+      <ol class="b-chart">${f.steps.map(([t, x, n], i) => `
+        <li class="b-node"${n ? " data-new" : ""}><div class="b-box"><span class="k">Paso ${i + 1}${badge(n)}</span>
+          <span class="b-title">${esc(t)}</span><span class="b-text">${esc(x)}</span></div><span class="b-arrow" aria-hidden="true">→</span></li>`).join("")}
+      </ol>
+      ${f.branch ? `<div class="b-branch"><span class="k">${esc(f.branch[0])}</span><span class="b-text">${esc(f.branch[1])}</span></div>` : ""}
+    </div>`).join(""),
+  c: (flows) => `
+    <div class="c-wrap">
+      <ul class="c-index" role="tablist" aria-label="Recorridos">${flows.map((f, i) => `
+        <li><button type="button" role="tab" aria-selected="${i === 0}" data-i="${i}"><span>${nn(i)}</span><span>${esc(f.title)}</span></button></li>`).join("")}
+      </ul>
+      <div>${flows.map((f, i) => `
+        <div class="c-panel" role="tabpanel" data-i="${i}"${i ? " hidden" : ""}>
+          <ol class="c-steps">${f.steps.map(([t, x, n]) => `
+            <li class="c-step"${n ? " data-new" : ""}><span class="c-title">${esc(t)}${badge(n)}</span><span class="c-text">${esc(x)}</span></li>`).join("")}
+          </ol>
+          ${f.branch ? `<div class="c-branch"><span class="k">${esc(f.branch[0])}</span><span class="c-text">${esc(f.branch[1])}</span></div>` : ""}
+        </div>`).join("")}
+      </div>
+    </div>`,
+};
+
+let area = "itea";
+function draw() {
+  for (const sec of document.querySelectorAll("[data-variant]")) sec.querySelector("[data-out]").innerHTML = render[sec.dataset.variant](DATA[area]);
+  for (const b of document.querySelectorAll(".c-index button")) b.onclick = () => {
+    const wrap = b.closest(".c-wrap");
+    wrap.querySelectorAll(".c-index button").forEach((o) => o.setAttribute("aria-selected", o === b));
+    wrap.querySelectorAll(".c-panel").forEach((p) => (p.hidden = p.dataset.i !== b.dataset.i));
+  };
+}
+for (const b of document.querySelectorAll("[data-v]")) b.onclick = () => {
+  document.querySelectorAll("[data-v]").forEach((o) => o.setAttribute("aria-pressed", o === b));
+  document.querySelectorAll("[data-variant]").forEach((s) => (s.hidden = s.dataset.variant !== b.dataset.v));
+};
+for (const b of document.querySelectorAll("[data-area]")) b.onclick = () => {
+  document.querySelectorAll("[data-area]").forEach((o) => o.setAttribute("aria-pressed", o === b));
+  area = b.dataset.area;
+  draw();
+};
+draw();
+</script>
+</body>
+</html>

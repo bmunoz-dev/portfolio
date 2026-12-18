@@ -139,6 +139,31 @@ describe("Cursor", () => {
     expect(cursor).toHaveTextContent(en.cursor.open);
   });
 
+  it("shows READ every time the pointer rests on a page's text, and drops it as soon as it moves", () => {
+    render(
+      <>
+        <main data-cursor="read">
+          <p>case</p>
+          <button type="button" data-cursor="switch">
+            tab
+          </button>
+        </main>
+        <Cursor dict={en.cursor} />
+      </>,
+    );
+    const cursor = screen.getByTestId("cursor");
+    under = screen.getByText("case");
+    for (const x of [40, 60, 80]) {
+      fireEvent.mouseMove(screen.getByText("case"), { clientX: x, clientY: 50 });
+      expect(cursor.textContent).toBe("");
+      rest();
+      expect(cursor).toHaveTextContent(en.cursor.read);
+    }
+    // A control inside the text keeps its own label, at once.
+    fireEvent.mouseMove(screen.getByText("tab"), { clientX: 100, clientY: 50 });
+    expect(cursor).toHaveTextContent(en.cursor.switch);
+  });
+
   it("shows its label over a button in the hero", () => {
     render(
       <>

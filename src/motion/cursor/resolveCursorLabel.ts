@@ -17,9 +17,15 @@ export function isScrollZone(target: Element | null): boolean {
 
 /**
  * The labels of whole zones (a section, a page's text), not of something to click. Like the scroll hint, they are
- * quiet: Cursor.tsx shows each only once the pointer rests in its zone, and once per visit.
+ * quiet: Cursor.tsx shows each only once the pointer rests in its zone, and once per visit, except the RESTING_KEYS.
  */
 export const QUIET_KEYS: ReadonlySet<string> = new Set(["explore", "meet", "write", "read"]);
+
+/**
+ * The quiet labels that are never spent: READ shows every time the pointer rests on a page's text, since reading is
+ * what the visitor keeps doing there.
+ */
+export const RESTING_KEYS: ReadonlySet<string> = new Set(["read"]);
 
 /** The key of the closest `data-cursor`, when the dictionary has it. */
 export function cursorKey(target: Element | null, dict: CursorDict): keyof CursorDict | null {

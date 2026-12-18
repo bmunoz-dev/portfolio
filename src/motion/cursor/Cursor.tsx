@@ -5,7 +5,7 @@ import type { Dictionary } from "@/i18n/get-dictionary";
 import { gsap } from "../gsap";
 import { useMotion } from "../MotionProvider";
 import s from "./Cursor.module.css";
-import { cursorKey, isFormField, isScrollZone, QUIET_KEYS, resolveCursorLabel } from "./resolveCursorLabel";
+import { cursorKey, isFormField, isScrollZone, QUIET_KEYS, RESTING_KEYS, resolveCursorLabel } from "./resolveCursorLabel";
 
 const LERP = 0.18;
 const OFFSET = 14;
@@ -20,7 +20,7 @@ const HINT_SPENT_PX = 40;
 
 /** Module state, so the hints stay spent across client-side navigations (the cursor persists between pages). */
 let hintSpent = false;
-/** The zone words (QUIET_KEYS) already shown this visit: each shows once. */
+/** The zone words (QUIET_KEYS) already shown this visit: each shows once, but for the RESTING_KEYS. */
 const quietSpent = new Set<string>();
 /** For tests: a fresh visit. */
 export function resetScrollHint() {
@@ -62,7 +62,7 @@ export function Cursor({ dict }: { dict: Dictionary["cursor"] }) {
     let shown = false;
     let frame = 0;
     // The quiet labels wait for the pointer to rest and go as soon as it moves. The scroll hint is gone for good after
-    // the first scroll; a zone's word (EXPLORE, MEET ME, SAY HELLO, READ) after it has shown once.
+    // the first scroll; a zone's word (EXPLORE, MEET ME, SAY HELLO) after it has shown once. READ comes back on every rest.
     let resting = false;
     let restTimer = 0;
     const spendHint = () => {
@@ -86,7 +86,7 @@ export function Cursor({ dict }: { dict: Dictionary["cursor"] }) {
         (key) => resting && !quietSpent.has(key),
       );
       const key = cursorKey(el, dict);
-      if (next && key && QUIET_KEYS.has(key)) quietSpent.add(key);
+      if (next && key && QUIET_KEYS.has(key) && !RESTING_KEYS.has(key)) quietSpent.add(key);
       if (next !== current) {
         current = next;
         setLabel(next);

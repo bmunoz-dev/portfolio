@@ -72,3 +72,70 @@
     transition: none;
   }
 }
+
+/* The index layout: the parts as a numbered list, beside the panel on wide screens and above it on small ones. */
+.root[data-layout="index"] .tabs {
+  display: grid;
+  gap: 0;
+  margin-bottom: 1.5rem;
+  border-top: 1px solid var(--rule);
+}
+
+.root[data-layout="index"] .tab {
+  display: flex;
+  align-items: baseline;
+  gap: 0.75rem;
+  padding: 0.875rem 0;
+  border: 0;
+  border-bottom: 1px solid var(--rule);
+  background: none;
+  color: var(--ink-3);
+  font-family: var(--font-display);
+  font-size: 1.375rem;
+  line-height: 1;
+  letter-spacing: 0.01em;
+  text-align: left;
+}
+
+.root[data-layout="index"] .tab:hover,
+.root[data-layout="index"] .tab[aria-selected="true"] {
+  color: var(--ink);
+}
+
+.tabN {
+  flex: none;
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  letter-spacing: 0.14em;
+  color: var(--ink-label);
+}
+
+.root[data-layout="index"] .tab[aria-selected="true"] .tabN {
+  color: var(--acc-2);
+}
+
+@media (min-width: 768px) {
+  .root[data-layout="index"] {
+    display: grid;
+    grid-template-columns: minmax(0, 15rem) minmax(0, 1fr);
+    gap: 2.5rem;
+    align-items: start;
+  }
+
+  .root[data-layout="index"] .tabs {
+    position: sticky;
+    top: calc(var(--nav-h) + 1rem);
+    margin-bottom: 0;
+  }
+}
+
+@media (min-width: 1024px) {
+  .root[data-layout="index"] .tab {
+    font-size: calc(24 * var(--su));
+  }
+}
+
+/* The panels' column: beside the index it must be allowed to shrink. */
+.parts {
+  min-width: 0;
+}

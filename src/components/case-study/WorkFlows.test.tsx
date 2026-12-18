@@ -28,10 +28,12 @@ describe("WorkFlows", () => {
     render(<WorkFlows flows={[signIn]} t={en.work} />);
     const steps = screen.getAllByRole("listitem");
     expect(steps.map((s) => s.textContent)).toEqual([
-      "Step 1The user signs inOr refreshes the token.",
-      "Step 2newDocuments are checkedAny pending version?",
-      "Step 3They get inWith a token.",
+      "Step 101The user signs inOr refreshes the token.",
+      "Step 202Documents are checkednewAny pending version?",
+      "Step 303They get inWith a token.",
     ]);
+    // Screen readers hear "Step 1"; the eye reads "01".
+    expect(screen.getByText("Step 1")).toHaveClass("visually-hidden");
     expect(steps.map((s) => s.hasAttribute("data-new"))).toEqual([false, true, false]);
   });
 
@@ -46,10 +48,15 @@ describe("WorkFlows", () => {
     expect(screen.getByRole("group", { name: "Signing in" })).toBeInTheDocument();
   });
 
-  it("puts several walkthroughs behind tabs, the first one open", () => {
+  it("lists several walkthroughs as a numbered index, the first one open", () => {
     render(<WorkFlows flows={[signIn, lookup]} t={en.work} />);
-    const tabs = within(screen.getByRole("tablist", { name: "Walkthroughs" })).getAllByRole("tab");
-    expect(tabs.map((t) => t.textContent)).toEqual(["Signing in", "Looking up by email"]);
+    const list = screen.getByRole("tablist", { name: "Walkthroughs" });
+    expect(list).toHaveAttribute("aria-orientation", "vertical");
+    expect(document.querySelector("[data-flows]")).toHaveAttribute("data-layout", "index");
+    const tabs = within(list).getAllByRole("tab");
+    expect(tabs.map((t) => t.textContent)).toEqual(["01Signing in", "02Looking up by email"]);
+    // The number is for the eye: each tab is named by its walkthrough alone.
+    expect(screen.getByRole("tab", { name: "Signing in" })).toBe(tabs[0]);
     expect(tabs.map((t) => t.getAttribute("aria-selected"))).toEqual(["true", "false"]);
     expect(tabs.map((t) => t.tabIndex)).toEqual([0, -1]);
     const panel = screen.getByRole("tabpanel");
@@ -79,6 +86,17 @@ describe("WorkFlows", () => {
     expect(tab("Changing a role")).toHaveFocus();
     fireEvent.keyDown(tab("Changing a role"), { key: "Home" });
     expect(tab("Signing in")).toHaveAttribute("aria-selected", "true");
+  });
+
+  it("moves down and up the index with the vertical arrows too", () => {
+    render(<WorkFlows flows={[signIn, lookup, roles]} t={en.work} />);
+    const tab = (name: string) => screen.getByRole("tab", { name });
+    fireEvent.keyDown(tab("Signing in"), { key: "ArrowDown" });
+    expect(tab("Looking up by email")).toHaveFocus();
+    fireEvent.keyDown(tab("Looking up by email"), { key: "ArrowUp" });
+    expect(tab("Signing in")).toHaveFocus();
+    fireEvent.keyDown(tab("Signing in"), { key: "ArrowUp" });
+    expect(tab("Changing a role")).toHaveAttribute("aria-selected", "true");
   });
 
   it("speaks Spanish on the Spanish page", () => {

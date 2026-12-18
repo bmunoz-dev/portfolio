@@ -13,15 +13,20 @@ type Props = {
   panelClassName: string;
   /** Marks the root and each panel for tests: `data-<name>` and `data-<name>-item`. */
   name: string;
+  /**
+   * How the tabs sit: a row of chips over the panel, or an index, a numbered list of the parts beside the panel
+   * (above it on small screens).
+   */
+  layout?: "row" | "index";
 };
 
 /**
  * A few parts of a work area's page behind tabs. The server HTML (and a page whose script has not run) stacks every
  * part under its own title, so all of them can be read without JavaScript; once hydrated they become tabs, where
  * arrow keys, Home and End move between them and the inactive panels are `hidden`. A single part needs no tabs: it is
- * a group named by its title.
+ * a group named by its title. As an index, the list is vertical: up and down arrows move along it too.
  */
-export function CaseTabs({ label, items, panelClassName, name }: Props) {
+export function CaseTabs({ label, items, panelClassName, name, layout = "row" }: Props) {
   const [active, setActive] = useState(0);
   const [ready, setReady] = useState(false);
   const id = useId();
@@ -33,9 +38,11 @@ export function CaseTabs({ label, items, panelClassName, name }: Props) {
 
   const onKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
     const last = items.length - 1;
+    const forward = e.key === "ArrowRight" || (layout === "index" && e.key === "ArrowDown");
+    const back = e.key === "ArrowLeft" || (layout === "index" && e.key === "ArrowUp");
     const next =
-      e.key === "ArrowRight" ? (active === last ? 0 : active + 1)
-      : e.key === "ArrowLeft" ? (active === 0 ? last : active - 1)
+      forward ? (active === last ? 0 : active + 1)
+      : back ? (active === 0 ? last : active - 1)
       : e.key === "Home" ? 0
       : e.key === "End" ? last
       : null;
@@ -53,9 +60,20 @@ export function CaseTabs({ label, items, panelClassName, name }: Props) {
   };
 
   return (
-    <div className={c.root} {...{ [`data-${name}`]: true }} data-tabbed={tabbed ? true : undefined}>
+    <div
+      className={c.root}
+      {...{ [`data-${name}`]: true }}
+      data-tabbed={tabbed ? true : undefined}
+      data-layout={layout === "index" && tabbed ? "index" : undefined}
+    >
       {tabbed && (
-        <div className={c.tabs} role="tablist" aria-label={label} onKeyDown={onKeyDown}>
+        <div
+          className={c.tabs}
+          role="tablist"
+          aria-label={label}
+          aria-orientation={layout === "index" ? "vertical" : undefined}
+          onKeyDown={onKeyDown}
+        >
           {items.map((item, i) => (
             <button
               key={i}
@@ -72,11 +90,21 @@ export function CaseTabs({ label, items, panelClassName, name }: Props) {
               onClick={() => setActive(i)}
               data-cursor="switch"
             >
-              {item.title}
+              {layout === "index" ? (
+                <>
+                  <span className={c.tabN} aria-hidden="true">
+                    {String(i + 1).padStart(2, "0")}
+                  </span>
+                  <span className={c.tabName}>{item.title}</span>
+                </>
+              ) : (
+                item.title
+              )}
             </button>
           ))}
         </div>
       )}
+      <div className={c.parts}>
       {items.map((item, i) => (
         <div key={i} className={c.part}>
           {many && !tabbed && (
@@ -89,6 +117,7 @@ export function CaseTabs({ label, items, panelClassName, name }: Props) {
           </div>
         </div>
       ))}
+      </div>
     </div>
   );
 }

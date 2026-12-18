@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import { renderToString } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { CaseTabs } from "./CaseTabs";
@@ -32,5 +32,13 @@ describe("CaseTabs", () => {
     expect(screen.queryByRole("tablist")).toBeNull();
     expect(screen.queryByRole("heading")).toBeNull();
     expect(screen.getByRole("group", { name: "First" })).toHaveTextContent("First content");
+  });
+
+  it("keeps the row of tabs horizontal: the vertical arrows belong to the index layout", () => {
+    render(<CaseTabs label="Parts" items={items} panelClassName="p" name="parts" />);
+    expect(screen.getByRole("tablist")).not.toHaveAttribute("aria-orientation");
+    expect(document.querySelector("[data-parts]")).not.toHaveAttribute("data-layout");
+    fireEvent.keyDown(screen.getByRole("tab", { name: "First" }), { key: "ArrowDown" });
+    expect(screen.getByRole("tab", { name: "First" })).toHaveAttribute("aria-selected", "true");
   });
 });
