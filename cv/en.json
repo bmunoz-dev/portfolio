@@ -46,12 +46,12 @@
   "projects": [
     {
       "name": "Nexus Soft",
-      "summary": "Multi-tenant SaaS for travel agencies, in production. Author of 287 of its 460 commits.",
+      "summary": "Multi-tenant SaaS for travel agencies, in production.",
       "link": { "label": "github.com/dbnexus69/nexus_soft", "href": "https://github.com/dbnexus69/nexus_soft" },
       "bullets": [
         "Express 5 and Prisma API on PostgreSQL (Supabase); React 19 and TypeScript web app.",
         "Per-agency isolation with RLS, composite foreign keys and role permissions in the database.",
-        "Branded PDF vouchers in private storage behind signed URLs; 66 specs, 52 migrations."
+        "Branded PDF vouchers in private storage behind signed URLs."
       ]
     },
     {

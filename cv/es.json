@@ -46,12 +46,12 @@
   "projects": [
     {
       "name": "Nexus Soft",
-      "summary": "SaaS multiempresa para agencias de viajes, en producción. Autor de 287 de sus 460 commits.",
+      "summary": "SaaS multiempresa para agencias de viajes, en producción.",
       "link": { "label": "github.com/dbnexus69/nexus_soft", "href": "https://github.com/dbnexus69/nexus_soft" },
       "bullets": [
         "API en Express 5 y Prisma sobre PostgreSQL (Supabase); web en React 19 y TypeScript.",
         "Aislamiento por agencia con RLS, claves foráneas compuestas y permisos por rol en la base.",
-        "Vouchers PDF por agencia en Storage privado con URLs firmadas; 66 specs y 52 migraciones."
+        "Vouchers PDF por agencia en Storage privado con URLs firmadas."
       ]
     },
     {
