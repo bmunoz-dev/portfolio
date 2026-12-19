@@ -35,6 +35,39 @@
   gap: 10px;
 }
 
+/* Phones: the controls sit in a full-width band as tall as --nav-h. Clear at the top of the page, so the hero reads as
+   designed; past it the band takes the page's ground, and the content scrolls under the band instead of half under a
+   floating button. */
+@media (max-width: 767.98px) {
+  .bar {
+    top: 0;
+    left: 0;
+    right: 0;
+    justify-content: flex-end;
+    height: var(--nav-h);
+    padding: 0 var(--gutter);
+    border-bottom: 1px solid transparent;
+    transition:
+      background-color 0.2s ease,
+      border-color 0.2s ease;
+  }
+
+  /* While clear, the band lets taps through to what shows under it (a page's back link, the hero's tag); only its
+     controls take them. With a ground it covers the page, so it takes them too. */
+  .bar:not([data-scrolled]) {
+    pointer-events: none;
+  }
+
+  .bar > * {
+    pointer-events: auto;
+  }
+
+  .bar[data-scrolled] {
+    background: var(--bg);
+    border-bottom-color: var(--rule);
+  }
+}
+
 /* Over the page below the hero, the language links keep a ground of their own. */
 .barLang {
   display: none;

@@ -456,3 +456,13 @@ test("the anchor a page opened on is not landed on again after a resize", async 
   const contact = await page.locator("#contact").evaluate((el) => el.getBoundingClientRect().top);
   expect(contact).toBeGreaterThan(720);
 });
+
+test("on a phone the menu band lets a tap through to the drop page's back link @mobile", async ({ page }) => {
+  await page.goto("/en/drops/anderp");
+  const back = page.locator('a[data-cursor="back"]').first();
+  const box = (await back.boundingBox())!;
+  // The back link sits inside the band's 64px; a tap on it must reach it, not the band.
+  expect(box.y).toBeLessThan(64);
+  await page.touchscreen.tap(box.x + 4, box.y + box.height / 2);
+  await expect(page).toHaveURL(/\/en#drop-anderp$/);
+});

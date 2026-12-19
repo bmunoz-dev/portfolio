@@ -1,5 +1,3 @@
-"use client";
-
 import { useEffect, useId, useRef, useState } from "react";
 import { lockScroll } from "@/motion/SmoothScroll";
 import { MENU_OPEN_ATTR } from "@/motion/stars/stars";
@@ -25,6 +23,8 @@ type Props = {
  */
 export function SiteMenu({ openLabel, closeLabel, langSwitch, children, whileOpen }: Props) {
   const [open, setOpen] = useState(false);
+  // Phones: once the page leaves its top, the bar takes a ground so the content scrolls under it (Nav.module.css).
+  const [scrolled, setScrolled] = useState(false);
   const id = useId();
   const button = useRef<HTMLButtonElement>(null);
   const panel = useRef<HTMLDivElement>(null);
@@ -34,6 +34,13 @@ export function SiteMenu({ openLabel, closeLabel, langSwitch, children, whileOpe
     if (sessionStorage.getItem(KEEP_OPEN) === null) return;
     sessionStorage.removeItem(KEEP_OPEN);
     setOpen(true);
+  }, []);
+
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 4);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
   useEffect(() => {
@@ -79,7 +86,7 @@ export function SiteMenu({ openLabel, closeLabel, langSwitch, children, whileOpe
 
   return (
     <>
-      <div className={s.bar}>
+      <div className={s.bar} data-scrolled={(scrolled && !open) || undefined}>
         <div className={s.barLang}>{langSwitch}</div>
         <button
           ref={button}
