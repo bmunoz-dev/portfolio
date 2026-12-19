@@ -44,7 +44,7 @@ describe("Hero", () => {
   it("says the role, the city and the availability on one line", () => {
     const { container } = render(hero(dictEs as Dictionary));
     expect(container.querySelector("[data-hero-tag]")).toHaveTextContent(
-      "Desarrollador backend · Medellín, CO · Disponible presencial o híbrido",
+      "Desarrollador backend · Medellín, CO · Disponible presencial, híbrido o remoto",
     );
   });
 

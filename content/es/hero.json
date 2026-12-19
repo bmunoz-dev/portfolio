@@ -42,13 +42,14 @@
   "availability": {
     "headline": [
       "Medellín",
-      "Híbrido."
+      "o remoto."
     ],
     "data": {
       "available": true,
       "modes": [
         "presencial",
-        "híbrido"
+        "híbrido",
+        "remoto"
       ],
       "city": "Medellín",
       "contact": "/contact"

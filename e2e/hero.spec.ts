@@ -45,7 +45,7 @@ test("the hero is one screen: role line, a button on each edge and the name acro
   await page.goto("/en");
   const hero = (await page.locator("[data-hero]").boundingBox())!;
   expect(hero.height).toBe(900);
-  await expect(page.locator("[data-hero-tag]")).toHaveText(/Backend developer · Medellín, CO · Available on-site or hybrid/);
+  await expect(page.locator("[data-hero-tag]")).toHaveText(/Backend developer · Medellín, CO · Available on-site, hybrid or remote/);
   const projects = (await page.getByRole("link", { name: en.hero.projects }).boundingBox())!;
   const cv = (await page.getByRole("link", { name: en.hero.cv }).boundingBox())!;
   const mark = (await name(page).boundingBox())!;

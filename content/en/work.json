@@ -5,7 +5,7 @@
       "start": "2026-07",
       "end": null,
       "until": "2027",
-      "summary": "I maintain and extend NestJS backends and Odoo modules: I trace each bug to its cause, design what is missing and ship it tested, through pull requests.",
+      "summary": "I maintain and evolve production backend services built with NestJS and TypeScript, and Odoo modules: REST endpoints and their business rules, input validation and exception handling, and data model changes with their migrations. I resolve issues from their root cause and ship each change tested, through pull requests.",
       "groups": [
         { "id": "identity", "name": "Identity and access", "description": "Authentication, authorization and user management services shared by the company's applications." },
         { "id": "erp", "name": "ERP on Odoo", "description": "Custom Odoo modules that run projects and sales." }

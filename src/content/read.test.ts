@@ -113,8 +113,8 @@ describe("content loaders", () => {
 
   it("loads the hero headlines and data", () => {
     expect(getHeroContent("es").whoami.headline).toEqual(["Bayrol Muñoz", "Backend."]);
-    expect(getHeroContent("en").availability.headline).toEqual(["Medellín", "Hybrid."]);
-    expect(getHeroContent("en").availability.data).toMatchObject({ available: true, modes: ["on-site", "hybrid"] });
+    expect(getHeroContent("en").availability.headline).toEqual(["Medellín", "or remote."]);
+    expect(getHeroContent("en").availability.data).toMatchObject({ available: true, modes: ["on-site", "hybrid", "remote"] });
     expect(getHeroContent("es").drops.data.items).toHaveLength(3);
   });
 
