@@ -1,5 +1,3 @@
-"use client";
-
 import { type ReactNode, useEffect, useRef } from "react";
 import s from "./Material.module.css";
 import { wrapOffset } from "./wrapOffset";

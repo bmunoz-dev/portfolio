@@ -2,10 +2,9 @@
 .form {
   --on: var(--on-acc);
   --off: var(--bg);
-  --on-2: #d9c4f0;
-  --line-on: #ffffff73;
-  /* Errors on the block: a pale rose, 7.4:1 on --acc. */
-  --err-on: #ffb4b4;
+  --on-2: var(--on-acc-2);
+  --line-on: var(--on-acc-line);
+  --err-on: var(--on-acc-err);
   display: flex;
   flex-direction: column;
   height: 100%;
@@ -43,7 +42,7 @@
   height: 0.5rem;
   border-radius: 50%;
   background: var(--ink-3);
-  box-shadow: 0 0 0 2px #11010c55;
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--bg) 33%, transparent);
 }
 
 .api[data-api-state="online"]::before {
@@ -104,7 +103,7 @@
 }
 
 .input::placeholder {
-  color: #ffffffa8;
+  color: var(--on-acc-hint);
 }
 
 .input:focus {
@@ -375,7 +374,7 @@ textarea.input {
 }
 
 .receiptOk {
-  color: #9ff0c0;
+  color: var(--on-acc-ok);
 }
 
 .receiptCode {

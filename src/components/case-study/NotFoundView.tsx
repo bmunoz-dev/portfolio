@@ -1,5 +1,3 @@
-"use client";
-
 import type { Locale } from "@/i18n/config";
 import { getDictionary } from "@/i18n/get-dictionary";
 import s from "./NotFound.module.css";

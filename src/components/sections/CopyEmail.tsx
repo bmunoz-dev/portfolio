@@ -1,5 +1,3 @@
-"use client";
-
 import { useEffect, useRef, useState } from "react";
 
 type Props = { email: string; copy: string; copied: string; label: string; className?: string };

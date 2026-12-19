@@ -11,24 +11,24 @@
 .screen .mock {
   margin: 0;
   border: 1px solid var(--line);
-  background: #f6f2f8;
-  color: #2a1a33;
-  box-shadow: 0 24px 60px -30px #000;
+  background: var(--sheet);
+  color: var(--sheet-ink);
+  box-shadow: 0 24px 60px -30px var(--shade);
 }
 
 .screen .bar {
   display: flex;
   gap: 6px;
   padding: 8px 10px;
-  border-bottom: 1px solid #d5c9dd;
-  background: #e7dfec;
+  border-bottom: 1px solid var(--sheet-rule);
+  background: var(--sheet-bar);
 }
 
 .screen .bar i {
   width: 9px;
   height: 9px;
   border-radius: 50%;
-  background: #c9b9d4;
+  background: var(--sheet-dot);
 }
 
 .screen .sheet {
@@ -49,7 +49,7 @@
 
 .screen .section + .section {
   padding-top: 0.875rem;
-  border-top: 1px solid #d5c9dd;
+  border-top: 1px solid var(--sheet-rule);
 }
 
 .screen .sub {
@@ -57,7 +57,7 @@
   font-size: 0.6875rem;
   letter-spacing: 0.12em;
   text-transform: uppercase;
-  color: #5e4d69;
+  color: var(--sheet-muted);
 }
 
 .screen .fields {
@@ -75,7 +75,7 @@
 
 .screen .field dt {
   font-size: 0.8125rem;
-  color: #5e4d69;
+  color: var(--sheet-muted);
 }
 
 .screen .field dd {
@@ -89,27 +89,27 @@
   justify-content: space-between;
   gap: 0.5rem;
   padding: 0.3125rem 0.5rem;
-  border-bottom: 1px solid #cdbfd6;
+  border-bottom: 1px solid var(--sheet-field-line);
 }
 
 .screen .value[data-kind="select"] {
-  border: 1px solid #a98bbd;
-  background: #fff;
+  border: 1px solid var(--sheet-select);
+  background: var(--sheet-field);
 }
 
 .screen .value[data-kind="readonly"] {
   border-bottom-color: transparent;
-  background: #ece5f0;
-  color: #5e4d69;
+  background: var(--sheet-readonly);
+  color: var(--sheet-muted);
   font-style: italic;
 }
 
 .screen .value[data-kind="missing"] {
-  color: #9a3f5c;
+  color: var(--sheet-missing);
 }
 
 .screen .value[data-kind="link"] {
-  color: #5a2a86;
+  color: var(--sheet-link);
   text-decoration: underline;
   text-underline-offset: 3px;
 }

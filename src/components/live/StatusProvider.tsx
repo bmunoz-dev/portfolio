@@ -1,5 +1,3 @@
-"use client";
-
 import { createContext, useContext, useEffect, useState } from "react";
 import { getStatus, type SystemStatus } from "@/lib/api";
 import { type StatusView, toStatusView } from "@/lib/status-view";

@@ -126,7 +126,7 @@
 
 .track {
   height: 6px;
-  background: #ffffff0c;
+  background: var(--track);
 }
 
 .track i {

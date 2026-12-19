@@ -1,5 +1,3 @@
-"use client";
-
 import { createContext, useContext } from "react";
 import { SERVER_PREFS, useMotionPrefs, type MotionPrefs } from "./useMotionPrefs";
 

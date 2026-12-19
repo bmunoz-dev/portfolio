@@ -231,14 +231,14 @@
   position: absolute;
   inset: -2px;
   z-index: 1;
-  background: #000;
+  background: var(--shade);
   opacity: 0;
   pointer-events: none;
   will-change: opacity;
 }
 
 .drops[data-stack] .card:first-child > [data-drop-shade] {
-  box-shadow: 5px 5px 0 #000;
+  box-shadow: 5px 5px 0 var(--shade);
 }
 
 /* ---------- Info panels (left column of the pinned panel) ---------- */

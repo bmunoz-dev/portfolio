@@ -5,10 +5,16 @@ import { AREAS, areaShares, compactLines, testsRatio, topLanguages } from "@/lib
 import type { Calendar } from "@/lib/work-period";
 import s from "./ProjectsPanel.module.css";
 
-/** Commit heat, empty to busiest: p700, p600 and its two lifts toward white (see tokens.css). */
-const HEAT = ["#f1ebf512", "#3a025b", "#520380", "#a074b9", "#d4c0df"];
-/** Code takes the palette's orchid; the other four areas step out of it so the five stay apart. */
-export const AREA_COLOR = { code: "#a074b9", tests: "#6fe3a0", docs: "#e8c547", styles: "#ff9466", config: "#7d6a8a" };
+/** Commit heat, empty to busiest (--heat-* in tokens.css). */
+const HEAT = [0, 1, 2, 3, 4].map((i) => `var(--heat-${i})`);
+/** One colour per code area (--area-* in tokens.css). */
+export const AREA_COLOR = {
+  code: "var(--area-code)",
+  tests: "var(--area-tests)",
+  docs: "var(--area-docs)",
+  styles: "var(--area-styles)",
+  config: "var(--area-config)",
+};
 /** The personal cards' 16 weeks. A calendar with fewer columns keeps their cell size instead of stretching. */
 const MIN_COLUMNS = 16;
 

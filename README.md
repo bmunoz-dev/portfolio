@@ -65,7 +65,7 @@ Environment variables (see `.env.example`):
 | `PUBLIC_API_URL` | `http://localhost:3001` (required on Vercel production builds) | base URL of the companion API |
 | `PUBLIC_SITE_URL` | `https://$VERCEL_PROJECT_PRODUCTION_URL`, else `http://localhost:3000` | canonical origin for metadata, sitemap and robots |
 
-Both are read through `src/lib/env.ts`. Existing deployments can also use the legacy `NEXT_PUBLIC_*` names. Vercel production builds require a configured API URL.
+Both are read through `src/lib/env.ts`. Vercel production builds require a configured API URL.
 
 The live sections need the API: start `portfolio-api` (see its README) on port 3001. Without it the site works and shows the honest offline state.
 

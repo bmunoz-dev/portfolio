@@ -17,7 +17,7 @@ export default defineConfig({
   server: { port: 3000 },
   trailingSlash: "never",
   vite: {
-    envPrefix: ["PUBLIC_", "NEXT_PUBLIC_"],
+    envPrefix: ["PUBLIC_"],
     ssr: { noExternal: ["gsap"] },
   },
 });

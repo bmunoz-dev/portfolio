@@ -1,5 +1,3 @@
-"use client";
-
 import type Lenis from "lenis";
 import { useEffect } from "react";
 import { useMotion } from "./MotionProvider";

@@ -1,5 +1,3 @@
-"use client";
-
 import { type CSSProperties, useEffect, useRef } from "react";
 import { fitSize, fitWdth, WDTH_MIN } from "@/motion/drops/fitRows";
 import s from "./Contact.module.css";

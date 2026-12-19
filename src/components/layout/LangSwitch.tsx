@@ -1,5 +1,3 @@
-"use client";
-
 import type { MouseEvent } from "react";
 import { locales, type Locale } from "@/i18n/config";
 import { anchorInView } from "./anchorInView";

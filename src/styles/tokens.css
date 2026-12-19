@@ -48,6 +48,45 @@
   --warn: #e8c547;
   --err: #ff7a6b;
 
+  /* Text and lines on the --acc block (the contact panel). Contrast on --acc. */
+  --on-acc-2: #d9c4f0; /* secondary text, 7.8:1 */
+  --on-acc-hint: #ffffffa8; /* placeholders, 5.9:1 */
+  --on-acc-line: #ffffff73; /* field and receipt borders, 3.4:1 */
+  --on-acc-err: #ffb4b4; /* errors, 7.4:1 */
+  --on-acc-ok: #9ff0c0; /* a sent receipt, 9.3:1 */
+
+  /* The light sheet: the work areas' drawn screens (WorkScreens), the one light surface on the page. Contrast on
+     --sheet, which is p600's hue nearly white. */
+  --sheet: #f6f2f8;
+  --sheet-ink: #2a1a33; /* 14.7:1 (16.2 on --sheet-field) */
+  --sheet-muted: #5e4d69; /* labels and read-only values, 6.9:1 (6.2 on --sheet-readonly) */
+  --sheet-missing: #9a3f5c; /* a field the area leaves empty, 5.9:1 */
+  --sheet-link: #5a2a86; /* 9.0:1 */
+  --sheet-bar: #e7dfec; /* the window bar */
+  --sheet-dot: #c9b9d4; /* the bar's three dots */
+  --sheet-rule: #d5c9dd; /* dividers, 1.4:1: structure only */
+  --sheet-field-line: #cdbfd6; /* a field's underline, 1.6:1: structure only */
+  --sheet-select: #a98bbd; /* a select's border, 3.0:1 on --sheet-field, the 3:1 a control's edge needs */
+  --sheet-field: #ffffff;
+  --sheet-readonly: #ece5f0;
+
+  /* Charts. Commit heat, empty to busiest: a faint ink, p700, p600 and its two lifts toward white. */
+  --heat-0: #f1ebf512;
+  --heat-1: var(--rule);
+  --heat-2: var(--acc);
+  --heat-3: var(--acc-line);
+  --heat-4: #d4c0df;
+  /* Code areas: code takes the palette's orchid; the other four step out of it so the five stay apart. */
+  --area-code: var(--acc-line);
+  --area-tests: var(--ok);
+  --area-docs: var(--warn);
+  --area-styles: #ff9466;
+  --area-config: #7d6a8a;
+
+  /* Shades and tints */
+  --shade: #000000; /* a covered drop card's shade and its offset shadow */
+  --track: #ffffff0c; /* an empty bar track */
+
   --focus-ring: 2px solid var(--acc-line);
 
   --font-anton: "Anton";

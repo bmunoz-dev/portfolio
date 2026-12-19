@@ -1,5 +1,3 @@
-"use client";
-
 import { useEffect, useState } from "react";
 import type { TocItem } from "@/lib/toc";
 import s from "./CaseStudy.module.css";

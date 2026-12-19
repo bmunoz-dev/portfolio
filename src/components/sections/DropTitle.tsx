@@ -1,5 +1,3 @@
-"use client";
-
 import { useEffect, useRef } from "react";
 import { fitSize, fitWdth, WDTH_MIN } from "@/motion/drops/fitRows";
 

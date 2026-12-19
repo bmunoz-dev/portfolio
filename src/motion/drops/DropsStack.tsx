@@ -1,5 +1,3 @@
-"use client";
-
 import { useLayoutEffect, useRef, type ComponentProps, type ReactNode } from "react";
 import type { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useMotion } from "../MotionProvider";

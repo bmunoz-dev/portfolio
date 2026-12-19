@@ -1,5 +1,3 @@
-"use client";
-
 import s from "@/components/case-study/NotFound.module.css";
 import type { Locale } from "@/i18n/config";
 import { getDictionary } from "@/i18n/get-dictionary";

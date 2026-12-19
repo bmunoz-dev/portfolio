@@ -3,6 +3,7 @@ import path from "node:path";
 import matter from "gray-matter";
 import type { z } from "zod";
 import type { Locale } from "@/i18n/config";
+import { contentDir } from "@/lib/server-env";
 import { PROFILE_SECTIONS, type ProfileSection } from "@/lib/profile-sections";
 import {
   aboutSchema,
@@ -17,8 +18,6 @@ import {
   type StackGroup,
 } from "./schemas";
 
-// Read at call time so tests (and deployments) can switch it.
-const contentDir = () => process.env.CONTENT_DIR ?? path.join(process.cwd(), "content");
 
 function parse<T extends z.ZodType>(schema: T, data: unknown, label: string): z.infer<T> {
   const result = schema.safeParse(data);

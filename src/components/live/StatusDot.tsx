@@ -1,5 +1,3 @@
-"use client";
-
 import type { Dictionary } from "@/i18n/get-dictionary";
 import s from "./StatusDot.module.css";
 import { useSystemStatus } from "./StatusProvider";

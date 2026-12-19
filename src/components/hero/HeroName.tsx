@@ -1,5 +1,3 @@
-"use client";
-
 import { useEffect, useMemo, useRef } from "react";
 import { useMotion } from "@/motion/MotionProvider";
 import s from "./Hero.module.css";

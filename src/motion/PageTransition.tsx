@@ -1,5 +1,3 @@
-"use client";
-
 import { useLayoutEffect, useRef } from "react";
 
 // Module-level: the first mount is the initial page load, every later mount is a client-side navigation.

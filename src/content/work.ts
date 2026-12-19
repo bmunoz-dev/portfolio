@@ -2,6 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import type { z } from "zod";
 import type { Locale } from "@/i18n/config";
+import { contentDir } from "@/lib/server-env";
 import {
   type WorkFlow,
   type WorkJob,
@@ -27,8 +28,6 @@ export type WorkHistory = { jobs: WorkView[]; previous: WorkPrevious[] };
 export const workAreas = (work: WorkHistory) =>
   work.jobs.flatMap((job) => job.groups.map((group) => ({ job, group }))).map((a, i) => ({ ...a, number: i + 1 }));
 
-// Read at call time, like read.ts, so tests and the e2e build can point it elsewhere.
-const contentDir = () => process.env.CONTENT_DIR ?? path.join(process.cwd(), "content");
 
 function readParsed<T extends z.ZodType>(schema: T, file: string): z.infer<T> {
   const label = path.relative(process.cwd(), file);

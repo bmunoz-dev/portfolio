@@ -1,5 +1,3 @@
-"use client";
-
 import { useEffect, useState } from "react";
 
 export type MotionPrefs = { reduced: boolean; finePointer: boolean; wide: boolean; full: boolean };
